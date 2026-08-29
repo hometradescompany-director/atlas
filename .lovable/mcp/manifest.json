@@ -1,0 +1,1395 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://bjzghtegdbdnzgyvagsc.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "atlas-project",
+      "version": "0.1.0",
+      "title": "Atlas Project"
+    },
+    "tools": [
+      {
+        "name": "list_customers",
+        "title": "List customers",
+        "description": "List customers in HTC Hub, optionally filtered by a name, email or phone search term.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "search": {
+              "description": "Match against customer name, email or phone.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_properties",
+        "title": "List properties",
+        "description": "List properties (sites) known to HTC Hub, optionally filtered by an address search term.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "search": {
+              "description": "Match against address line, suburb or postcode.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_property_timeline",
+        "title": "Get property timeline",
+        "description": "Return a property with its linked jobs, quotes and maintenance records — the property's living history.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "property_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The property id to load."
+            }
+          },
+          "required": [
+            "property_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_jobs",
+        "title": "List jobs",
+        "description": "List jobs (work in the field), optionally filtered by status or customer.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "status": {
+              "description": "Job status, e.g. scheduled, in_progress, completed.",
+              "type": "string"
+            },
+            "customer_id": {
+              "description": "Only jobs for this customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_quotes",
+        "title": "List quotes",
+        "description": "List quotes with totals and status, optionally filtered by status or customer.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "status": {
+              "description": "Quote status, e.g. draft, sent, accepted, declined.",
+              "type": "string"
+            },
+            "customer_id": {
+              "description": "Only quotes for this customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_invoices",
+        "title": "List invoices",
+        "description": "List invoices with totals, deposit and balance, filtered by customer, job, quote, property or status. A job filter resolves the job's quote and returns invoices raised against it.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "customer_id": {
+              "description": "Only invoices for this customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "job_id": {
+              "description": "Only invoices raised against this job's quote.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "quote_id": {
+              "description": "Only invoices raised against this quote.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "property_id": {
+              "description": "Only invoices for this property.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "status": {
+              "description": "Invoice status filter.",
+              "type": "string",
+              "enum": [
+                "draft",
+                "sent",
+                "deposit_paid",
+                "paid",
+                "overdue"
+              ]
+            },
+            "unpaid_only": {
+              "description": "Only invoices with a balance still outstanding.",
+              "type": "boolean"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_invoice",
+        "title": "Get invoice",
+        "description": "Fetch a single invoice by id or invoice number, including the customer, property, originating quote, the quote's line items and any jobs raised against that quote.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "description": "Invoice id. Provide this or invoice_number.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "invoice_number": {
+              "description": "Invoice number, e.g. INV-1042.",
+              "type": "string",
+              "minLength": 1
+            },
+            "include_line_items": {
+              "description": "Include the originating quote's line items (default true).",
+              "type": "boolean"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "export_invoices",
+        "title": "Export invoices",
+        "description": "Export invoices for a date range and/or filters (customer, property, quote, status, unpaid only) as a CSV for accounting review, with an optional combined PDF statement listing every exported invoice. Returns signed download URLs plus period totals; CSV text can also be returned inline.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "date_from": {
+              "description": "Start of the export period (inclusive), YYYY-MM-DD.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "date_to": {
+              "description": "End of the export period (inclusive), YYYY-MM-DD.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "date_field": {
+              "description": "Which date the range applies to (default created_at, i.e. issue date).",
+              "type": "string",
+              "enum": [
+                "created_at",
+                "due_date",
+                "paid_at"
+              ]
+            },
+            "customer_id": {
+              "description": "Only invoices for this customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "property_id": {
+              "description": "Only invoices for this property.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "quote_id": {
+              "description": "Only invoices raised against this quote.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "status": {
+              "description": "Invoice status filter.",
+              "type": "string",
+              "enum": [
+                "draft",
+                "sent",
+                "deposit_paid",
+                "paid",
+                "overdue"
+              ]
+            },
+            "unpaid_only": {
+              "description": "Only invoices with a balance still outstanding.",
+              "type": "boolean"
+            },
+            "limit": {
+              "description": "Maximum invoices to export (default 500).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "include_pdf": {
+              "description": "Also render a combined PDF statement of the exported invoices (default false).",
+              "type": "boolean"
+            },
+            "include_csv_text": {
+              "description": "Also return the CSV content inline as text (default false; use the download URL).",
+              "type": "boolean"
+            },
+            "url_ttl_seconds": {
+              "description": "Lifetime of the signed download URLs in seconds (default 3600).",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_documents",
+        "title": "List intake documents",
+        "description": "List documents captured by Document Intake (invoices, receipts, quotes, plans), with extraction status and resolved relationships.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "Document kind, e.g. invoice, receipt, quote.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Intake status, e.g. pending, review, resolved.",
+              "type": "string"
+            },
+            "customer_id": {
+              "description": "Only documents linked to this customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "property_id": {
+              "description": "Only documents linked to this property.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "job_id": {
+              "description": "Only documents linked to this job.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_job_documents",
+        "title": "List job documents",
+        "description": "List documents attached to jobs or customers (names, types and storage paths — not file contents).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "description": "Only documents attached to this job.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "customer_id": {
+              "description": "Only documents attached to this customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "doc_type": {
+              "description": "Document type filter, e.g. contract, permit, certificate.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_job_photos",
+        "title": "List job photos",
+        "description": "List before/after/progress photos for jobs, with short-lived signed view URLs. Results are limited to jobs the signed-in user may see — staff see all, a customer sees only their own jobs.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "description": "Only photos for this job.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "customer_id": {
+              "description": "Only photos on jobs belonging to this customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "kind": {
+              "description": "Photo kind filter.",
+              "type": "string",
+              "enum": [
+                "before",
+                "after",
+                "progress"
+              ]
+            },
+            "include_urls": {
+              "description": "Include signed view URLs (default true).",
+              "type": "boolean"
+            },
+            "url_ttl_seconds": {
+              "description": "Signed URL lifetime (default 600).",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 3600
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_job_photo",
+        "title": "View a job photo",
+        "description": "Fetch one job photo by id and return a short-lived signed URL for viewing it. Refused unless the signed-in user may see that job.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "photo_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Job photo id."
+            },
+            "url_ttl_seconds": {
+              "description": "Signed URL lifetime (default 600).",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 3600
+            }
+          },
+          "required": [
+            "photo_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "upload_job_photo",
+        "title": "Upload a job photo",
+        "description": "Upload a before/after/progress photo against a job. Requires staff access; the file lands in the private job-photos store and is recorded on the job's timeline.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Job the photo belongs to."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "before",
+                "after",
+                "progress"
+              ],
+              "description": "Photo kind."
+            },
+            "file_base64": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Image bytes, base64 encoded (a data: URL is accepted)."
+            },
+            "mime_type": {
+              "type": "string",
+              "enum": [
+                "image/jpeg",
+                "image/jpg",
+                "image/png",
+                "image/webp",
+                "image/heic"
+              ],
+              "description": "Image MIME type."
+            },
+            "caption": {
+              "description": "Optional caption.",
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "job_id",
+            "kind",
+            "file_base64",
+            "mime_type"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_system_events",
+        "title": "List system events",
+        "description": "Read the Steward event spine — the append-only record of what has happened across the Hub. Filter by event name (exact or prefix), pillar, the entity the event was emitted about, and a time window.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "Filter by exact event name, e.g. quote.sent.",
+              "type": "string"
+            },
+            "name_prefix": {
+              "description": "Filter by event-name prefix, e.g. device. or quote.",
+              "type": "string"
+            },
+            "pillar": {
+              "description": "Filter by spine pillar, e.g. operations, intelligence, steward.",
+              "type": "string"
+            },
+            "cell_kind": {
+              "description": "Filter by the entity kind the event concerns, e.g. quote, device.",
+              "type": "string"
+            },
+            "cell_id": {
+              "description": "Filter by the entity id the event concerns.",
+              "type": "string"
+            },
+            "since": {
+              "description": "ISO timestamp — only events that occurred at or after this time.",
+              "type": "string"
+            },
+            "until": {
+              "description": "ISO timestamp — only events that occurred at or before this time.",
+              "type": "string"
+            },
+            "order": {
+              "description": "Ordering by occurrence time (default newest).",
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest"
+              ]
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_registries",
+        "title": "List registries",
+        "description": "List Universal Registry Framework registries — kind, pillar, status, owning module, event prefix, duties and backing tables.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "pillar": {
+              "description": "Spine pillar, e.g. operations, intelligence, communication, finance, steward.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Lifecycle status, e.g. proposed, incubating, live, retired.",
+              "type": "string"
+            },
+            "search": {
+              "description": "Substring match on registry kind or name.",
+              "type": "string"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 100).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_registry_health",
+        "title": "Get registry health",
+        "description": "Read registry health telemetry: event counts, last event instant, provenance and subscription counts per registry kind.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "Only this registry kind, e.g. property, device, quote.",
+              "type": "string"
+            },
+            "pillar": {
+              "description": "Only registries in this spine pillar.",
+              "type": "string"
+            },
+            "silent_only": {
+              "description": "Only registries that have never emitted an event.",
+              "type": "boolean"
+            },
+            "limit": {
+              "description": "Maximum rows to return (default 100).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_cosmos_telemetry",
+        "title": "Get Cosmos telemetry",
+        "description": "Snapshot the Cosmos health overlays: event throughput and last-event decay per registry kind, plus device heartbeat liveness standing.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "window_hours": {
+              "description": "Observation window in hours (default 24).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 720
+            },
+            "event_limit": {
+              "description": "Maximum recent events to scan (default 2000).",
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 5000
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_event_stream_summary",
+        "title": "Summarise the event stream",
+        "description": "Aggregate the Steward event spine over a time window: throughput per event name, per pillar and per entity kind, plus the busiest hours and any dedup-key collisions. Use this to see what the Hub has actually been doing.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "window_hours": {
+              "description": "Observation window in hours (default 24).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 720
+            },
+            "name_prefix": {
+              "description": "Restrict to events whose name starts with this prefix.",
+              "type": "string"
+            },
+            "pillar": {
+              "description": "Restrict to one spine pillar.",
+              "type": "string"
+            },
+            "event_limit": {
+              "description": "Maximum events to scan (default 2000).",
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 5000
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_sync_status",
+        "title": "Get sync status",
+        "description": "Report the freshness of every inbound and outbound sync surface: communication channel ingestion, registry event subscriptions and whether they have seen traffic, gateway client tokens, and device heartbeat liveness.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "stale_after_minutes": {
+              "description": "A sync surface is flagged stale once it has been quiet this long (default 1440).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20160
+            },
+            "event_limit": {
+              "description": "Maximum recent events to scan (default 2000).",
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 5000
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_lead",
+        "title": "Create lead",
+        "description": "Create a new lead in the pipeline. Use for inbound enquiries captured outside the Hub.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Short description of the opportunity."
+            },
+            "notes": {
+              "description": "Any extra context about the enquiry.",
+              "type": "string"
+            },
+            "source": {
+              "description": "Where the lead came from, e.g. phone, referral.",
+              "type": "string"
+            },
+            "value_estimate": {
+              "description": "Rough dollar value of the opportunity.",
+              "type": "number"
+            },
+            "customer_id": {
+              "description": "Link to an existing customer.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "property_id": {
+              "description": "Link to an existing property.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "required": [
+            "title"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "update_job_status",
+        "title": "Update job status",
+        "description": "Move a job through its lifecycle (scheduled, in_progress, on_hold, completed, cancelled) and optionally set the customer-facing portal stage, schedule time or completion time. Staff only — customers may read jobs but never change them.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The job to update."
+            },
+            "status": {
+              "description": "New job status.",
+              "type": "string",
+              "enum": [
+                "scheduled",
+                "in_progress",
+                "on_hold",
+                "completed",
+                "cancelled"
+              ]
+            },
+            "portal_stage": {
+              "description": "New customer-portal stage, e.g. work_scheduled.",
+              "type": "string",
+              "enum": [
+                "enquiry_received",
+                "inspection_scheduled",
+                "quote_sent",
+                "deposit_received",
+                "materials_ordered",
+                "work_scheduled",
+                "in_progress",
+                "completed",
+                "warranty_active"
+              ]
+            },
+            "scheduled_at": {
+              "description": "ISO timestamp the work is scheduled for.",
+              "type": "string"
+            },
+            "completed_at": {
+              "description": "ISO timestamp of completion, or null to clear.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "note": {
+              "description": "Optional note appended to the job description as an audit line.",
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "job_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "generate_invoice",
+        "title": "Generate invoice",
+        "description": "Raise a new invoice for a customer, job or accepted quote. When a job or quote is supplied the invoice inherits the quote's customer, property, subtotal, tax, total and deposit; otherwise supply the amounts directly. Staff only — customers may read invoices but never create them.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "description": "Raise the invoice from this job's linked quote.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "quote_id": {
+              "description": "Raise the invoice from this quote.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "customer_id": {
+              "description": "Customer to invoice. Required when no job or quote is given.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "property_id": {
+              "description": "Property the invoice relates to (defaults to the quote's property).",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "subtotal": {
+              "description": "Subtotal excluding tax. Required when no quote is given.",
+              "type": "number",
+              "minimum": 0
+            },
+            "tax": {
+              "description": "Tax amount. Defaults to 10% GST of the subtotal when not supplied.",
+              "type": "number",
+              "minimum": 0
+            },
+            "deposit_amount": {
+              "description": "Deposit expected on this invoice.",
+              "type": "number",
+              "minimum": 0
+            },
+            "due_date": {
+              "description": "ISO date the invoice falls due.",
+              "type": "string"
+            },
+            "status": {
+              "description": "Initial status (default draft).",
+              "type": "string",
+              "enum": [
+                "draft",
+                "sent"
+              ]
+            },
+            "allow_duplicate": {
+              "description": "Allow a second invoice against a quote that already has one.",
+              "type": "boolean"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "record_invoice_deposit",
+        "title": "Record invoice deposit",
+        "description": "Record (or clear) a deposit payment against an invoice: sets the deposit amount, deposit paid timestamp, recalculates the balance due and advances the invoice status. Staff only — customers may read invoices but never change them.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The invoice to update."
+            },
+            "deposit_amount": {
+              "description": "Deposit amount received. Defaults to the invoice's existing deposit amount.",
+              "type": "number",
+              "minimum": 0
+            },
+            "paid_at": {
+              "description": "ISO timestamp the deposit was received (defaults to now).",
+              "type": "string"
+            },
+            "clear": {
+              "description": "Set true to reverse a recorded deposit instead of recording one.",
+              "type": "boolean"
+            },
+            "mark_paid_in_full": {
+              "description": "Set true when the deposit settles the whole invoice.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "invoice_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "record_invoice_payment",
+        "title": "Record invoice payment",
+        "description": "Record a customer payment against an invoice, reverse a previously recorded payment, or list an invoice's payment ledger. Recording or reversing recalculates the invoice's deposit, balance due and status (sent / deposit_paid / paid) from the surviving payments. Staff only for writes.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The invoice the payment belongs to."
+            },
+            "action": {
+              "default": "record",
+              "description": "record a new payment, reverse an existing one, or list the ledger.",
+              "type": "string",
+              "enum": [
+                "record",
+                "reverse",
+                "list"
+              ]
+            },
+            "amount": {
+              "description": "Payment amount (required for action=record).",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "method": {
+              "description": "How the payment was made.",
+              "type": "string",
+              "enum": [
+                "bank_transfer",
+                "card",
+                "cash",
+                "cheque",
+                "direct_debit",
+                "other",
+                "unspecified"
+              ]
+            },
+            "reference": {
+              "description": "Bank/receipt reference for reconciliation.",
+              "type": "string",
+              "maxLength": 200
+            },
+            "note": {
+              "description": "Free-text note about this payment.",
+              "type": "string",
+              "maxLength": 1000
+            },
+            "is_deposit": {
+              "description": "Mark this payment as the invoice deposit.",
+              "type": "boolean"
+            },
+            "paid_at": {
+              "description": "ISO timestamp the payment was received (defaults to now).",
+              "type": "string"
+            },
+            "payment_id": {
+              "description": "The payment to reverse (required for action=reverse).",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "reversal_reason": {
+              "description": "Why the payment is being reversed.",
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "invoice_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "configure_invoice_reminders",
+        "title": "Configure invoice reminders",
+        "description": "View or change the automated unpaid-invoice reminder schedule: which days relative to the due date reminders fire on (negative = before due, 0 = on due date, positive = days overdue), the delivery channel, the message template, the maximum number of reminders and the minimum balance worth chasing. Staff only for changes.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "action": {
+              "default": "list",
+              "type": "string",
+              "enum": [
+                "list",
+                "create",
+                "update",
+                "deactivate"
+              ]
+            },
+            "policy_id": {
+              "description": "Policy to update or deactivate.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "offsets_days": {
+              "description": "Days relative to the due date, e.g. [-3, 0, 7, 14].",
+              "minItems": 1,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -90,
+                "maximum": 365
+              }
+            },
+            "channel": {
+              "type": "string",
+              "enum": [
+                "email",
+                "sms",
+                "whatsapp",
+                "portal"
+              ]
+            },
+            "template_body": {
+              "description": "Message template. Placeholders: {{customer_name}}, {{invoice_number}}, {{invoice_total}}, {{balance_due}}, {{due_date}}, {{days_overdue}}, {{due_phrase}}, {{portal_link}}.",
+              "type": "string",
+              "minLength": 10
+            },
+            "max_reminders": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "min_balance": {
+              "description": "Skip invoices whose balance is below this amount.",
+              "type": "number",
+              "minimum": 0
+            },
+            "is_active": {
+              "type": "boolean"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "generate_invoice_reminders",
+        "title": "Generate invoice reminders",
+        "description": "Evaluate unpaid invoices against the active reminder schedule and generate the reminder messages that are due today. Returns a preview by default; pass commit=true to queue them for sending (each invoice/offset pair is queued at most once). Staff only when committing.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "policy_id": {
+              "description": "Reminder policy to apply (defaults to the first active one).",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "invoice_id": {
+              "description": "Limit evaluation to a single invoice.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "customer_id": {
+              "description": "Limit evaluation to one customer's invoices.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "as_of": {
+              "description": "Evaluate as of this ISO date instead of today.",
+              "type": "string"
+            },
+            "commit": {
+              "default": false,
+              "description": "Queue the generated reminders instead of previewing them.",
+              "type": "boolean"
+            },
+            "force": {
+              "default": false,
+              "description": "Re-queue an offset that has already been logged for an invoice.",
+              "type": "boolean"
+            },
+            "portal_base_url": {
+              "description": "Base URL used to build customer portal links.",
+              "type": "string",
+              "format": "uri"
+            },
+            "limit": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "send_invoice_reminder",
+        "title": "Send invoice reminder",
+        "description": "Dispatch queued unpaid-invoice reminders: records each one against the customer's communication history, marks it sent and stamps the send time. Can also list a reminder history or mark a reminder as skipped. Staff only for sending. Outbound email/SMS delivery itself requires a configured sender domain or messaging connection; until then reminders are recorded as outbound communications ready to be relayed.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "action": {
+              "default": "send",
+              "type": "string",
+              "enum": [
+                "send",
+                "list",
+                "skip"
+              ]
+            },
+            "reminder_id": {
+              "description": "A specific queued reminder to send or skip.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "invoice_id": {
+              "description": "Send/list all reminders for one invoice.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "limit": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "reason": {
+              "description": "Why the reminder is being skipped.",
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "generate_quote_pdf",
+        "title": "Generate quote PDF",
+        "description": "Render a quote to a PDF using the standard quote template (line items, totals, inclusions, conditions, warranty). Returns a signed download URL and, optionally, the PDF bytes.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "quote_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Quote to render."
+            },
+            "include_base64": {
+              "description": "Also return the PDF bytes as base64 (default false; the download URL is usually enough).",
+              "type": "boolean"
+            },
+            "url_ttl_seconds": {
+              "description": "Lifetime of the signed download URL in seconds (default 3600).",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            }
+          },
+          "required": [
+            "quote_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "generate_invoice_pdf",
+        "title": "Generate invoice PDF",
+        "description": "Render a tax invoice to a PDF using the standard invoice template (line items from the originating quote, GST, deposit and balance due). Returns a signed download URL and, optionally, the PDF bytes.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Invoice to render."
+            },
+            "include_base64": {
+              "description": "Also return the PDF bytes as base64 (default false; the download URL is usually enough).",
+              "type": "boolean"
+            },
+            "url_ttl_seconds": {
+              "description": "Lifetime of the signed download URL in seconds (default 3600).",
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 86400
+            }
+          },
+          "required": [
+            "invoice_id"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
