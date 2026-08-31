@@ -257,7 +257,18 @@ export async function executeRun(
 
   for (const probeId of plan.probeIds) {
     const probe = PROBE_BY_ID.get(probeId);
-    if (!probe) continue;
+    if (!probe) {
+      // Unknown probes fail closed: emit inconclusive rather than silently
+      // skipping, so the absence of a result is never mistaken for a pass.
+      await emitResult({
+        probeId,
+        outcome: "inconclusive",
+        observation: `No definition found for probe '${probeId}'; treated as inconclusive rather than guessed.`,
+        absenceKind: "unknown",
+        durationMs: 0,
+      });
+      continue;
+    }
     const requestUrl = new URL(probe.path, plan.origin).toString();
 
     // Wait out the rate limit first, so the Guardian evaluates a state that
