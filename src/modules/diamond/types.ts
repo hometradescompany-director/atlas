@@ -249,6 +249,11 @@ export interface DiamondActionInput {
   /** Capabilities the action would exercise. Any forbidden one refuses. */
   capabilities?: ForbiddenCapability[];
   /**
+   * Stable ID of the current run. When supplied, the approval's runId must
+   * match exactly — approvals are not transferable across runs.
+   */
+  runId?: string;
+  /**
    * Approval token bound to this run and this tier. An agent cannot mint one,
    * and a token for a lower tier never authorises a higher one.
    */
@@ -263,9 +268,13 @@ export interface DiamondActionInput {
 
 export interface TierApproval {
   runId: string;
+  /** Target the approval is bound to. Must match the target under test exactly. */
+  targetId: string;
   tier: ConsequenceTier;
   approvedByUserId: string;
   approvedAt: string;
+  /** ISO timestamp after which this approval is no longer valid. */
+  expiresAt: string;
   reason: string;
   /** Typed confirmation phrase for the higher rungs. */
   confirmationPhrase?: string;
