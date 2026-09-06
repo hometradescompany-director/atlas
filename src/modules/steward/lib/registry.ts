@@ -107,6 +107,12 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "quote.change_requested",
   "quote.snapshot_locked",
   "quote.revision_created",
+  // ---- Portal access audit
+  "portal.photos_accessed",
+  "portal.otp_issued",
+  "portal.otp_pending_viewed",
+  "portal.otp_accept_succeeded",
+  "portal.otp_accept_failed",
   // ---- Registry Framework
   "registry.defined",
   "registry.promoted",
@@ -142,6 +148,10 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "entity.wave_released",
   "entity.continuity_prepopulated",
 
+
+  // ---- Self-provenance (historical reconstruction, never native witness)
+  "self_provenance.historical_transition_recorded",
+  "self_provenance.historical_ingestion_run",
 
   // ---- System
   "system.boot",
