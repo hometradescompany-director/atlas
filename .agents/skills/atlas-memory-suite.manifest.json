@@ -6,7 +6,7 @@
   "target": "atlas-windows",
   "source": {
     "repository": "hometradescompany-director/skills-foundry",
-    "commit": "58c427e671d0967f67fc43818aab605d27d3a6a8",
+    "commit": "6c4369be4bc9dd202a110178028c40f74c212029",
     "branch": "feature/atlas-memory-suite",
     "pullRequest": "https://github.com/hometradescompany-director/skills-foundry/pull/1"
   },
@@ -23,13 +23,16 @@
     "atlas-semantic-memory",
     "atlas-procedural-memory",
     "atlas-memory-witness",
-    "atlas-continuity"
+    "atlas-continuity",
+    "atlas-heartbeat"
   ],
   "invariants": [
     "Skills Foundry remains canonical.",
     "Atlas receives only the atlas-windows embodiment.",
     "Installed copies are replaced through versioned export, never independently edited.",
-    "Memory Witness is distinct from the existing tamper-evident field Witness package."
+    "Memory Witness is distinct from the existing tamper-evident field Witness package.",
+    "Heartbeat derives liveness from the existing Atlas event timeline and auditability heartbeat.",
+    "Incubation remains governed by src/modules/incubation and is not duplicated as a skill."
   ],
   "validation": {
     "foundryStructuralTests": "not_run",

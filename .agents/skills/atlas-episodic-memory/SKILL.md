@@ -34,6 +34,7 @@ This skill operates inside the Atlas memory cycle. It does not own all memory an
 - Semantic memory owns qualified reusable meaning derived from evidence.
 - Procedural memory owns executable methods and their validation state.
 - Memory Witness records every promotion, retrieval, compaction, supersession and omission.
+- Atlas Heartbeat keeps the members live, detects stalled or orphaned handoffs and emits attributable pulse receipts.
 - Atlas Continuity coordinates the cycle without rewriting history.
 
 Preserve identity, event time, observation time, source, authority, permission, confidence, supersession and typed absence. A retrieval miss is never proof that an event never occurred. Never promote assistant-generated interpretation into user decision or external fact.
@@ -46,6 +47,8 @@ This installed embodiment runs inside Atlas.
 - Use local files, repositories and approved connectors; never read credentials into memory receipts.
 - Treat local files and caches as observations unless Atlas explicitly declares them canonical.
 - Preserve platform paths, offline export and reconstruction.
+- Derive liveness from Atlas events and the canonical auditability heartbeat; use local or authorised scheduled triggers only.
+- Defer incubation judgement to `src/modules/incubation`; distinguish deliberate incubation from stalled execution.
 - Keep provider telemetry typed as unavailable when it cannot be observed.
 - Preserve the suite doctrine exactly; target mechanics may not alter ownership, authority or evidence standing.
 
