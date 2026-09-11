@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "atlas.skill-deployment/v1",
+  "suite": "atlas-memory-suite",
+  "version": "0.1.0",
+  "standing": "draft-installed",
+  "target": "atlas-windows",
+  "source": {
+    "repository": "hometradescompany-director/skills-foundry",
+    "commit": "58c427e671d0967f67fc43818aab605d27d3a6a8",
+    "branch": "feature/atlas-memory-suite",
+    "pullRequest": "https://github.com/hometradescompany-director/skills-foundry/pull/1"
+  },
+  "installedAt": "2026-09-11",
+  "installedPath": ".agents/skills",
+  "activation": {
+    "state": "staged",
+    "activeRuntimePath": ".workspace/skills",
+    "note": "Repository installation preserves the bundle. Activation remains a distinct Lovable/Atlas workspace transition."
+  },
+  "skills": [
+    "atlas-working-memory",
+    "atlas-episodic-memory",
+    "atlas-semantic-memory",
+    "atlas-procedural-memory",
+    "atlas-memory-witness",
+    "atlas-continuity"
+  ],
+  "invariants": [
+    "Skills Foundry remains canonical.",
+    "Atlas receives only the atlas-windows embodiment.",
+    "Installed copies are replaced through versioned export, never independently edited.",
+    "Memory Witness is distinct from the existing tamper-evident field Witness package."
+  ],
+  "validation": {
+    "foundryStructuralTests": "not_run",
+    "atlasRuntimeTests": "not_run"
+  }
+}
