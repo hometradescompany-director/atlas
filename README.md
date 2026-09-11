@@ -32,9 +32,34 @@ Lovable Cloud).
 | Staff CRM screens (`_app.*`), customer portal | implemented (product-layer legacy, still in this repo) |
 
 Not implemented here, and not to be described as if they were: Saint Nick
-distribution, proposition-scoring expansion, specialist societal hubs, the
-Mythic Senate, and Diamond. These are recorded seeds only — see
+distribution, proposition-scoring expansion, specialist societal hubs and the
+Mythic Senate. These remain recorded seeds only — see
 `mem/features/deferred-atlas-scope.md`.
+
+## Diamond Security Suite boundary
+
+[Diamond Security Suite](https://github.com/hometradescompany-director/diamond-security-suite)
+now exists as a separate repository descended from Atlas's bounded Diamond
+interface. The split is an embodiment and provenance event, not permission for
+silent capability expansion.
+
+- **Atlas owns** identity, authorisation references, governed scope, canonical
+  events, relationships, evidence and stewardship decisions.
+- **Diamond owns** execution of its closed defensive operation catalogue,
+  append-only invocation records, findings, receipts and remediation
+  verification.
+- Diamond may know only the target and capability references explicitly supplied
+  under an accepted, unexpired authorisation. It must fail closed when authority
+  or scope is absent, expired or revoked.
+- Diamond emits attributable findings and replayable receipts back across the
+  boundary. It does not rewrite Atlas history or promote its own standing.
+- `seed.diamond-bounded-interface` remains established.
+  `seed.diamond-runtime-expansion` remains deferred with `no_runtime`;
+  the standalone repository does not change that standing.
+
+The repositories remain independently versioned. Their future integration must
+use a documented, versioned federation contract rather than shared storage,
+copied registries or an implicit trust path.
 
 ## The event / knowledge layer
 
