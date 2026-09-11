@@ -4,7 +4,7 @@
     "branch": "codex/implement-cohesion-provenance-baseline",
     "corpus": "supabase/migrations/*.sql",
     "migration_count": 73,
-    "generated_at": "2026-08-31T12:25:00Z"
+    "generated_at": "2026-08-17T16:35:00Z"
   },
   "interpretation": {
     "evidence_standings": [
@@ -3069,7 +3069,7 @@
       "path": "supabase/migrations/20260828200504_b2457bf4-7189-450e-9769-64c545317002.sql",
       "git_blob_sha": "e9a0178728384c38384e073003e29a648306f7e5",
       "timestamp": "2026-08-28T20:05:04Z",
-      "purpose": "restrict execute privilege on enforce_quote_customer_decision to service-role paths",
+      "purpose": "tighten execute grants: revoke execute on enforce_quote_customer_decision from public, anon, authenticated",
       "objects": {
         "create_tables": [],
         "alter_tables": [],
