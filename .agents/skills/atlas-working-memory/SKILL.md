@@ -36,6 +36,7 @@ This skill operates inside the Atlas memory cycle. It does not own all memory an
 - Procedural memory owns executable methods and their validation state.
 - Memory Witness records every promotion, retrieval, compaction, supersession and omission.
 - Atlas Heartbeat keeps the members live, detects stalled or orphaned handoffs and emits attributable pulse receipts.
+- Semantic Gravity compresses task context into stable relational coordinates without erasing source events.
 - Atlas Continuity coordinates the cycle without rewriting history.
 
 Preserve identity, event time, observation time, source, authority, permission, confidence, supersession and typed absence. A retrieval miss is never proof that an event never occurred. Never promote assistant-generated interpretation into user decision or external fact.

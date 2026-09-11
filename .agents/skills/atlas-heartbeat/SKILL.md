@@ -60,6 +60,7 @@ Stop and expose the standing when authority is missing, a connector requires ren
 - Procedural memory owns executable methods and their validation state.
 - Memory Witness records every promotion, retrieval, compaction, supersession, omission and pulse.
 - Atlas Heartbeat owns suite liveness projection and handoff pulses, not source memory.
+- Semantic Gravity compresses task context into stable relational coordinates without erasing source events.
 - Atlas Continuity coordinates the cycle without rewriting history.
 
 Preserve identity, event time, observation time, source, authority, permission, confidence, supersession and typed absence. Liveness proves only an observed transition under the declared policy. It does not prove factual truth, consciousness or personality-level agency.

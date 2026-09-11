@@ -13,12 +13,13 @@ Treat authorised history as an append-only event field and every current answer 
 2. Recover the narrowest relevant episodic evidence before asking the user to repeat it.
 3. Load qualified semantic memory and the applicable versioned procedure.
 4. Construct working memory for the present objective, consequence and permission boundary.
-5. Ask Atlas Heartbeat to pulse each participating memory skill, detect stalled or orphaned handoffs and name the next required transition.
-6. Route every transition and pulse through Atlas Memory Witness.
-7. Execute only within current authority.
-8. Append outcomes, corrections and typed absences as new episodes.
-9. Reconsider semantic knowledge only through explicit consolidation.
-10. Update the working projection without altering historical events.
+5. Ask Semantic Gravity to reduce repeated representation only after decision, provenance and recovery tests pass.
+6. Ask Atlas Heartbeat to pulse each participating memory skill, detect stalled or orphaned handoffs and name the next required transition.
+7. Route every transition and pulse through Atlas Memory Witness.
+8. Execute only within current authority.
+9. Append outcomes, corrections and typed absences as new episodes.
+10. Reconsider semantic knowledge only through explicit consolidation.
+11. Update the working projection without altering historical events.
 
 ## Continuity invariants
 
@@ -29,7 +30,7 @@ Treat authorised history as an append-only event field and every current answer 
 - Preserve identity to event to transformation to evidence to outcome; a missing bridge is a finding.
 - Continuity does not create authority for a new external action.
 
-Use Atlas Working Memory, Episodic Memory, Semantic Memory, Procedural Memory, Memory Witness and Heartbeat as distinct collaborators. Do not collapse their stores or responsibilities into this coordinator.
+Use Atlas Working Memory, Episodic Memory, Semantic Memory, Procedural Memory, Memory Witness, Heartbeat and Semantic Gravity as distinct collaborators. Do not collapse their stores or responsibilities into this coordinator.
 
 ## Suite contract
 
@@ -41,6 +42,7 @@ This skill operates inside the Atlas memory cycle. It does not own all memory an
 - Procedural memory owns executable methods and their validation state.
 - Memory Witness records every promotion, retrieval, compaction, supersession and omission.
 - Atlas Heartbeat keeps the members live, detects stalled or orphaned handoffs and emits attributable pulse receipts.
+- Semantic Gravity compresses task context into stable relational coordinates without erasing source events.
 - Atlas Continuity coordinates the cycle without rewriting history.
 
 Preserve identity, event time, observation time, source, authority, permission, confidence, supersession and typed absence. A retrieval miss is never proof that an event never occurred. Never promote assistant-generated interpretation into user decision or external fact.
