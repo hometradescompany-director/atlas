@@ -13,6 +13,12 @@ const development: Development = {
   origin: "Ratified after C17 auditability review",
   acceptedAt: "2026-08-06T00:00:00.000Z",
   stage: "accepted",
+  acceptance: {
+    decidedBy: "Jarrod Cobb",
+    decidedAt: "2026-08-06T00:00:00.000Z",
+    basis: "Human ratifying decision actor; recorded in the acceptance review named in origin.",
+    provenanceRef: "dev.provenance-required#acceptance",
+  },
   consequences: [
     {
       facet: "provenance-column",
@@ -152,12 +158,16 @@ describe("Saint Nick — reconcileDelivery", () => {
     expect(ledger.complete).toBe(false);
   });
 
-  it("counts deferred openings as accepted once proven", () => {
+  it("keeps a deferred opening out of acceptance until the recipient decides", () => {
     const ledger = reconcileDelivery(manifest, [
       { recipientId: "registry.observations", outcome: "opened_later", at: "2026-08-07T00:00:00.000Z" },
       { recipientId: "organ.planning", outcome: "failed", at: "2026-08-07T00:00:00.000Z" },
     ]);
-    expect(ledger.accepted).toEqual(["registry.observations"]);
+    expect(ledger.accepted).toEqual([]);
+    expect(ledger.openedNotAccepted).toEqual(["registry.observations"]);
     expect(ledger.failed).toEqual(["organ.planning"]);
+    // Every recipient reported, so the round is complete — but not decided.
+    expect(ledger.complete).toBe(true);
+    expect(ledger.decided).toBe(false);
   });
 });

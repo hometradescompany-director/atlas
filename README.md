@@ -32,14 +32,23 @@ Lovable Cloud).
 | Staff CRM screens (`_app.*`), customer portal | implemented (product-layer legacy, still in this repo) |
 
 Not implemented here, and not to be described as if they were: Saint Nick
-distribution, proposition-scoring expansion, specialist societal hubs and the
-Mythic Senate. These remain recorded seeds only — see
+distribution, proposition-scoring expansion, specialist societal hubs, and the
+Mythic Senate. These are recorded seeds only — see
 `mem/features/deferred-atlas-scope.md`.
 
 ## Diamond Security Suite boundary
 
+Diamond is no longer a single deferred seed. It is split in two:
+`seed.diamond-bounded-interface` is **established** — the bounded defensive
+security specialisation implemented under `src/modules/diamond/`, ceilinged at
+`simulated_exploit`, with its own progress receipt at `/more/diamond/receipt`.
+`seed.diamond-runtime-expansion` remains **deferred** with `no_runtime`:
+authenticated testing, third-party targets, any tier above `simulated_exploit`
+and autonomous scheduling are withheld. See
+`docs/integration/diamond-state-reconciliation-2026-09-10.md`.
+
 [Diamond Security Suite](https://github.com/hometradescompany-director/diamond-security-suite)
-now exists as a separate repository descended from Atlas's bounded Diamond
+also exists as a separate repository descended from Atlas's bounded Diamond
 interface. The split is an embodiment and provenance event, not permission for
 silent capability expansion.
 
@@ -53,9 +62,7 @@ silent capability expansion.
   or scope is absent, expired or revoked.
 - Diamond emits attributable findings and replayable receipts back across the
   boundary. It does not rewrite Atlas history or promote its own standing.
-- `seed.diamond-bounded-interface` remains established.
-  `seed.diamond-runtime-expansion` remains deferred with `no_runtime`;
-  the standalone repository does not change that standing.
+- The standalone repository does not change either seed's standing.
 
 The repositories remain independently versioned. Their future integration must
 use a documented, versioned federation contract rather than shared storage,

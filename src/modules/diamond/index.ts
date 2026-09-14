@@ -81,3 +81,31 @@ export type { DiamondNotificationEvent, ChannelKind } from "./lib/notifications"
 export { diffRuns } from "./lib/run-diff";
 export type { RunDiff, ProbeDiff, FindingDiff, ProbeChange, DiffRunSide } from "./lib/run-diff";
 export type { RunObservers } from "./lib/executor";
+export {
+  DIAMOND_CLAIM_ID,
+  DIAMOND_RECEIPT_ID,
+  DIAMOND_RECEIPT_AT,
+  DIAMOND_RECEIPT_LABEL,
+  buildDiamondImplementationReceipt,
+  diamondReceiptProgress,
+} from "./lib/implementation-receipt";
+export type {
+  DiamondImplementationReceipt,
+  DiamondCapabilityRow,
+  DiamondProgress,
+} from "./lib/implementation-receipt";
+export {
+  DIAMOND_EXPANSION_CLAIM_ID,
+  DIAMOND_EXPANSION_RECEIPT_ID,
+  DIAMOND_EXPANSION_RECEIPT_AT,
+  DIAMOND_EXPANSION_SEED_ID,
+  DIAMOND_EXPANSION_LABEL,
+  buildDiamondExpansionReceipt,
+  diamondExpansionReadiness,
+} from "./lib/expansion-receipt";
+export type {
+  DiamondExpansionReceipt,
+  DiamondExpansionCapabilityRow,
+  DiamondExpansionReadiness,
+  ExpansionGate,
+} from "./lib/expansion-receipt";

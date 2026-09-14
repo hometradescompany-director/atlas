@@ -41,6 +41,7 @@ import { Route as AppMoreCloudRouteImport } from './routes/_app.more.cloud'
 import { Route as AppMoreCommunicationsRouteImport } from './routes/_app.more.communications'
 import { Route as AppMoreCosmosRouteImport } from './routes/_app.more.cosmos'
 import { Route as AppMoreCostReviewRouteImport } from './routes/_app.more.cost-review'
+import { Route as AppMoreCouncilRouteImport } from './routes/_app.more.council'
 import { Route as AppMoreCropzeroRouteImport } from './routes/_app.more.cropzero'
 import { Route as AppMoreDeviceEventsRouteImport } from './routes/_app.more.device-events'
 import { Route as AppMoreDevicesRouteImport } from './routes/_app.more.devices'
@@ -95,12 +96,16 @@ import { Route as ApiPublicTwilioSmsRouteImport } from './routes/api/public/twil
 import { Route as PortalCTokenRouteImport } from './routes/portal.c.$token'
 import { Route as PortalQuotePublicTokenRouteImport } from './routes/portal.quote.$publicToken'
 import { Route as ResearchAcceptTokenRouteImport } from './routes/research.accept.$token'
+import { Route as AppMoreArchitectureCampaignIdentitiesRouteImport } from './routes/_app.more.architecture.campaign-identities'
 import { Route as AppMoreArchitectureReconciliationRouteImport } from './routes/_app.more.architecture.reconciliation'
+import { Route as AppMoreArchitectureSubsystemsRouteImport } from './routes/_app.more.architecture.subsystems'
 import { Route as AppMoreConsolesIndexRouteImport } from './routes/_app.more.consoles.index'
 import { Route as AppMoreConsolesConsoleIdRouteImport } from './routes/_app.more.consoles.$consoleId'
 import { Route as AppMoreDiamondIndexRouteImport } from './routes/_app.more.diamond.index'
+import { Route as AppMoreDiamondExpansionRouteImport } from './routes/_app.more.diamond.expansion'
 import { Route as AppMoreDiamondNotificationsRouteImport } from './routes/_app.more.diamond.notifications'
 import { Route as AppMoreDiamondOperatorRouteImport } from './routes/_app.more.diamond.operator'
+import { Route as AppMoreDiamondReceiptRouteImport } from './routes/_app.more.diamond.receipt'
 import { Route as AppMoreDiamondReportRouteImport } from './routes/_app.more.diamond.report'
 import { Route as AppMoreDocumentIntakeIndexRouteImport } from './routes/_app.more.document-intake.index'
 import { Route as AppMoreDocumentIntakeIdRouteImport } from './routes/_app.more.document-intake.$id'
@@ -122,6 +127,7 @@ import { Route as AppMoreSoftwareDependenciesRouteImport } from './routes/_app.m
 import { Route as AppMoreSoftwareDeploymentsRouteImport } from './routes/_app.more.software.deployments'
 import { Route as AppMoreSoftwareDocProvenanceRouteImport } from './routes/_app.more.software.doc-provenance'
 import { Route as AppMoreSoftwareEventsRouteImport } from './routes/_app.more.software.events'
+import { Route as AppMoreSoftwareEvidenceRouteImport } from './routes/_app.more.software.evidence'
 import { Route as AppMoreSoftwareFederationRouteImport } from './routes/_app.more.software.federation'
 import { Route as AppMoreSoftwareGithubRouteImport } from './routes/_app.more.software.github'
 import { Route as AppMoreSoftwareLibraryRouteImport } from './routes/_app.more.software.library'
@@ -324,6 +330,11 @@ const AppMoreCosmosRoute = AppMoreCosmosRouteImport.update({
 const AppMoreCostReviewRoute = AppMoreCostReviewRouteImport.update({
   id: '/more/cost-review',
   path: '/more/cost-review',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMoreCouncilRoute = AppMoreCouncilRouteImport.update({
+  id: '/more/council',
+  path: '/more/council',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMoreCropzeroRoute = AppMoreCropzeroRouteImport.update({
@@ -600,10 +611,22 @@ const ResearchAcceptTokenRoute = ResearchAcceptTokenRouteImport.update({
   path: '/research/accept/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppMoreArchitectureCampaignIdentitiesRoute =
+  AppMoreArchitectureCampaignIdentitiesRouteImport.update({
+    id: '/more/architecture/campaign-identities',
+    path: '/more/architecture/campaign-identities',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppMoreArchitectureReconciliationRoute =
   AppMoreArchitectureReconciliationRouteImport.update({
     id: '/more/architecture/reconciliation',
     path: '/more/architecture/reconciliation',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppMoreArchitectureSubsystemsRoute =
+  AppMoreArchitectureSubsystemsRouteImport.update({
+    id: '/more/architecture/subsystems',
+    path: '/more/architecture/subsystems',
     getParentRoute: () => AppRoute,
   } as any)
 const AppMoreConsolesIndexRoute = AppMoreConsolesIndexRouteImport.update({
@@ -622,6 +645,11 @@ const AppMoreDiamondIndexRoute = AppMoreDiamondIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppMoreDiamondRoute,
 } as any)
+const AppMoreDiamondExpansionRoute = AppMoreDiamondExpansionRouteImport.update({
+  id: '/expansion',
+  path: '/expansion',
+  getParentRoute: () => AppMoreDiamondRoute,
+} as any)
 const AppMoreDiamondNotificationsRoute =
   AppMoreDiamondNotificationsRouteImport.update({
     id: '/notifications',
@@ -631,6 +659,11 @@ const AppMoreDiamondNotificationsRoute =
 const AppMoreDiamondOperatorRoute = AppMoreDiamondOperatorRouteImport.update({
   id: '/operator',
   path: '/operator',
+  getParentRoute: () => AppMoreDiamondRoute,
+} as any)
+const AppMoreDiamondReceiptRoute = AppMoreDiamondReceiptRouteImport.update({
+  id: '/receipt',
+  path: '/receipt',
   getParentRoute: () => AppMoreDiamondRoute,
 } as any)
 const AppMoreDiamondReportRoute = AppMoreDiamondReportRouteImport.update({
@@ -744,6 +777,11 @@ const AppMoreSoftwareDocProvenanceRoute =
 const AppMoreSoftwareEventsRoute = AppMoreSoftwareEventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
+const AppMoreSoftwareEvidenceRoute = AppMoreSoftwareEvidenceRouteImport.update({
+  id: '/evidence',
+  path: '/evidence',
   getParentRoute: () => AppMoreSoftwareRoute,
 } as any)
 const AppMoreSoftwareFederationRoute =
@@ -1000,6 +1038,7 @@ export interface FileRoutesByFullPath {
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
+  '/more/council': typeof AppMoreCouncilRoute
   '/more/cropzero': typeof AppMoreCropzeroRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
@@ -1057,10 +1096,14 @@ export interface FileRoutesByFullPath {
   '/jobs/': typeof AppJobsIndexRoute
   '/more/': typeof AppMoreIndexRoute
   '/quotes/': typeof AppQuotesIndexRoute
+  '/more/architecture/campaign-identities': typeof AppMoreArchitectureCampaignIdentitiesRoute
   '/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
+  '/more/architecture/subsystems': typeof AppMoreArchitectureSubsystemsRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
+  '/more/diamond/expansion': typeof AppMoreDiamondExpansionRoute
   '/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
+  '/more/diamond/receipt': typeof AppMoreDiamondReceiptRoute
   '/more/diamond/report': typeof AppMoreDiamondReportRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
@@ -1078,6 +1121,7 @@ export interface FileRoutesByFullPath {
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
   '/more/software/events': typeof AppMoreSoftwareEventsRoute
+  '/more/software/evidence': typeof AppMoreSoftwareEvidenceRoute
   '/more/software/federation': typeof AppMoreSoftwareFederationRoute
   '/more/software/github': typeof AppMoreSoftwareGithubRoute
   '/more/software/library': typeof AppMoreSoftwareLibraryRoute
@@ -1154,6 +1198,7 @@ export interface FileRoutesByTo {
   '/more/communications': typeof AppMoreCommunicationsRoute
   '/more/cosmos': typeof AppMoreCosmosRoute
   '/more/cost-review': typeof AppMoreCostReviewRoute
+  '/more/council': typeof AppMoreCouncilRoute
   '/more/cropzero': typeof AppMoreCropzeroRoute
   '/more/device-events': typeof AppMoreDeviceEventsRoute
   '/more/devices': typeof AppMoreDevicesRoute
@@ -1208,10 +1253,14 @@ export interface FileRoutesByTo {
   '/jobs': typeof AppJobsIndexRoute
   '/more': typeof AppMoreIndexRoute
   '/quotes': typeof AppQuotesIndexRoute
+  '/more/architecture/campaign-identities': typeof AppMoreArchitectureCampaignIdentitiesRoute
   '/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
+  '/more/architecture/subsystems': typeof AppMoreArchitectureSubsystemsRoute
   '/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
+  '/more/diamond/expansion': typeof AppMoreDiamondExpansionRoute
   '/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
+  '/more/diamond/receipt': typeof AppMoreDiamondReceiptRoute
   '/more/diamond/report': typeof AppMoreDiamondReportRoute
   '/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
@@ -1229,6 +1278,7 @@ export interface FileRoutesByTo {
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
   '/more/software/events': typeof AppMoreSoftwareEventsRoute
+  '/more/software/evidence': typeof AppMoreSoftwareEvidenceRoute
   '/more/software/federation': typeof AppMoreSoftwareFederationRoute
   '/more/software/github': typeof AppMoreSoftwareGithubRoute
   '/more/software/library': typeof AppMoreSoftwareLibraryRoute
@@ -1308,6 +1358,7 @@ export interface FileRoutesById {
   '/_app/more/communications': typeof AppMoreCommunicationsRoute
   '/_app/more/cosmos': typeof AppMoreCosmosRoute
   '/_app/more/cost-review': typeof AppMoreCostReviewRoute
+  '/_app/more/council': typeof AppMoreCouncilRoute
   '/_app/more/cropzero': typeof AppMoreCropzeroRoute
   '/_app/more/device-events': typeof AppMoreDeviceEventsRoute
   '/_app/more/devices': typeof AppMoreDevicesRoute
@@ -1365,10 +1416,14 @@ export interface FileRoutesById {
   '/_app/jobs/': typeof AppJobsIndexRoute
   '/_app/more/': typeof AppMoreIndexRoute
   '/_app/quotes/': typeof AppQuotesIndexRoute
+  '/_app/more/architecture/campaign-identities': typeof AppMoreArchitectureCampaignIdentitiesRoute
   '/_app/more/architecture/reconciliation': typeof AppMoreArchitectureReconciliationRoute
+  '/_app/more/architecture/subsystems': typeof AppMoreArchitectureSubsystemsRoute
   '/_app/more/consoles/$consoleId': typeof AppMoreConsolesConsoleIdRoute
+  '/_app/more/diamond/expansion': typeof AppMoreDiamondExpansionRoute
   '/_app/more/diamond/notifications': typeof AppMoreDiamondNotificationsRoute
   '/_app/more/diamond/operator': typeof AppMoreDiamondOperatorRoute
+  '/_app/more/diamond/receipt': typeof AppMoreDiamondReceiptRoute
   '/_app/more/diamond/report': typeof AppMoreDiamondReportRoute
   '/_app/more/document-intake/$id': typeof AppMoreDocumentIntakeIdRoute
   '/_app/more/hubs/comparison': typeof AppMoreHubsComparisonRoute
@@ -1386,6 +1441,7 @@ export interface FileRoutesById {
   '/_app/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/_app/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
   '/_app/more/software/events': typeof AppMoreSoftwareEventsRoute
+  '/_app/more/software/evidence': typeof AppMoreSoftwareEvidenceRoute
   '/_app/more/software/federation': typeof AppMoreSoftwareFederationRoute
   '/_app/more/software/github': typeof AppMoreSoftwareGithubRoute
   '/_app/more/software/library': typeof AppMoreSoftwareLibraryRoute
@@ -1465,6 +1521,7 @@ export interface FileRouteTypes {
     | '/more/communications'
     | '/more/cosmos'
     | '/more/cost-review'
+    | '/more/council'
     | '/more/cropzero'
     | '/more/device-events'
     | '/more/devices'
@@ -1522,10 +1579,14 @@ export interface FileRouteTypes {
     | '/jobs/'
     | '/more/'
     | '/quotes/'
+    | '/more/architecture/campaign-identities'
     | '/more/architecture/reconciliation'
+    | '/more/architecture/subsystems'
     | '/more/consoles/$consoleId'
+    | '/more/diamond/expansion'
     | '/more/diamond/notifications'
     | '/more/diamond/operator'
+    | '/more/diamond/receipt'
     | '/more/diamond/report'
     | '/more/document-intake/$id'
     | '/more/hubs/comparison'
@@ -1543,6 +1604,7 @@ export interface FileRouteTypes {
     | '/more/software/deployments'
     | '/more/software/doc-provenance'
     | '/more/software/events'
+    | '/more/software/evidence'
     | '/more/software/federation'
     | '/more/software/github'
     | '/more/software/library'
@@ -1619,6 +1681,7 @@ export interface FileRouteTypes {
     | '/more/communications'
     | '/more/cosmos'
     | '/more/cost-review'
+    | '/more/council'
     | '/more/cropzero'
     | '/more/device-events'
     | '/more/devices'
@@ -1673,10 +1736,14 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/more'
     | '/quotes'
+    | '/more/architecture/campaign-identities'
     | '/more/architecture/reconciliation'
+    | '/more/architecture/subsystems'
     | '/more/consoles/$consoleId'
+    | '/more/diamond/expansion'
     | '/more/diamond/notifications'
     | '/more/diamond/operator'
+    | '/more/diamond/receipt'
     | '/more/diamond/report'
     | '/more/document-intake/$id'
     | '/more/hubs/comparison'
@@ -1694,6 +1761,7 @@ export interface FileRouteTypes {
     | '/more/software/deployments'
     | '/more/software/doc-provenance'
     | '/more/software/events'
+    | '/more/software/evidence'
     | '/more/software/federation'
     | '/more/software/github'
     | '/more/software/library'
@@ -1772,6 +1840,7 @@ export interface FileRouteTypes {
     | '/_app/more/communications'
     | '/_app/more/cosmos'
     | '/_app/more/cost-review'
+    | '/_app/more/council'
     | '/_app/more/cropzero'
     | '/_app/more/device-events'
     | '/_app/more/devices'
@@ -1829,10 +1898,14 @@ export interface FileRouteTypes {
     | '/_app/jobs/'
     | '/_app/more/'
     | '/_app/quotes/'
+    | '/_app/more/architecture/campaign-identities'
     | '/_app/more/architecture/reconciliation'
+    | '/_app/more/architecture/subsystems'
     | '/_app/more/consoles/$consoleId'
+    | '/_app/more/diamond/expansion'
     | '/_app/more/diamond/notifications'
     | '/_app/more/diamond/operator'
+    | '/_app/more/diamond/receipt'
     | '/_app/more/diamond/report'
     | '/_app/more/document-intake/$id'
     | '/_app/more/hubs/comparison'
@@ -1850,6 +1923,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/deployments'
     | '/_app/more/software/doc-provenance'
     | '/_app/more/software/events'
+    | '/_app/more/software/evidence'
     | '/_app/more/software/federation'
     | '/_app/more/software/github'
     | '/_app/more/software/library'
@@ -2164,6 +2238,13 @@ declare module '@tanstack/react-router' {
       path: '/more/cost-review'
       fullPath: '/more/cost-review'
       preLoaderRoute: typeof AppMoreCostReviewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/council': {
+      id: '/_app/more/council'
+      path: '/more/council'
+      fullPath: '/more/council'
+      preLoaderRoute: typeof AppMoreCouncilRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/cropzero': {
@@ -2544,11 +2625,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearchAcceptTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/more/architecture/campaign-identities': {
+      id: '/_app/more/architecture/campaign-identities'
+      path: '/more/architecture/campaign-identities'
+      fullPath: '/more/architecture/campaign-identities'
+      preLoaderRoute: typeof AppMoreArchitectureCampaignIdentitiesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/more/architecture/reconciliation': {
       id: '/_app/more/architecture/reconciliation'
       path: '/more/architecture/reconciliation'
       fullPath: '/more/architecture/reconciliation'
       preLoaderRoute: typeof AppMoreArchitectureReconciliationRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/more/architecture/subsystems': {
+      id: '/_app/more/architecture/subsystems'
+      path: '/more/architecture/subsystems'
+      fullPath: '/more/architecture/subsystems'
+      preLoaderRoute: typeof AppMoreArchitectureSubsystemsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/more/consoles/': {
@@ -2572,6 +2667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreDiamondIndexRouteImport
       parentRoute: typeof AppMoreDiamondRoute
     }
+    '/_app/more/diamond/expansion': {
+      id: '/_app/more/diamond/expansion'
+      path: '/expansion'
+      fullPath: '/more/diamond/expansion'
+      preLoaderRoute: typeof AppMoreDiamondExpansionRouteImport
+      parentRoute: typeof AppMoreDiamondRoute
+    }
     '/_app/more/diamond/notifications': {
       id: '/_app/more/diamond/notifications'
       path: '/notifications'
@@ -2584,6 +2686,13 @@ declare module '@tanstack/react-router' {
       path: '/operator'
       fullPath: '/more/diamond/operator'
       preLoaderRoute: typeof AppMoreDiamondOperatorRouteImport
+      parentRoute: typeof AppMoreDiamondRoute
+    }
+    '/_app/more/diamond/receipt': {
+      id: '/_app/more/diamond/receipt'
+      path: '/receipt'
+      fullPath: '/more/diamond/receipt'
+      preLoaderRoute: typeof AppMoreDiamondReceiptRouteImport
       parentRoute: typeof AppMoreDiamondRoute
     }
     '/_app/more/diamond/report': {
@@ -2731,6 +2840,13 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/more/software/events'
       preLoaderRoute: typeof AppMoreSoftwareEventsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/evidence': {
+      id: '/_app/more/software/evidence'
+      path: '/evidence'
+      fullPath: '/more/software/evidence'
+      preLoaderRoute: typeof AppMoreSoftwareEvidenceRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
     '/_app/more/software/federation': {
@@ -3024,8 +3140,10 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppMoreDiamondRouteChildren {
+  AppMoreDiamondExpansionRoute: typeof AppMoreDiamondExpansionRoute
   AppMoreDiamondNotificationsRoute: typeof AppMoreDiamondNotificationsRoute
   AppMoreDiamondOperatorRoute: typeof AppMoreDiamondOperatorRoute
+  AppMoreDiamondReceiptRoute: typeof AppMoreDiamondReceiptRoute
   AppMoreDiamondReportRoute: typeof AppMoreDiamondReportRoute
   AppMoreDiamondIndexRoute: typeof AppMoreDiamondIndexRoute
   AppMoreDiamondRunsRunIdRoute: typeof AppMoreDiamondRunsRunIdRoute
@@ -3033,8 +3151,10 @@ interface AppMoreDiamondRouteChildren {
 }
 
 const AppMoreDiamondRouteChildren: AppMoreDiamondRouteChildren = {
+  AppMoreDiamondExpansionRoute: AppMoreDiamondExpansionRoute,
   AppMoreDiamondNotificationsRoute: AppMoreDiamondNotificationsRoute,
   AppMoreDiamondOperatorRoute: AppMoreDiamondOperatorRoute,
+  AppMoreDiamondReceiptRoute: AppMoreDiamondReceiptRoute,
   AppMoreDiamondReportRoute: AppMoreDiamondReportRoute,
   AppMoreDiamondIndexRoute: AppMoreDiamondIndexRoute,
   AppMoreDiamondRunsRunIdRoute: AppMoreDiamondRunsRunIdRoute,
@@ -3069,6 +3189,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareDeploymentsRoute: typeof AppMoreSoftwareDeploymentsRoute
   AppMoreSoftwareDocProvenanceRoute: typeof AppMoreSoftwareDocProvenanceRoute
   AppMoreSoftwareEventsRoute: typeof AppMoreSoftwareEventsRoute
+  AppMoreSoftwareEvidenceRoute: typeof AppMoreSoftwareEvidenceRoute
   AppMoreSoftwareFederationRoute: typeof AppMoreSoftwareFederationRoute
   AppMoreSoftwareGithubRoute: typeof AppMoreSoftwareGithubRoute
   AppMoreSoftwareLibraryRoute: typeof AppMoreSoftwareLibraryRoute
@@ -3095,6 +3216,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareDeploymentsRoute: AppMoreSoftwareDeploymentsRoute,
   AppMoreSoftwareDocProvenanceRoute: AppMoreSoftwareDocProvenanceRoute,
   AppMoreSoftwareEventsRoute: AppMoreSoftwareEventsRoute,
+  AppMoreSoftwareEvidenceRoute: AppMoreSoftwareEvidenceRoute,
   AppMoreSoftwareFederationRoute: AppMoreSoftwareFederationRoute,
   AppMoreSoftwareGithubRoute: AppMoreSoftwareGithubRoute,
   AppMoreSoftwareLibraryRoute: AppMoreSoftwareLibraryRoute,
@@ -3122,6 +3244,7 @@ interface AppRouteChildren {
   AppMoreCommunicationsRoute: typeof AppMoreCommunicationsRoute
   AppMoreCosmosRoute: typeof AppMoreCosmosRoute
   AppMoreCostReviewRoute: typeof AppMoreCostReviewRoute
+  AppMoreCouncilRoute: typeof AppMoreCouncilRoute
   AppMoreCropzeroRoute: typeof AppMoreCropzeroRoute
   AppMoreDeviceEventsRoute: typeof AppMoreDeviceEventsRoute
   AppMoreDevicesRoute: typeof AppMoreDevicesRoute
@@ -3175,7 +3298,9 @@ interface AppRouteChildren {
   AppJobsIndexRoute: typeof AppJobsIndexRoute
   AppMoreIndexRoute: typeof AppMoreIndexRoute
   AppQuotesIndexRoute: typeof AppQuotesIndexRoute
+  AppMoreArchitectureCampaignIdentitiesRoute: typeof AppMoreArchitectureCampaignIdentitiesRoute
   AppMoreArchitectureReconciliationRoute: typeof AppMoreArchitectureReconciliationRoute
+  AppMoreArchitectureSubsystemsRoute: typeof AppMoreArchitectureSubsystemsRoute
   AppMoreConsolesConsoleIdRoute: typeof AppMoreConsolesConsoleIdRoute
   AppMoreDocumentIntakeIdRoute: typeof AppMoreDocumentIntakeIdRoute
   AppMoreHubsComparisonRoute: typeof AppMoreHubsComparisonRoute
@@ -3198,6 +3323,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreCommunicationsRoute: AppMoreCommunicationsRoute,
   AppMoreCosmosRoute: AppMoreCosmosRoute,
   AppMoreCostReviewRoute: AppMoreCostReviewRoute,
+  AppMoreCouncilRoute: AppMoreCouncilRoute,
   AppMoreCropzeroRoute: AppMoreCropzeroRoute,
   AppMoreDeviceEventsRoute: AppMoreDeviceEventsRoute,
   AppMoreDevicesRoute: AppMoreDevicesRoute,
@@ -3252,8 +3378,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppJobsIndexRoute: AppJobsIndexRoute,
   AppMoreIndexRoute: AppMoreIndexRoute,
   AppQuotesIndexRoute: AppQuotesIndexRoute,
+  AppMoreArchitectureCampaignIdentitiesRoute:
+    AppMoreArchitectureCampaignIdentitiesRoute,
   AppMoreArchitectureReconciliationRoute:
     AppMoreArchitectureReconciliationRoute,
+  AppMoreArchitectureSubsystemsRoute: AppMoreArchitectureSubsystemsRoute,
   AppMoreConsolesConsoleIdRoute: AppMoreConsolesConsoleIdRoute,
   AppMoreDocumentIntakeIdRoute: AppMoreDocumentIntakeIdRoute,
   AppMoreHubsComparisonRoute: AppMoreHubsComparisonRoute,

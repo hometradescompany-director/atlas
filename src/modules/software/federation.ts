@@ -110,10 +110,15 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     ),
     standalone: {
       state: "implemented",
-      entry: k("Lovable project bf557339 (separate repository and release cycle)", decl("workspace topology")),
+      entry: k(
+        "https://github.com/hometradescompany-director/homeflow (Lovable project bf557339; separate repository and release cycle)",
+        decl("workspace topology + user-declared repository, 2026-09-09"),
+      ),
       contract: k("homeflow-boundary/v1 (consumer side)", src("src/contracts/homeflow-boundary/v1/index.ts")),
       evidence: [{ source: "src/contracts/homeflow-boundary/v1/index.ts", kind: "code" }],
+      note: "HomeFlow's own repository is declared by its steward. Atlas records the reference only; it neither hosts nor owns that repository.",
     },
+
     atlasMount: {
       state: "tested",
       entry: k("/more/homeflow-integration and /api/public/v1/integrations/homeflow/events", src("src/routes")),
@@ -155,9 +160,10 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     releaseStatus: "internal",
     lineage: [],
     uncertainty: [
-      "HomeFlow's own repository URL is undeclared. Resolved 2026-08-28: onsite-hero-app is Atlas lineage, NOT the HomeFlow repository — see obs.repo-attribution.",
+      "HomeFlow's standalone repository is declared as hometradescompany-director/homeflow (steward-declared 2026-09-09, not machine-verified from this repository). Resolved 2026-08-28: onsite-hero-app is Atlas lineage, NOT the HomeFlow repository — see obs.repo-attribution.",
       "No production gateway token is issued. The seam is proven end to end with ephemeral scoped test credentials only (src/contracts/product-federation/__tests__/homeflow-seam-e2e.test.ts).",
     ],
+
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
@@ -213,27 +219,58 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     standalone: {
       state: "implemented",
       entry: k("Lovable project 995593f6", decl("workspace topology")),
-      contract: u("not-yet-declared", "Which federation contract would World Weaver speak?"),
-      evidence: [{ source: "workspace topology (project exists)", kind: "human" }],
+      contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
+      evidence: [
+        { source: "workspace topology (project exists)", kind: "human" },
+        { source: "docs/integration/forge-media-handoff-2026-09-08.md", kind: "doc" },
+      ],
     },
     atlasMount: {
-      state: "unavailable",
-      entry: u("never-existed"),
-      contract: u("not-yet-declared"),
-      evidence: [],
-      note: "No seam exists in this repository; a future federation partner, nothing more.",
+      state: "declared",
+      entry: u(
+        "not-yet-declared",
+        "No Atlas receiving endpoint exists; a mount route would only follow an authorised transport.",
+      ),
+      contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
+      evidence: [
+        { source: "src/contracts/forge-media-handoff/v1/index.ts", kind: "code" },
+        { source: "src/contracts/forge-media-handoff/__tests__/contract.test.ts", kind: "test" },
+        { source: "docs/integration/world-weaver-federation-declaration-2026-09-14.md", kind: "doc" },
+      ],
+      note:
+        "Declared only. The evidence envelope exists in Atlas and the producer capability is observed in the separate product; no endpoint, webhook, token or transport has been built, so the edge is not implemented and not tested.",
     },
     capabilitiesOffered: [],
     capabilitiesConsumed: [],
     sharedServicesConsumed: [],
     authority: NO_AUTHORITY,
-    provenance: { attribution: u("not-yet-declared"), pseudonymousOnly: true, supersedes: [] },
-    eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
-    health: u("cannot-locate"),
-    compatibility: u("not-yet-declared"),
+    provenance: {
+      attribution: k(
+        "Opaque artifact references and typed standing only; no raw media, prompt text or PII crosses.",
+        src("src/contracts/forge-media-handoff/v1/index.ts"),
+      ),
+      pseudonymousOnly: true,
+      supersedes: [
+        "Superseded 2026-09-14: the earlier claim that no seam of any kind exists. The ForgeMediaHandoff/v1 contract is present in Atlas; the transport still is not.",
+      ],
+    },
+    eventHandoff: {
+      contracts: ["ForgeMediaHandoff/v1"],
+      direction: "inbound",
+      idempotency: u("not-yet-declared", "Idempotency is undefined until a transport exists."),
+    },
+    health: u("status-unknown", "No transport exists, so no health can be observed."),
+    compatibility: k(
+      "ForgeMediaHandoff/v1 unchanged by this pass; contract suite green.",
+      src("src/contracts/forge-media-handoff/__tests__/contract.test.ts"),
+    ),
     releaseStatus: "unknown",
     lineage: [],
-    uncertainty: ["Federation intent is declared only; no implemented seam."],
+    uncertainty: [
+      "Federation is declared only; no endpoint, token or runtime transport exists in this repository.",
+      "Forge-side producer capability was observed in project 995593f6 (commit 656cb62), not re-verified in this pass.",
+      "Campaign-identity membership (ALICE) is a steward declaration and changes no truth ownership.",
+    ],
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
@@ -533,7 +570,57 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     compatibility: u("not-yet-declared"),
     releaseStatus: "internal",
     lineage: [],
-    uncertainty: ["Whether Diamond warrants standalone depth is undecided."],
+    uncertainty: [
+      "Standalone depth is declared as a future intent (see diamond-security-suite); no project, repository or code move is authorised in this pass.",
+    ],
+  },
+  {
+    contract: PRODUCT_FEDERATION_CONTRACT,
+    softwareId: "diamond-security-suite",
+    displayName: "Diamond Security Suite",
+    lovableProjectId: u("never-existed", "Declared future project; not created in this pass."),
+    classification: "specialisation",
+    embodimentState: "declared_planned",
+    canonicalTruthOwner: "unresolved",
+    truthOwnerNote: u(
+      "not-yet-declared",
+      "Intended standalone embodiment carrying the existing bounded Diamond code forward; truth ownership transfers only on an explicit future decision.",
+    ),
+    standalone: {
+      state: "unavailable",
+      entry: u("never-existed", "No project, repository or deployment exists yet."),
+      contract: u("not-yet-declared"),
+      evidence: [],
+      note: "Declared intent only. A declared future embodiment grants nothing at runtime.",
+    },
+    atlasMount: {
+      state: "unavailable",
+      entry: u("never-existed", "Nothing is mounted; the bounded interface remains the `diamond` declaration."),
+      contract: u("not-yet-declared"),
+      evidence: [],
+      note: "Declaring a successor is not authorisation to extract or implement it.",
+    },
+    capabilitiesOffered: [],
+    capabilitiesConsumed: [],
+    sharedServicesConsumed: [],
+    authority: NO_AUTHORITY,
+    provenance: {
+      attribution: k(
+        "Declared by Jarrod Cobb on 2026-09-10: the next Lovable project with a GitHub repository will be named Diamond Security Suite and will carry the existing Diamond code forward.",
+        decl("steward declaration 2026-09-10"),
+      ),
+      pseudonymousOnly: true,
+      supersedes: [],
+    },
+    eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
+    health: u("never-existed"),
+    compatibility: u("not-yet-declared"),
+    releaseStatus: "not_released",
+    lineage: ["Diamond bounded interface (seed.diamond-bounded-interface)"],
+    uncertainty: [
+      "Repository URL, deployment surface and edge status are undeclared.",
+      "Whether deferred runtime expansion (seed.diamond-runtime-expansion) is ever authorised remains a separate human decision.",
+    ],
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,

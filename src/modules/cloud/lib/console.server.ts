@@ -11,6 +11,10 @@ import type {
   CloudIntegrationView, CloudServiceKey, CloudSpendAttribution, ConnectionStatus,
 } from "../types";
 import { envPresence, redact } from "../redaction";
+import {
+  assessIntegrationConnectivity, summariseConnectivity,
+} from "../connectivity";
+import type { ConnectivitySummary, IntegrationConnectivity } from "../connectivity";
 import { isCloudError } from "../errors";
 import { authMethodInUse } from "../providers/google/auth.server";
 import { vertexProvider, estimateVertexCostAud } from "../providers/google/vertex.server";
@@ -59,7 +63,10 @@ export async function writeBudgetSettings(
   patch: Partial<CloudBudgetSettings>,
   actorUserId: string | null = null,
 ): Promise<CloudBudgetSettings> {
-  const errors = validateBudgetSettings(patch);
+  // Validate the EFFECTIVE settings (current row + patch), so a partial patch is
+  // never judged against unrelated defaults and cross-field rules stay truthful.
+  const current = await readBudgetSettings(supabase);
+  const errors = validateBudgetSettings({ ...current, ...patch });
   if (errors.length > 0) throw new Error(errors.join(" "));
   const { data: existing } = await supabase.from("cloud_budget_settings").select("id").limit(1).maybeSingle();
   if (!existing) {
@@ -118,13 +125,15 @@ export async function ensureIntegrationRows(supabase: Sb): Promise<CloudIntegrat
 }
 
 function envMap(def: CloudIntegrationDefinition): Record<string, boolean> {
-  const all = [...def.requiredEnvVars, ...def.optionalEnvVars];
+  const all = [...def.requiredEnvVars, ...(def.gatewayEnvVars ?? []), ...def.optionalEnvVars];
   return Object.fromEntries(envPresence(all).map((e) => [e.name, e.present]));
 }
 
 function deriveStatus(def: CloudIntegrationDefinition, row: CloudIntegrationRow | null, env: Record<string, boolean>): ConnectionStatus {
   if (row && !row.enabled) return "disabled";
-  const missing = def.requiredEnvVars.some((n) => !env[n]);
+  const gateway = def.gatewayEnvVars ?? [];
+  const viaGateway = gateway.length > 0 && gateway.every((n) => env[n]);
+  const missing = !viaGateway && def.requiredEnvVars.some((n) => !env[n]);
   if (missing) return "not_configured";
   if (!row?.last_test_at) return "configured";
   return row.last_error ? "failing" : "healthy";
@@ -138,7 +147,11 @@ export function buildIntegrationViews(rows: CloudIntegrationRow[]): CloudIntegra
     return {
       definition: def,
       row,
-      envStatus: [...def.requiredEnvVars, ...def.optionalEnvVars].map((name) => ({
+      // Gateway names are shown as present-but-not-required so a connector-backed
+      // path reads honestly instead of looking unconfigured.
+      envStatus: [
+        ...new Set([...def.requiredEnvVars, ...(def.gatewayEnvVars ?? []), ...def.optionalEnvVars]),
+      ].map((name) => ({
         name,
         present: Boolean(env[name]),
         required: def.requiredEnvVars.includes(name),
@@ -238,6 +251,22 @@ const PROVIDERS: Partial<Record<CloudServiceKey, ModelProvider | WarehouseProvid
   cloud_storage: cloudStorageProvider,
 };
 
+/**
+ * Services with no ModelProvider/Warehouse/ObjectStore shape but a genuine,
+ * cheap read-only reachability probe. Loaded lazily: no credential is touched
+ * unless a check actually runs.
+ */
+const DIRECT_PROBES: Partial<Record<CloudServiceKey, () => Promise<{ ok: boolean; latencyMs: number; detail: string }>>> = {
+  secret_manager: async () => {
+    const m = await import("../providers/google/secretmanager.server");
+    return m.secretManagerHealthCheck();
+  },
+  google_drive: async () => {
+    const m = await import("../../provenance-intake/drive-readonly.server");
+    return m.driveHealthCheck();
+  },
+};
+
 export interface HealthOutcome {
   service_key: CloudServiceKey;
   ok: boolean;
@@ -256,7 +285,27 @@ export async function runHealthCheck(
 
   let outcome: HealthOutcome;
   const provider = PROVIDERS[serviceKey];
-  if (!provider) {
+  const directProbe = DIRECT_PROBES[serviceKey];
+  if (directProbe) {
+    try {
+      const r = await directProbe();
+      outcome = {
+        service_key: serviceKey,
+        ok: r.ok,
+        latencyMs: r.latencyMs,
+        detail: redact(r.detail),
+        errorCode: r.ok ? null : r.detail,
+      };
+    } catch (e) {
+      outcome = {
+        service_key: serviceKey,
+        ok: false,
+        latencyMs: null,
+        detail: isCloudError(e) ? `${e.detail.code} (${e.detail.stage})` : redact(String(e)).slice(0, 200),
+        errorCode: isCloudError(e) ? e.detail.code : "unknown",
+      };
+    }
+  } else if (!provider) {
     // Cloud Run and Maps are checked by configuration presence, not by a call.
     const env = envMap(def);
     const missing = def.requiredEnvVars.filter((n) => !env[n]);
@@ -718,4 +767,67 @@ function storageBlockMessage(reason: "integration_disabled" | "emergency_disable
 function round(n: number, dp = 4): number {
   const f = 10 ** dp;
   return Math.round(n * f) / f;
+}
+
+// ------------------------------------------------- connectivity sweep
+
+export interface SweepItem extends IntegrationConnectivity {
+  /** Whether Atlas holds an enabled runtime row for the integration. */
+  enabled: boolean;
+  status: ConnectionStatus;
+  /** Null when no probe was attempted — absence stays typed. */
+  health: HealthOutcome | null;
+}
+
+export interface ConnectivitySweep {
+  checkedAt: string;
+  items: SweepItem[];
+  summary: ConnectivitySummary;
+}
+
+/**
+ * End-to-end connectivity pass over every declared integration. Probes only
+ * where required configuration is actually present; everything else stays
+ * fail-closed with exact, named blockers. No secret value is ever returned.
+ */
+export async function runConnectivitySweep(
+  supabase: Sb,
+  actorUserId: string | null,
+): Promise<ConnectivitySweep> {
+  const rows = await ensureIntegrationRows(supabase);
+  const views = buildIntegrationViews(rows);
+  const items: SweepItem[] = [];
+
+  for (const def of CLOUD_INTEGRATIONS) {
+    const assessment = assessIntegrationConnectivity(def, envMap(def));
+    const view = views.find((v) => v.definition.key === def.key);
+    const enabled = Boolean(view?.row?.enabled);
+    // Steward disablement is governance, not transport. A present credential
+    // never overrides it, and the sweep never flips the runtime row.
+    const governed = !enabled
+      ? {
+          ...assessment,
+          blockers: [
+            ...assessment.blockers,
+            "disabled in the Atlas cloud console — a steward must enable this integration before any probe runs",
+          ],
+        }
+      : assessment;
+    const health =
+      enabled && assessment.probe === "callable"
+        ? await runHealthCheck(supabase, def.key, actorUserId)
+        : null;
+    items.push({
+      ...governed,
+      enabled,
+      status: health ? (health.ok ? "healthy" : "failing") : (view?.status ?? "not_configured"),
+      health,
+    });
+  }
+
+  return {
+    checkedAt: new Date().toISOString(),
+    items,
+    summary: summariseConnectivity(items),
+  };
 }

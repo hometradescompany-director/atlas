@@ -5,6 +5,11 @@ export * from "./errors";
 export * from "./redaction";
 export * from "./budgets";
 export {
+  buildTokenEstimate, fingerprintCells, TOKEN_ESTIMATE_MODELS,
+  FINGERPRINT_GRID, FINGERPRINT_PALETTE_SIZE,
+} from "./token-estimate";
+export type { TokenEstimate, TokenEstimateInput } from "./token-estimate";
+export {
   CLOUD_INTEGRATIONS, getCloudIntegration, allRequiredApis, setupProgress,
 } from "./manifest";
 export {
@@ -38,7 +43,14 @@ export type {
 export {
   getCloudOverview, setCloudIntegrationEnabled, updateCloudBudgetSettings,
   testCloudIntegration, testCloudModelCall, testCloudQuery, inspectReadOnlyQuery,
+  runCloudConnectivitySweep,
 } from "./lib/cloud.functions";
+export {
+  assessConnectivity, assessIntegrationConnectivity, summariseConnectivity,
+} from "./connectivity";
+export type {
+  IntegrationConnectivity, ConnectivitySummary, CredentialPresence, ProbeEligibility,
+} from "./connectivity";
 export { inspectReadOnly } from "./providers/read-only-inspect";
 export type {
   ReadOnlyInspection, GuardMatch, GuardView, InspectionTransforms,

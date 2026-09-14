@@ -54,7 +54,8 @@ export const CLOUD_INTEGRATIONS: CloudIntegrationDefinition[] = [
     authMethod: "service_account_key",
     requiredApis: [{ service: "bigquery.googleapis.com", label: "BigQuery API", manual: true }],
     requiredEnvVars: [PROJECT_ENV, AUTH_ENV],
-    optionalEnvVars: ["BIGQUERY_LOCATION", "BIGQUERY_DATASET_PREFIX"],
+    gatewayEnvVars: [PROJECT_ENV, "LOVABLE_API_KEY", "BIGQUERY_API_KEY"],
+    optionalEnvVars: ["LOVABLE_API_KEY", "BIGQUERY_API_KEY", "BIGQUERY_LOCATION", "BIGQUERY_DATASET_PREFIX"],
     serviceAccountId: "atlas-bigquery-worker",
     iamRoles: [
       { role: "roles/bigquery.jobUser", purpose: "Run query jobs billed to the Atlas project", scope: "write" },
@@ -135,6 +136,58 @@ export const CLOUD_INTEGRATIONS: CloudIntegrationDefinition[] = [
     notes: "No public objects, ever. Deletion is an explicit, audited pathway.",
   },
   {
+    key: "secret_manager",
+    name: "Secret Manager",
+    provider: "google_cloud",
+    capability: "secret_store",
+    description:
+      "Reachability for the Secret Manager API used by the existing Google auth path on Cloud Run. Atlas keeps its own secret registry; nothing is migrated here.",
+    region: DEFAULT_REGION,
+    authMethod: "service_account_key",
+    requiredApis: [
+      { service: "secretmanager.googleapis.com", label: "Secret Manager API", manual: true },
+    ],
+    requiredEnvVars: [PROJECT_ENV, AUTH_ENV],
+    optionalEnvVars: [],
+    serviceAccountId: "atlas-vertex-invoker",
+    iamRoles: [
+      { role: "roles/secretmanager.secretAccessor", purpose: "Read runtime credentials on Cloud Run", scope: "read" },
+    ],
+    monthlyBudgetAud: 1,
+    humanApprovalAboveAud: 1,
+    manualConsoleSteps: [
+      "APIs & Services → enable 'Secret Manager API'.",
+      "Grant roles/secretmanager.secretAccessor to the Atlas runtime service account only.",
+      "Do not grant secretmanager.admin to any runtime identity.",
+    ],
+    notes: "Probe lists secret NAMES only. Atlas never reads a payload through this path.",
+  },
+  {
+    key: "google_drive",
+    name: "Google Drive (read-only intake)",
+    provider: "google_cloud",
+    capability: "provenance_source",
+    description:
+      "Read-only provenance intake: bounded metadata listing of a shared source folder. No write scope, no Drive-wide scan.",
+    region: "global",
+    authMethod: "service_account_key",
+    requiredApis: [{ service: "drive.googleapis.com", label: "Google Drive API", manual: true }],
+    requiredEnvVars: ["GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON"],
+    gatewayEnvVars: ["LOVABLE_API_KEY", "GOOGLE_DRIVE_API_KEY"],
+    optionalEnvVars: ["LOVABLE_API_KEY", "GOOGLE_DRIVE_API_KEY", "GOOGLE_DRIVE_USE_CLOUD_IDENTITY", AUTH_ENV],
+    serviceAccountId: "atlas-drive-readonly",
+    iamRoles: [],
+    monthlyBudgetAud: 1,
+    humanApprovalAboveAud: 1,
+    manualConsoleSteps: [
+      "APIs & Services → enable 'Google Drive API'.",
+      "IAM & Admin → Service Accounts → create 'atlas-drive-readonly' with NO project role.",
+      "Create a JSON key and store it in Atlas as GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON.",
+      "Share only the single raw source folder with that identity as Viewer.",
+    ],
+    notes: "drive.readonly scope only. The adapter issues GET requests and nothing else.",
+  },
+  {
     key: "google_maps",
     name: "Google Maps Platform",
     provider: "google_cloud",
@@ -188,7 +241,10 @@ export function setupProgress(
   envPresent: Record<string, boolean>,
   tested: boolean,
 ): number {
-  const total = def.requiredEnvVars.length + 1;
-  const have = def.requiredEnvVars.filter((n) => envPresent[n]).length + (tested ? 1 : 0);
+  const gateway = def.gatewayEnvVars ?? [];
+  const viaGateway = gateway.length > 0 && gateway.every((n) => envPresent[n]);
+  const names = viaGateway ? gateway : def.requiredEnvVars;
+  const total = names.length + 1;
+  const have = names.filter((n) => envPresent[n]).length + (tested ? 1 : 0);
   return total === 0 ? 1 : Math.min(1, have / total);
 }
