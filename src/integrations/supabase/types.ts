@@ -677,6 +677,7 @@ export type Database = {
           merged_into_id: string | null
           name: string
           notes: string | null
+          organisation_id: string | null
           phone: string | null
           public_token: string
           updated_at: string
@@ -692,6 +693,7 @@ export type Database = {
           merged_into_id?: string | null
           name: string
           notes?: string | null
+          organisation_id?: string | null
           phone?: string | null
           public_token?: string
           updated_at?: string
@@ -707,6 +709,7 @@ export type Database = {
           merged_into_id?: string | null
           name?: string
           notes?: string | null
+          organisation_id?: string | null
           phone?: string | null
           public_token?: string
           updated_at?: string
@@ -718,6 +721,13 @@ export type Database = {
             columns: ["merged_into_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customers_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
             referencedColumns: ["id"]
           },
         ]
@@ -1388,6 +1398,7 @@ export type Database = {
           job_id: string | null
           kind: Database["public"]["Enums"]["intake_doc_kind"]
           mime_type: string | null
+          organisation_id: string | null
           original_filename: string | null
           property_id: string | null
           quote_id: string | null
@@ -1414,6 +1425,7 @@ export type Database = {
           job_id?: string | null
           kind?: Database["public"]["Enums"]["intake_doc_kind"]
           mime_type?: string | null
+          organisation_id?: string | null
           original_filename?: string | null
           property_id?: string | null
           quote_id?: string | null
@@ -1440,6 +1452,7 @@ export type Database = {
           job_id?: string | null
           kind?: Database["public"]["Enums"]["intake_doc_kind"]
           mime_type?: string | null
+          organisation_id?: string | null
           original_filename?: string | null
           property_id?: string | null
           quote_id?: string | null
@@ -1454,6 +1467,13 @@ export type Database = {
           vendor_name?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "document_uploads_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "document_uploads_property_id_fkey"
             columns: ["property_id"]
@@ -3128,6 +3148,7 @@ export type Database = {
           min_balance: number
           name: string
           offsets_days: number[]
+          organisation_id: string | null
           template_body: string
           updated_at: string
         }
@@ -3141,6 +3162,7 @@ export type Database = {
           min_balance?: number
           name: string
           offsets_days?: number[]
+          organisation_id?: string | null
           template_body: string
           updated_at?: string
         }
@@ -3154,10 +3176,19 @@ export type Database = {
           min_balance?: number
           name?: string
           offsets_days?: number[]
+          organisation_id?: string | null
           template_body?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "invoice_reminder_policies_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invoices: {
         Row: {
@@ -3569,6 +3600,7 @@ export type Database = {
           customer_id: string | null
           id: string
           notes: string | null
+          organisation_id: string | null
           property_id: string | null
           source: string | null
           stage: Database["public"]["Enums"]["lead_stage"]
@@ -3582,6 +3614,7 @@ export type Database = {
           customer_id?: string | null
           id?: string
           notes?: string | null
+          organisation_id?: string | null
           property_id?: string | null
           source?: string | null
           stage?: Database["public"]["Enums"]["lead_stage"]
@@ -3595,6 +3628,7 @@ export type Database = {
           customer_id?: string | null
           id?: string
           notes?: string | null
+          organisation_id?: string | null
           property_id?: string | null
           source?: string | null
           stage?: Database["public"]["Enums"]["lead_stage"]
@@ -3608,6 +3642,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
             referencedColumns: ["id"]
           },
           {
@@ -3917,9 +3958,18 @@ export type Database = {
         Row: {
           completed_at: string | null
           created_at: string
+          fixture_id: string | null
           id: string
+          is_synthetic: boolean
+          manifest: Json | null
           name: string
           notes: string | null
+          organisation_id: string | null
+          payload_checksum: string | null
+          source_name: string | null
+          source_period_end: string | null
+          source_period_start: string | null
+          source_seed: string | null
           started_at: string | null
           status: string
           updated_at: string
@@ -3927,9 +3977,18 @@ export type Database = {
         Insert: {
           completed_at?: string | null
           created_at?: string
+          fixture_id?: string | null
           id?: string
+          is_synthetic?: boolean
+          manifest?: Json | null
           name: string
           notes?: string | null
+          organisation_id?: string | null
+          payload_checksum?: string | null
+          source_name?: string | null
+          source_period_end?: string | null
+          source_period_start?: string | null
+          source_seed?: string | null
           started_at?: string | null
           status?: string
           updated_at?: string
@@ -3937,17 +3996,35 @@ export type Database = {
         Update: {
           completed_at?: string | null
           created_at?: string
+          fixture_id?: string | null
           id?: string
+          is_synthetic?: boolean
+          manifest?: Json | null
           name?: string
           notes?: string | null
+          organisation_id?: string | null
+          payload_checksum?: string | null
+          source_name?: string | null
+          source_period_end?: string | null
+          source_period_start?: string | null
+          source_seed?: string | null
           started_at?: string | null
           status?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "migration_batches_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       migration_entity_map: {
         Row: {
+          absence_reason: string | null
           confidence: number | null
           created_at: string
           id: string
@@ -3958,8 +4035,13 @@ export type Database = {
           notes: string | null
           old_record_id: string
           old_table_name: string
+          organisation_id: string | null
+          payload_checksum: string | null
+          source_fixture_id: string | null
+          source_occurred_at: string | null
         }
         Insert: {
+          absence_reason?: string | null
           confidence?: number | null
           created_at?: string
           id?: string
@@ -3970,8 +4052,13 @@ export type Database = {
           notes?: string | null
           old_record_id: string
           old_table_name: string
+          organisation_id?: string | null
+          payload_checksum?: string | null
+          source_fixture_id?: string | null
+          source_occurred_at?: string | null
         }
         Update: {
+          absence_reason?: string | null
           confidence?: number | null
           created_at?: string
           id?: string
@@ -3982,6 +4069,10 @@ export type Database = {
           notes?: string | null
           old_record_id?: string
           old_table_name?: string
+          organisation_id?: string | null
+          payload_checksum?: string | null
+          source_fixture_id?: string | null
+          source_occurred_at?: string | null
         }
         Relationships: [
           {
@@ -3989,6 +4080,13 @@ export type Database = {
             columns: ["migration_batch_id"]
             isOneToOne: false
             referencedRelation: "migration_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "migration_entity_map_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
             referencedColumns: ["id"]
           },
         ]
@@ -4131,6 +4229,136 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      organisation_active_context: {
+        Row: {
+          created_at: string
+          organisation_id: string
+          switched_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          organisation_id: string
+          switched_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          organisation_id?: string
+          switched_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organisation_active_context_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organisation_memberships: {
+        Row: {
+          created_at: string
+          id: string
+          organisation_id: string
+          role: Database["public"]["Enums"]["app_role"]
+          state: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          organisation_id: string
+          role?: Database["public"]["Enums"]["app_role"]
+          state?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          organisation_id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          state?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organisation_memberships_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organisations: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          currency: string
+          fixture_id: string | null
+          gst_rate: number
+          id: string
+          is_synthetic: boolean
+          legal_name: string | null
+          name: string
+          notes: string | null
+          period_end: string | null
+          period_start: string | null
+          slug: string
+          source_seed: string | null
+          status: string
+          timezone: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          fixture_id?: string | null
+          gst_rate?: number
+          id?: string
+          is_synthetic?: boolean
+          legal_name?: string | null
+          name: string
+          notes?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          slug: string
+          source_seed?: string | null
+          status?: string
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          fixture_id?: string | null
+          gst_rate?: number
+          id?: string
+          is_synthetic?: boolean
+          legal_name?: string | null
+          name?: string
+          notes?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          slug?: string
+          source_seed?: string | null
+          status?: string
+          timezone?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       permission_checks: {
         Row: {
@@ -4426,6 +4654,7 @@ export type Database = {
           latitude: number | null
           longitude: number | null
           notes: string | null
+          organisation_id: string | null
           ownership_status: string | null
           postcode: string | null
           property_type: string | null
@@ -4447,6 +4676,7 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           notes?: string | null
+          organisation_id?: string | null
           ownership_status?: string | null
           postcode?: string | null
           property_type?: string | null
@@ -4468,6 +4698,7 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           notes?: string | null
+          organisation_id?: string | null
           ownership_status?: string | null
           postcode?: string | null
           property_type?: string | null
@@ -4478,7 +4709,15 @@ export type Database = {
           updated_at?: string
           wall_type?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "properties_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       property_assets: {
         Row: {
@@ -6947,7 +7186,39 @@ export type Database = {
       }
     }
     Functions: {
+      active_organisation_id: { Args: { _user_id: string }; Returns: string }
       allocate_entity_number: { Args: { _culture: string }; Returns: number }
+      assert_same_organisation: {
+        Args: { _orgs: string[] }
+        Returns: undefined
+      }
+      communication_in_active_org: {
+        Args: { _communication_id: string }
+        Returns: boolean
+      }
+      customer_in_active_org: {
+        Args: { _customer_id: string }
+        Returns: boolean
+      }
+      document_upload_in_active_org: {
+        Args: { _document_id: string }
+        Returns: boolean
+      }
+      entity_in_active_org: {
+        Args: { _id: string; _kind: string }
+        Returns: boolean
+      }
+      entity_organisation_id: {
+        Args: { _id: string; _kind: string }
+        Returns: string
+      }
+      entity_scope: {
+        Args: { _id: string; _kind: string }
+        Returns: {
+          organisation_id: string
+          status: string
+        }[]
+      }
       has_permission: {
         Args: { _permission_key: string; _user_id: string }
         Returns: {
@@ -6963,8 +7234,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      in_active_org: { Args: { _org_id: string }; Returns: boolean }
+      invoice_in_active_org: { Args: { _invoice_id: string }; Returns: boolean }
+      is_org_member: {
+        Args: { _org_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_researcher: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      job_in_active_org: { Args: { _job_id: string }; Returns: boolean }
       merge_customers: {
         Args: { _source: string; _target: string }
         Returns: Json
@@ -7035,6 +7313,15 @@ export type Database = {
         }
         Returns: Json
       }
+      property_in_active_org: {
+        Args: { _property_id: string }
+        Returns: boolean
+      }
+      quote_in_active_org: { Args: { _quote_id: string }; Returns: boolean }
+      quote_instance_in_active_org: {
+        Args: { _instance_id: string }
+        Returns: boolean
+      }
       research_event_feed: {
         Args: { _limit?: number; _offset?: number }
         Returns: {
@@ -7076,6 +7363,7 @@ export type Database = {
           property_id: string
         }[]
       }
+      set_active_organisation: { Args: { _org_id: string }; Returns: Json }
       transfer_property_primary: {
         Args: { _customer_id: string; _property_id: string; _role?: string }
         Returns: {
