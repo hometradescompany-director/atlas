@@ -20,7 +20,7 @@ import {
 } from "../seeds";
 
 describe("deferred seed register — provenance", () => {
-  it("gives every seed a stable id, a name and at least one source record", () => {
+  it("gives every seed a stable id, a name and provenance or an explicitly unresolved standing", () => {
     for (const seed of SEED_REGISTER) {
       expect(seed.id.startsWith("seed.")).toBe(true);
       expect(seed.name.length).toBeGreaterThan(0);
@@ -38,9 +38,11 @@ describe("deferred seed register — provenance", () => {
     expect(new Set(aliases).size).toBe(aliases.length);
   });
 
-  it("resolves seeds by id and by alias, including guard literals", () => {
+  it("resolves seeds by id and by alias, including recovered incubation identities", () => {
     expect(seedById("seed.diamond-runtime-expansion")?.name).toContain("Diamond");
     expect(seedByAlias("threshold-guardian")?.id).toBe("seed.threshold-guardian");
+    expect(seedByAlias("saint-nick")?.id).toBe("seed.saint-nick-protocol");
+    expect(seedByAlias("conversation-as-graph")?.id).toBe("seed.conversation-as-graph");
     expect(seedById("seed.nonexistent")).toBeUndefined();
   });
 });
@@ -57,7 +59,7 @@ describe("deferred seed register — no inferred promotion", () => {
     }
   });
 
-  it("only promotes standing where a human transition receipt exists", () => {
+  it("only establishes standing where a human promotion receipt exists", () => {
     for (const seed of SEED_REGISTER) {
       if (!requiresSeedGuard(seed)) {
         expect(seed.transitionReceipt.kind).toBe("known");
@@ -82,7 +84,14 @@ describe("deferred seed register — no inferred promotion", () => {
     expect(promotionForSeed("seed.diamond-bounded-interface")?.corrects).toBe(
       "PROM-DIAMOND-2026-09-08",
     );
-    expect(divergentSeeds().map((seed) => seed.id)).toEqual(["seed.google-cloud-incubation"]);
+  });
+
+  it("surfaces every observed implementation that outruns its unreconciled seed record", () => {
+    expect(divergentSeeds().map((seed) => seed.id).sort()).toEqual([
+      "seed.atlas-knowledge-contract",
+      "seed.google-cloud-incubation",
+      "seed.saint-nick-protocol",
+    ]);
   });
 
   it("keeps Diamond runtime expansion deferred with no runtime and no transition receipt", () => {
@@ -128,12 +137,45 @@ describe("deferred seed register — no inferred promotion", () => {
     }
   });
 
-  it("does not claim 'never-existed' where code was observed", () => {
+  it("does not claim never-existed where code was observed", () => {
     for (const seed of SEED_REGISTER) {
       if (seed.alignment === "divergent") {
         expect(seed.observedImplementation.kind).toBe("known");
       }
     }
+  });
+
+  it("keeps North Star and Mythic Registry unresolved rather than reconstructing definitions", () => {
+    for (const id of ["seed.north-star", "seed.mythic-registry"]) {
+      const seed = seedById(id)!;
+      expect(seed.standing).toBe("unresolved_but_guarded");
+      expect(seed.runtimeCeiling).toBe("no_runtime");
+      expect(seed.transitionReceipt.kind).not.toBe("known");
+    }
+  });
+
+  it("records Saint Nick implementation without treating implementation as ratification", () => {
+    const seed = seedById("seed.saint-nick-protocol")!;
+    expect(seed.standing).toBe("deferred");
+    expect(seed.observedImplementation.kind).toBe("known");
+    expect(seed.alignment).toBe("divergent");
+    expect(seed.transitionReceipt.kind).not.toBe("known");
+  });
+
+  it("records the Atlas Knowledge Contract implementation without promoting the seed", () => {
+    const seed = seedById("seed.atlas-knowledge-contract")!;
+    expect(seed.standing).toBe("deferred");
+    expect(seed.observedImplementation.kind).toBe("known");
+    expect(seed.alignment).toBe("divergent");
+    expect(seed.transitionReceipt.kind).not.toBe("known");
+  });
+
+  it("keeps Skill Garden distinct from the external Skills Foundry until lineage is decided", () => {
+    const seed = seedById("seed.skill-garden")!;
+    expect(seed.standing).toBe("deferred");
+    expect(seed.observedImplementation.kind).toBe("unknown");
+    expect(seed.successor.kind).toBe("unknown");
+    expect(seed.notes).toContain("Do not silently promote");
   });
 });
 
@@ -178,9 +220,12 @@ describe("deferred seed register — coverage report only", () => {
     ).toHaveLength(0);
   });
 
-  it("reports no divergence without a receipt once transitions are recorded", () => {
+  it("reports unreconciled implementation divergences instead of hiding them", () => {
     const findings = seedCoverage().filter((f) => f.code === "DIVERGENCE_WITHOUT_RECEIPT");
-    expect(findings).toHaveLength(0);
+    expect(findings.map((f) => f.seedOrLiteral).sort()).toEqual([
+      "seed.atlas-knowledge-contract",
+      "seed.saint-nick-protocol",
+    ]);
   });
 
   it("keeps the live hard-stop guard derived from presently deferred records", () => {
@@ -194,17 +239,23 @@ describe("deferred seed register — coverage report only", () => {
       "threshold-guardian",
       "traffic-hub-control",
       "google-cloud-incubation",
+      "north-star",
+      "saint-nick-protocol",
+      "mythic-registry",
+      "conversation-as-graph",
     ]) {
       expect(DEFERRED_SEEDS.has(literal)).toBe(true);
     }
     expect(DEFERRED_SEEDS.has("diamond")).toBe(false);
   });
 
-  it("summarises without failing the build", () => {
+  it("summarises the enlarged register and visible reconciliation debt", () => {
     const summary = coverageSummary();
     expect(summary.register).toBe(SEED_REGISTER.length);
+    expect(summary.register).toBe(17);
     expect(summary.guarded).toBe(DEFERRED_SEEDS.size);
-    expect(summary.findings).toBeGreaterThanOrEqual(0);
+    expect(summary.findings).toBe(2);
+    expect(summary.byCode.DIVERGENCE_WITHOUT_RECEIPT).toBe(2);
   });
 });
 
