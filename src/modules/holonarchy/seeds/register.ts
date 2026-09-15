@@ -9,7 +9,6 @@ import { absent, declared } from "../types";
 import { ev } from "../subjects";
 import type { SeedRecord } from "./types";
 
-
 export const SEED_REGISTER: SeedRecord[] = [
   {
     id: "seed.threshold-guardian",
@@ -39,8 +38,7 @@ export const SEED_REGISTER: SeedRecord[] = [
     id: "seed.ethical-review-panel",
     name: "Ethical Review Panel",
     aliases: ["ethical-review-panel"],
-    sourceRecords: [
-    ],
+    sourceRecords: [],
     standing: "unresolved_but_guarded",
     runtimeCeiling: "no_runtime",
     observedImplementation: absent(
@@ -58,8 +56,7 @@ export const SEED_REGISTER: SeedRecord[] = [
     id: "seed.traffic-hub-control",
     name: "Traffic Hub — live control",
     aliases: ["traffic-hub-control"],
-    sourceRecords: [
-    ],
+    sourceRecords: [],
     standing: "unresolved_but_guarded",
     runtimeCeiling: "read_only_projection",
     observedImplementation: absent(
@@ -175,8 +172,6 @@ export const SEED_REGISTER: SeedRecord[] = [
     notes:
       "Established: the bounded implementation exists under src/modules/diamond/ with its ceiling and refusals intact. It is not deferred and must not be guarded as deferred merely because the original Diamond seed was. No runtime, commercial, permission, spending, Guardian or agentic widening is granted; that is the successor seed.",
   },
-
-
   {
     id: "seed.wearable-hud",
     name: "Wearable / HUD projection",
@@ -326,6 +321,42 @@ export const SEED_REGISTER: SeedRecord[] = [
     notes: "Skill tooling seed; alignment not established at this head.",
   },
   {
+    id: "seed.google-cloud-incubation",
+    name: "Google Cloud — bounded seed incubation",
+    aliases: ["google-cloud-incubation", "cloud-seed-incubation"],
+    sourceRecords: [
+      ev(
+        "e.seed.gcp-incubation.directive",
+        "mem/changes/POST-PR5-GOOGLE-CLOUD-SEED-INCUBATION-2026-08-18.md",
+        "Accepted post-baseline Google Cloud incubation direction with execution and spend explicitly gated.",
+        "declared",
+      ),
+      ev(
+        "e.seed.gcp-incubation.transition",
+        "src/modules/holonarchy/seeds/transitions.ts#TRANS-GCP-INCUBATION-2026-08-18",
+        "Explicit incubation-authorisation transition preserves execution and spending gates.",
+        "declared",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: declared("src/modules/cloud/", {
+      source: "src/modules/cloud/",
+      confidence: "observed",
+      at: "2026-09-15",
+    }),
+    alignment: "divergent",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: declared("TRANS-GCP-INCUBATION-2026-08-18", {
+      source: "src/modules/holonarchy/seeds/transitions.ts",
+      confidence: "declared",
+      at: "2026-08-18",
+    }),
+    notes:
+      "The incubation direction is accepted, but execution remains fail-closed. Existing Cloud implementation does not erase the retained gates: verify the credit envelope, satisfy execution prerequisites, enforce quotas/cutoffs, and obtain explicit approval before any cash spend beyond verified promotional credit.",
+  },
+  {
     id: "seed.council-v0",
     name: "Council/v0 — multi-seat advisory table",
     aliases: ["council-v0"],
@@ -334,6 +365,18 @@ export const SEED_REGISTER: SeedRecord[] = [
         "e.seed.council.authorisation",
         "docs/integration/council-v0-implementation-receipt-2026-09-14.md",
         "Human authorisation for a bounded advisory council, recorded with its live/declared/unavailable standing.",
+        "declared",
+      ),
+      ev(
+        "e.seed.council.establishment-transition",
+        "src/modules/holonarchy/seeds/transitions.ts#TRANS-COUNCIL-ESTABLISH-2026-09-14",
+        "Explicit establishment transition records the bounded implementation without implying wider authority.",
+        "declared",
+      ),
+      ev(
+        "e.seed.council.capability-authorisation-transition",
+        "src/modules/holonarchy/seeds/transitions.ts#TRANS-COUNCIL-CAPAUTH-2026-09-14",
+        "Explicit capability-authorisation transition narrows what Council may actually do.",
         "declared",
       ),
       ev(
@@ -371,7 +414,7 @@ export const SEED_REGISTER: SeedRecord[] = [
       at: "2026-09-14",
     }),
     notes:
-      "NON-EQUIVALENCE: Council/v0 is not seed.ethical-review-panel and not seed.mythic-senate. Both keep their standing unchanged and are neither activated nor reinterpreted by this record. Council/v0 is an advisory table of provider-independent seats; exactly one seat has an evidenced transport, the rest are declared or unavailable. Membership grants no authority over Atlas, the repository, deployment, security actions or data.",
+      "NON-EQUIVALENCE: Council/v0 is not seed.ethical-review-panel and not seed.mythic-senate. Both keep their standing unchanged and are neither activated nor reinterpreted by this record. Council/v0 is an advisory table of provider-independent seats; exactly one seat has an evidenced transport, the rest are declared or unavailable. Membership grants no authority over Atlas, the repository, deployment, security actions or data. Establishment and capability authorisation are now separately represented transitions.",
   },
 ];
 
