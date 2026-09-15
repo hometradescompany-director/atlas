@@ -9,7 +9,9 @@ import {
   seedById,
   seedCoverage,
   SEED_PROMOTION_RECEIPTS,
+  SEED_TRANSITIONS,
   promotionForSeed,
+  transitionsForSeed,
   GUARD_SOURCE,
   deferralEvidence,
   unevidencedDeferrals,
@@ -23,8 +25,6 @@ describe("deferred seed register — provenance", () => {
       expect(seed.id.startsWith("seed.")).toBe(true);
       expect(seed.name.length).toBeGreaterThan(0);
       for (const e of seed.sourceRecords) expect(e.source.length).toBeGreaterThan(0);
-      // A seed with no independent record must say so rather than borrow the
-      // guard's word for it.
       if (seed.sourceRecords.length === 0) {
         expect(deferralEvidence(seed), seed.id).toBe("unresolved_but_guarded");
       }
@@ -82,7 +82,7 @@ describe("deferred seed register — no inferred promotion", () => {
     expect(promotionForSeed("seed.diamond-bounded-interface")?.corrects).toBe(
       "PROM-DIAMOND-2026-09-08",
     );
-    expect(divergentSeeds()).toHaveLength(0);
+    expect(divergentSeeds().map((seed) => seed.id)).toEqual(["seed.google-cloud-incubation"]);
   });
 
   it("keeps Diamond runtime expansion deferred with no runtime and no transition receipt", () => {
@@ -99,7 +99,6 @@ describe("deferred seed register — no inferred promotion", () => {
     expect(historical!.seedId).toBe("seed.diamond-runtime-expansion");
     expect(historical!.decidedAt).toBe("2026-09-08");
   });
-
 
   it("keeps the AR glasses embodiment deferred with no runtime", () => {
     const ar = seedById("seed.wearable-hud-ar")!;
@@ -138,6 +137,30 @@ describe("deferred seed register — no inferred promotion", () => {
   });
 });
 
+describe("explicit establishment and capability-authorisation transitions", () => {
+  it("separates Council establishment from capability authorisation", () => {
+    const transitions = transitionsForSeed("seed.council-v0");
+    expect(transitions.map((transition) => transition.kind).sort()).toEqual([
+      "capability_authorisation",
+      "establishment",
+    ]);
+    const capability = transitions.find((transition) => transition.kind === "capability_authorisation")!;
+    expect(capability.authorisedCapabilities.length).toBeGreaterThan(0);
+    expect(capability.withheld.join(" ").toLowerCase()).toContain("execution");
+  });
+
+  it("records Google Cloud incubation without lifting execution or spending gates", () => {
+    const seed = seedById("seed.google-cloud-incubation")!;
+    expect(seed.standing).toBe("deferred");
+    expect(seed.runtimeCeiling).toBe("no_runtime");
+    expect(DEFERRED_SEEDS.has("google-cloud-incubation")).toBe(true);
+    const transition = SEED_TRANSITIONS.find((row) => row.id === "TRANS-GCP-INCUBATION-2026-08-18")!;
+    const withheld = transition.withheld.join(" ").toLowerCase();
+    expect(withheld).toContain("execution");
+    expect(withheld).toContain("spend");
+  });
+});
+
 describe("deferred seed register — coverage report only", () => {
   it("reports every guard literal that the register does not claim", () => {
     const findings = seedCoverage(new Set(["threshold-guardian", "invented-seed"]));
@@ -155,7 +178,7 @@ describe("deferred seed register — coverage report only", () => {
     ).toHaveLength(0);
   });
 
-  it("reports no divergence without a receipt once promotions are recorded", () => {
+  it("reports no divergence without a receipt once transitions are recorded", () => {
     const findings = seedCoverage().filter((f) => f.code === "DIVERGENCE_WITHOUT_RECEIPT");
     expect(findings).toHaveLength(0);
   });
@@ -165,7 +188,13 @@ describe("deferred seed register — coverage report only", () => {
     coverageSummary();
     const derived = SEED_REGISTER.filter(requiresSeedGuard).flatMap((s) => s.aliases);
     expect([...DEFERRED_SEEDS].sort()).toEqual([...new Set(derived)].sort());
-    for (const literal of ["diamond-runtime-expansion", "ethical-review-panel", "threshold-guardian", "traffic-hub-control"]) {
+    for (const literal of [
+      "diamond-runtime-expansion",
+      "ethical-review-panel",
+      "threshold-guardian",
+      "traffic-hub-control",
+      "google-cloud-incubation",
+    ]) {
       expect(DEFERRED_SEEDS.has(literal)).toBe(true);
     }
     expect(DEFERRED_SEEDS.has("diamond")).toBe(false);
