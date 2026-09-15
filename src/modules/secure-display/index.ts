@@ -114,31 +114,52 @@ function receipt(
 }
 
 /**
- * Browser adapter: honest best effort only. It can obscure Atlas when the tab is
- * backgrounded, but it cannot prevent OS screenshots and never claims that it can.
+ * Browser adapter: honest best effort only. It can obscure Atlas while the tab
+ * is backgrounded, but it cannot prevent foreground OS screenshots and never
+ * claims that it can.
  */
 export function createBrowserSecureDisplayAdapter(): SecureDisplayAdapter {
+  let removeVisibilityListener: (() => void) | null = null;
+
+  function clearBrowserObscure() {
+    removeVisibilityListener?.();
+    removeVisibilityListener = null;
+    if (typeof document !== "undefined") {
+      delete document.documentElement.dataset.atlasSecureDisplay;
+      document.documentElement.style.removeProperty("visibility");
+    }
+  }
+
   const adapter: SecureDisplayAdapter = {
     id: "secure-display.browser.v1",
     platform: "browser",
     capabilities: ["obscure_background"],
     async protect(surface) {
+      clearBrowserObscure();
       if (typeof document !== "undefined") {
-        document.documentElement.dataset.atlasSecureDisplay = "protect";
+        document.documentElement.dataset.atlasSecureDisplay = "best-effort";
+        const update = () => {
+          if (document.visibilityState === "hidden") {
+            document.documentElement.style.setProperty("visibility", "hidden");
+          } else {
+            document.documentElement.style.removeProperty("visibility");
+          }
+        };
+        document.addEventListener("visibilitychange", update);
+        removeVisibilityListener = () => document.removeEventListener("visibilitychange", update);
+        update();
       }
       return receipt(
         adapter,
         surface,
         "protect",
-        "detect",
-        "Browser cannot prevent OS capture; Atlas applies best-effort background obscuring only.",
+        "allow",
+        "Browser cannot enforce OS capture prevention; only background obscuring is available.",
       );
     },
     async release(surface) {
-      if (typeof document !== "undefined") {
-        delete document.documentElement.dataset.atlasSecureDisplay;
-      }
-      return receipt(adapter, surface, "allow", "allow", "Protection released.");
+      clearBrowserObscure();
+      return receipt(adapter, surface, "allow", "allow", "Secure-display request released.");
     },
   };
   return adapter;
