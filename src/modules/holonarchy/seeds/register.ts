@@ -262,15 +262,38 @@ export const SEED_REGISTER: SeedRecord[] = [
         "Recorded seed boundary.",
         "declared",
       ),
+      ev(
+        "e.seed.knowledge.contract",
+        "src/contracts/atlas-knowledge/v1/index.ts",
+        "Observed versioned atlas-knowledge/v1 contract.",
+      ),
+      ev(
+        "e.seed.knowledge.module",
+        "src/modules/knowledge/",
+        "Observed governed knowledge projection implementation.",
+      ),
+      ev(
+        "e.seed.knowledge.route",
+        "src/routes/api/public/v1/knowledge.ts",
+        "Observed bounded public knowledge endpoint.",
+      ),
     ],
     standing: "deferred",
     runtimeCeiling: "inspection_only",
-    observedImplementation: absent("status-unknown", "No dedicated runtime module was identified."),
-    alignment: "unknown",
+    observedImplementation: declared("src/contracts/atlas-knowledge/v1 + src/modules/knowledge", {
+      source: "src/contracts/atlas-knowledge/v1/index.ts",
+      confidence: "observed",
+      at: "2026-09-15",
+    }),
+    alignment: "divergent",
     predecessor: absent("not-yet-declared"),
     successor: absent("not-yet-declared"),
-    transitionReceipt: absent("never-existed"),
-    notes: "Boundary recorded; alignment not established at this head.",
+    transitionReceipt: absent(
+      "not-yet-declared",
+      "Implementation is observed, but no human transition receipt promoting this seed identity was found.",
+    ),
+    notes:
+      "The previous register entry was stale: atlas-knowledge/v1 and its governed projection exist. Code presence does not promote the seed. Standing remains deferred until a human decision reconciles the implementation with the recorded ceiling.",
   },
   {
     id: "seed.deferred-atlas-scope",
@@ -310,15 +333,157 @@ export const SEED_REGISTER: SeedRecord[] = [
     aliases: ["skill-garden"],
     sourceRecords: [
       ev("e.seed.garden.feature", "mem/features/skill-garden.md", "Seed record.", "declared"),
+      ev(
+        "e.seed.garden.external-foundry",
+        "https://github.com/hometradescompany-director/skills-foundry/blob/main/README.md",
+        "Skills Foundry now implements harvesting, authoring, validation, versioning, testing and export of reusable Skills. Functional overlap is observed; identity equivalence is not inferred.",
+      ),
     ],
     standing: "deferred",
     runtimeCeiling: "inspection_only",
-    observedImplementation: absent("status-unknown"),
+    observedImplementation: absent(
+      "status-unknown",
+      "Skills Foundry is a strong candidate embodiment of the Skill Garden idea, but no transition establishes that it is the same seed identity or its authorised successor.",
+    ),
+    alignment: "unknown",
+    predecessor: absent("not-yet-declared"),
+    successor: absent(
+      "not-yet-declared",
+      "Possible relationship to hometradescompany-director/skills-foundry requires an explicit reconciliation decision.",
+    ),
+    transitionReceipt: absent("never-existed"),
+    notes:
+      "Do not silently promote or rename this seed into Skills Foundry. The external repository is authoritative for reusable procedure; Atlas still needs a human lineage decision before this seed can change standing.",
+  },
+  {
+    id: "seed.north-star",
+    name: "North Star",
+    aliases: ["north-star"],
+    sourceRecords: [
+      ev(
+        "e.seed.north-star.incubation-directive",
+        "mem/changes/POST-PR5-GOOGLE-CLOUD-SEED-INCUBATION-2026-08-18.md",
+        "Named for recovery during the bounded Google Cloud incubation sprint; native definition explicitly unresolved.",
+        "declared",
+      ),
+    ],
+    standing: "unresolved_but_guarded",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: absent(
+      "status-unknown",
+      "No native North Star definition or authoritative implementation was recovered from repository evidence in this reconciliation pass.",
+    ),
     alignment: "unknown",
     predecessor: absent("not-yet-declared"),
     successor: absent("not-yet-declared"),
     transitionReceipt: absent("never-existed"),
-    notes: "Skill tooling seed; alignment not established at this head.",
+    notes:
+      "Definition unresolved. Preserve the name and fail closed rather than reconstructing a remembered meaning as canon.",
+  },
+  {
+    id: "seed.saint-nick-protocol",
+    name: "Saint Nick Protocol",
+    aliases: ["saint-nick-protocol", "saint-nick"],
+    sourceRecords: [
+      ev(
+        "e.seed.saint-nick.incubation-directive",
+        "mem/changes/POST-PR5-GOOGLE-CLOUD-SEED-INCUBATION-2026-08-18.md",
+        "Named as held/deferred and requiring recovery before implementation.",
+        "declared",
+      ),
+      ev(
+        "e.seed.saint-nick.doctrine",
+        "src/modules/saint-nick/DOCTRINE.md",
+        "Observed candidate Policy-layer doctrine; explicitly not ratified.",
+      ),
+      ev(
+        "e.seed.saint-nick.module",
+        "src/modules/saint-nick/index.ts",
+        "Observed pure-function distribution planning implementation with no storage, events or autonomous delivery.",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "inspection_only",
+    observedImplementation: declared("src/modules/saint-nick/", {
+      source: "src/modules/saint-nick/index.ts",
+      confidence: "observed",
+      at: "2026-09-15",
+    }),
+    alignment: "divergent",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent(
+      "not-yet-declared",
+      "No human transition receipt promoting Saint Nick from deferred/candidate standing was found.",
+    ),
+    notes:
+      "The module exists, but its own doctrine remains candidate and the earlier incubation record says held/deferred. Keep it guarded and surface the contradiction for human reconciliation rather than treating implementation as ratification.",
+  },
+  {
+    id: "seed.mythic-registry",
+    name: "Mythic Registry",
+    aliases: ["mythic-registry"],
+    sourceRecords: [
+      ev(
+        "e.seed.mythic-registry.incubation-directive",
+        "mem/changes/POST-PR5-GOOGLE-CLOUD-SEED-INCUBATION-2026-08-18.md",
+        "Named for recovery; native definition and present standing were explicitly unresolved.",
+        "declared",
+      ),
+      ev(
+        "e.seed.mythic-registry.expected-shape",
+        "src/modules/companions/integration.ts",
+        "Observed integration boundary declaring the shape Atlas expects from a Mythic registry.",
+      ),
+      ev(
+        "e.seed.mythic-registry.holons-seed",
+        "docs/seed/atlas-holons-occupational-identity-registry-seed-v0.1-2026-08-29.md",
+        "Observed occupational identity registry seed related to the eventual Holons/Companions source.",
+      ),
+    ],
+    standing: "unresolved_but_guarded",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: absent(
+      "not-yet-declared",
+      "Atlas has an expected integration shape and historical registry seed, but no authoritative Mythic Registry implementation was identified.",
+    ),
+    alignment: "unknown",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent("never-existed"),
+    notes:
+      "The seam is not the source. Keep the production Holons/Companions boundary fail-closed until the authoritative registry identity and provenance are resolved.",
+  },
+  {
+    id: "seed.conversation-as-graph",
+    name: "Conversation-as-Graph",
+    aliases: ["conversation-as-graph"],
+    sourceRecords: [
+      ev(
+        "e.seed.conversation-graph.incubation",
+        "mem/doctrine/conversation-as-graph-incubation.md",
+        "Stage Two incubation candidate; explicitly not doctrine.",
+        "declared",
+      ),
+      ev(
+        "e.seed.conversation-graph.baseline",
+        "mem/changes/BASELINE-2026-08-17.md",
+        "Baseline preserves Conversation-as-Graph as incubating and keeps related Subscription/Interest questions open.",
+        "declared",
+      ),
+    ],
+    standing: "deferred",
+    runtimeCeiling: "no_runtime",
+    observedImplementation: absent(
+      "not-yet-declared",
+      "References exist as doctrine and retrieval heuristics, but no canonical runtime primitive is authorised.",
+    ),
+    alignment: "aligned_deferred",
+    predecessor: absent("not-yet-declared"),
+    successor: absent("not-yet-declared"),
+    transitionReceipt: absent("never-existed"),
+    notes:
+      "Existing cohesion validation explicitly refuses accidental promotion. Research may challenge the candidate; it may not turn heuristic reuse into ratification.",
   },
   {
     id: "seed.google-cloud-incubation",
