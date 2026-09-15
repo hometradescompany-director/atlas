@@ -49,15 +49,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#0f1216" },
-      { title: "Atlas — the living form of the holonarchy" },
+      { title: "Atlas — Continuity Infrastructure" },
       {
         name: "description",
         content:
-          "Atlas is an event-driven operating system for continuity: identities, relationships, events and evidence held as one living map across every state, phase and transition.",
+          "Atlas governs identity, events, relationships and evidence across changing systems while keeping authority, provenance and product truth explicit.",
       },
       { property: "og:site_name", content: "Atlas" },
-      { property: "og:title", content: "Atlas — the living form of the holonarchy" },
-      { property: "og:description", content: "A navigable collection of maps. Relationships before objects, events before state." },
+      { property: "og:title", content: "Atlas — Continuity Infrastructure" },
+      {
+        property: "og:description",
+        content:
+          "A constitutional orchestration layer for continuity across changing systems, with explicit authority and truth boundaries.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,14 +74,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@graph": [
             {
               "@type": "Organization",
-              name: "Home Trades Co",
-              alternateName: "HTC Hub",
+              name: "Endless Technologies",
               url: "/",
               logo: "/favicon.png",
             },
             {
               "@type": "WebSite",
-              name: "HTC Hub",
+              name: "Atlas",
               url: "/",
             },
           ],
@@ -95,9 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/witness-icon-192.png" },
-
     ],
-
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -118,7 +119,6 @@ const THEME_INIT_SCRIPT = `
   } catch (e) {}
 })();
 `;
-
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
