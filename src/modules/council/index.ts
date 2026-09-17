@@ -13,6 +13,19 @@ export {
   type CouncilViolation,
 } from "./seats";
 export {
+  MODEL_COMMONS_NAME,
+  MODEL_COMMONS_METAPHOR,
+  MODEL_COMMONS_VERSION,
+  MODEL_RESIDENCES,
+  MODEL_COMMONS_INVARIANTS,
+  modelCommonsSnapshot,
+  modelCommonsViolations,
+  type ResidenceClass,
+  type ModelResidence,
+  type ModelCommonsEntry,
+  type ModelCommonsViolation,
+} from "./model-commons";
+export {
   FANOUT_LIMIT_CHARS,
   appendTurn,
   buildFanOut,
