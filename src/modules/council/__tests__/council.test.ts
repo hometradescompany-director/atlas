@@ -5,6 +5,11 @@ import {
   COUNCIL_SEAT_IDS,
   MODEL_COMMONS_INVARIANTS,
   MODEL_RESIDENCES,
+  MODEL_ADAPTER_CONTRACT,
+  MODEL_OFFERINGS,
+  MODEL_PROVIDER_ADAPTERS,
+  MODEL_ROADS,
+  MODEL_ROAD_INVARIANTS,
   appendTurn,
   buildFanOut,
   councilViolations,
@@ -12,6 +17,8 @@ import {
   getSeat,
   modelCommonsSnapshot,
   modelCommonsViolations,
+  modelRoadSnapshot,
+  modelRoadViolations,
   orderedTurns,
   resolveSeatStatus,
   roundOutcome,
@@ -92,6 +99,64 @@ describe("Model Commons / Rivendell", () => {
       expect(resident.state).toBe("declared");
       expect(resident.transportKnown).toBe(false);
     }
+  });
+});
+
+describe("Model roads", () => {
+  it("defines a scalable adapter manifest without manufacturing council identities", () => {
+    expect(MODEL_ADAPTER_CONTRACT).toBe("ModelAdapterManifest/v0");
+    expect(modelRoadViolations()).toHaveLength(0);
+    expect(MODEL_PROVIDER_ADAPTERS.length).toBeGreaterThan(0);
+    expect(MODEL_OFFERINGS.length).toBeGreaterThan(0);
+    expect(MODEL_ROADS.length).toBeGreaterThan(0);
+    expect(MODEL_ROAD_INVARIANTS.some((x) => x.includes("thousands of offerings"))).toBe(true);
+  });
+
+  it("normalizes the existing Gemini path as the first road", () => {
+    const snapshot = modelRoadSnapshot();
+    const gemini = snapshot.find((entry) => entry.road.seatId === "gemini")!;
+    expect(gemini.adapter.id).toBe("adapter.lovable-ai-gateway.chat");
+    expect(gemini.offering.providerModelId).toBe("google/gemini-3-flash-preview");
+    expect(gemini.road.roadClass).toBe("gateway");
+  });
+
+  it("allows offerings with no council seat at all", () => {
+    const violations = modelRoadViolations(
+      [
+        {
+          id: "adapter.example",
+          providerId: "example",
+          protocol: "http-json",
+          endpoint: "https://example.invalid/v1",
+          requiredEnvNames: ["EXAMPLE_API_KEY"],
+          standing: "declared",
+          evidence: ["fixture"],
+        },
+      ],
+      [
+        {
+          id: "offering.example.worker",
+          adapterId: "adapter.example",
+          providerModelId: "worker-1",
+          kind: "agent",
+          capabilities: ["agentic_task"],
+          standing: "declared",
+          evidence: ["fixture"],
+        },
+      ],
+      [
+        {
+          id: "road.example.worker",
+          offeringId: "offering.example.worker",
+          roadClass: "direct",
+          ingress: "json",
+          egress: "json",
+          standing: "declared",
+          evidence: ["fixture"],
+        },
+      ],
+    );
+    expect(violations).toHaveLength(0);
   });
 });
 
