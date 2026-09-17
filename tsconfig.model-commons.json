@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/modules/council/**/*.ts",
+    "src/modules/council/**/*.tsx"
+  ],
+  "exclude": [
+    "src/modules/council/__tests__/**"
+  ]
+}
