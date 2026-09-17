@@ -26,6 +26,28 @@ export {
   type ModelCommonsViolation,
 } from "./model-commons";
 export {
+  MODEL_ADAPTER_CONTRACT,
+  MODEL_ROAD_NETWORK_METAPHOR,
+  MODEL_PROVIDER_ADAPTERS,
+  MODEL_OFFERINGS,
+  MODEL_ROADS,
+  MODEL_ROAD_INVARIANTS,
+  modelRoadSnapshot,
+  modelRoadViolations,
+  type AdapterStanding,
+  type ModelTransportProtocol,
+  type OfferingKind,
+  type ModelCapability,
+  type SemanticEnvelope,
+  type ModelProviderAdapter,
+  type ModelOffering,
+  type RoadStanding,
+  type RoadClass,
+  type ModelRoad,
+  type ModelRoadViolation,
+  type ModelRoadSnapshotEntry,
+} from "./model-roads";
+export {
   FANOUT_LIMIT_CHARS,
   appendTurn,
   buildFanOut,
