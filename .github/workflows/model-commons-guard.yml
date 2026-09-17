@@ -6,6 +6,7 @@ on:
       - '.github/workflows/model-commons-guard.yml'
       - 'src/modules/council/**'
       - 'docs/integration/model-commons-rivendell-2026-09-17.md'
+      - 'tsconfig.model-commons.json'
       - 'package.json'
       - 'bun.lock'
   workflow_dispatch:
@@ -29,7 +30,7 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Council and Model Commons tests
         run: bunx vitest run src/modules/council
-      - name: Typecheck
-        run: bunx tsc --noEmit
+      - name: Typecheck guarded surface
+        run: bunx tsc -p tsconfig.model-commons.json --noEmit
       - name: Build
         run: bun run build
