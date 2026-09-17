@@ -3,11 +3,15 @@ import { describe, expect, it } from "vitest";
 import {
   COUNCIL_SEATS,
   COUNCIL_SEAT_IDS,
+  MODEL_COMMONS_INVARIANTS,
+  MODEL_RESIDENCES,
   appendTurn,
   buildFanOut,
   councilViolations,
   createSession,
   getSeat,
+  modelCommonsSnapshot,
+  modelCommonsViolations,
   orderedTurns,
   resolveSeatStatus,
   roundOutcome,
@@ -29,8 +33,8 @@ function status(id: CouncilSeatId, env: Record<string, boolean>) {
 }
 
 describe("Council/v0 — seats", () => {
-  it("declares exactly the eight seats, each once", () => {
-    expect(COUNCIL_SEATS).toHaveLength(8);
+  it("declares every seat exactly once", () => {
+    expect(COUNCIL_SEATS).toHaveLength(COUNCIL_SEAT_IDS.length);
     expect(COUNCIL_SEATS.map((s) => s.id).sort()).toEqual([...ALL].sort());
     expect(councilViolations()).toHaveLength(0);
   });
@@ -44,7 +48,7 @@ describe("Council/v0 — seats", () => {
   });
 
   it("keeps unbound seat names as typed absences rather than guessing a vendor", () => {
-    for (const id of ["astra", "luna", "terra", "victor"] as CouncilSeatId[]) {
+    for (const id of ["sol", "astra", "sam", "luna", "terra", "victor"] as CouncilSeatId[]) {
       const seat = getSeat(id)!;
       expect(seat.binding.provider.kind).toBe("unknown");
       expect(seat.binding.model.kind).toBe("unknown");
@@ -52,7 +56,10 @@ describe("Council/v0 — seats", () => {
     }
   });
 
-  it("marks Lovable declared: a model gateway is not the build agent", () => {
+  it("keeps Sam distinct from the Lovable platform and gateway", () => {
+    expect(getSeat("sam")!.id).toBe("sam");
+    expect(getSeat("lovable")!.id).toBe("lovable");
+    expect(resolveSeatStatus(getSeat("sam")!, { LOVABLE_API_KEY: true }).state).toBe("declared");
     expect(resolveSeatStatus(getSeat("lovable")!, { LOVABLE_API_KEY: true }).state).toBe("declared");
   });
 
@@ -61,6 +68,30 @@ describe("Council/v0 — seats", () => {
     const off = status("gemini", { LOVABLE_API_KEY: false });
     expect(off.state).toBe("unavailable");
     expect(off.blockers.join(" ")).toContain("LOVABLE_API_KEY");
+  });
+});
+
+describe("Model Commons / Rivendell", () => {
+  it("gives every council seat exactly one residence without creating authority", () => {
+    expect(MODEL_RESIDENCES).toHaveLength(COUNCIL_SEAT_IDS.length);
+    expect(modelCommonsViolations()).toHaveLength(0);
+    expect(MODEL_COMMONS_INVARIANTS.some((x) => x.includes("never grants authority"))).toBe(true);
+  });
+
+  it("keeps residence class separate from runtime connectivity", () => {
+    const snapshot = modelCommonsSnapshot({ LOVABLE_API_KEY: true });
+    const gemini = snapshot.find((x) => x.seatId === "gemini")!;
+    const sol = snapshot.find((x) => x.seatId === "sol")!;
+    const astra = snapshot.find((x) => x.seatId === "astra")!;
+    const sam = snapshot.find((x) => x.seatId === "sam")!;
+
+    expect(gemini.residenceClass).toBe("council-tier");
+    expect(gemini.state).toBe("connected");
+    for (const resident of [sol, astra, sam]) {
+      expect(resident.residenceClass).toBe("council-tier");
+      expect(resident.state).toBe("declared");
+      expect(resident.transportKnown).toBe(false);
+    }
   });
 });
 
