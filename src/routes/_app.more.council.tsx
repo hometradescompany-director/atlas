@@ -106,16 +106,14 @@ function CouncilPage() {
       setError(null);
       const id = round === 1 ? `council-${Date.now()}` : sessionId!;
       try {
-        const seedContext = seedId ? `\n\nHuman seed reference: ${seedId}` : "";
         const res = await runCouncilRound({
           data: {
             sessionId: id,
             topic: topic.trim() || "Untitled council session",
             round,
             seatIds: [...chosen],
-            message: round === 1
-              ? `${message}${seedContext}`
-              : "Respond to the transcript above. Add, disagree, or say nothing new.",
+            message: round === 1 ? message : "Respond to the transcript above. Add, disagree, or say nothing new.",
+            ...(round === 1 && seedId ? { sourceSeedId: seedId } : {}),
             priorTurns: round === 1 ? [] : turns,
           },
         });
@@ -214,6 +212,11 @@ function CouncilPage() {
                   {t.role === "seat" && <StateTag state={t.bindingAtTime} />}
                 </div>
                 <p className="mt-1.5 whitespace-pre-wrap text-sm">{t.text || "— no reply —"}</p>
+                {t.role === "steward" && t.sourceSeedId && (
+                  <p className="mt-2 text-[11px] text-muted-foreground">
+                    source seed · <span className="font-mono">{t.sourceSeedId}</span>
+                  </p>
+                )}
                 {t.role === "seat" && (
                   <p className="mt-2 text-[11px] text-muted-foreground">
                     {t.outcome} ·{" "}
