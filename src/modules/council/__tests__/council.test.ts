@@ -9,23 +9,31 @@ import {
   MODEL_OFFERINGS,
   MODEL_PROVIDER_ADAPTERS,
   MODEL_ROADS,
+  MODEL_ROAD_FAILURE_STAGES,
+  MODEL_ROAD_FAILURE_SURFACES,
   MODEL_ROAD_INVARIANTS,
   appendTurn,
   buildFanOut,
+  compareModelRoadFailures,
   councilViolations,
   createSession,
   getSeat,
   modelCommonsSnapshot,
   modelCommonsViolations,
+  modelRoadAdmission,
+  modelRoadFailureSurfaceViolations,
+  modelRoadRuntimeHandoffGate,
   modelRoadSnapshot,
   modelRoadViolations,
   orderedTurns,
+  previewModelRoad,
   resolveSeatStatus,
   roundOutcome,
   seatTurn,
   stewardTurn,
   turnsBySeat,
   type CouncilSeatId,
+  type ModelRoadFailureReceipt,
 } from "../index";
 
 const NOW = "2026-09-14T06:00:00.000Z";
@@ -37,6 +45,24 @@ function session() {
 
 function status(id: CouncilSeatId, env: Record<string, boolean>) {
   return resolveSeatStatus(getSeat(id)!, env);
+}
+
+function failure(
+  id: string,
+  severity: ModelRoadFailureReceipt["severity"],
+  stage: ModelRoadFailureReceipt["stage"] = "transport",
+): ModelRoadFailureReceipt {
+  return {
+    id,
+    roadId: "road.gemini.via-lovable-gateway",
+    stage,
+    severity,
+    disposition: severity === "containment" ? "quarantine" : severity === "blocked" ? "repair" : "retry",
+    at: NOW,
+    observed: `${stage} fixture`,
+    evidence: ["fixture"],
+    retryable: severity === "degraded",
+  };
 }
 
 describe("Council/v0 — seats", () => {
@@ -157,6 +183,117 @@ describe("Model roads", () => {
       ],
     );
     expect(violations).toHaveLength(0);
+  });
+
+  it("enumerates every failure stage exactly once", () => {
+    expect(modelRoadFailureSurfaceViolations()).toHaveLength(0);
+    expect(MODEL_ROAD_FAILURE_SURFACES).toHaveLength(MODEL_ROAD_FAILURE_STAGES.length);
+    expect(new Set(MODEL_ROAD_FAILURE_SURFACES.map((x) => x.stage)).size).toBe(MODEL_ROAD_FAILURE_STAGES.length);
+    expect(MODEL_ROAD_FAILURE_SURFACES.find((x) => x.stage === "authority")).toMatchObject({
+      failClosed: true,
+      defaultSeverity: "containment",
+      defaultDisposition: "deny",
+    });
+    expect(MODEL_ROAD_FAILURE_SURFACES.find((x) => x.stage === "provenance")).toMatchObject({
+      failClosed: true,
+      defaultSeverity: "containment",
+      defaultDisposition: "quarantine",
+    });
+  });
+
+  it("models failure trend without erasing the receipts", () => {
+    const degraded = failure("f1", "degraded", "transport");
+    const blocked = { ...failure("f2", "blocked", "semantic"), previousFailureId: "f1" };
+    const contained = { ...failure("f3", "containment", "authority"), previousFailureId: "f2" };
+    expect(compareModelRoadFailures(undefined, degraded)).toBe("first-observation");
+    expect(compareModelRoadFailures(blocked, degraded)).toBe("better");
+    expect(compareModelRoadFailures(degraded, blocked)).toBe("worse");
+    expect(compareModelRoadFailures(contained, contained)).toBe("same");
+  });
+
+  it("keeps declared or unverified roads inspect-only", () => {
+    const snapshot = modelRoadSnapshot(
+      [{
+        id: "adapter.example",
+        providerId: "example",
+        protocol: "http-json",
+        endpoint: "https://example.invalid/v1",
+        requiredEnvNames: ["EXAMPLE_API_KEY"],
+        standing: "declared",
+        evidence: ["fixture"],
+      }],
+      [{
+        id: "offering.example",
+        adapterId: "adapter.example",
+        providerModelId: "example-1",
+        kind: "agent",
+        capabilities: ["agentic_task"],
+        standing: "unverified",
+        evidence: ["fixture"],
+      }],
+      [{
+        id: "road.example",
+        offeringId: "offering.example",
+        roadClass: "direct",
+        ingress: "json",
+        egress: "json",
+        standing: "declared",
+        evidence: ["fixture"],
+      }],
+    );
+    expect(modelRoadAdmission(snapshot[0]!)).toMatchObject({ state: "inspect-only" });
+  });
+
+  it("manifests a road without executing it or granting authority", () => {
+    const preview = previewModelRoad("road.gemini.via-lovable-gateway")!;
+    expect(preview.contract).toBe("ModelRoadPreview/v0");
+    expect(preview.admission.state).toBe("eligible-for-test");
+    expect(preview.requiredEnvNames).toEqual(["LOVABLE_API_KEY"]);
+    expect(preview.executionOccurred).toBe(false);
+    expect(preview.authorityGranted).toBe(false);
+    expect(preview.runtimeHandoffAllowed).toBe(false);
+  });
+
+  it("quarantines containment failures before any runtime handoff", () => {
+    const entry = modelRoadSnapshot()[0]!;
+    const admission = modelRoadAdmission(entry, [failure("f-contain", "containment", "provenance")]);
+    expect(admission.state).toBe("quarantined");
+    expect(modelRoadRuntimeHandoffGate(admission, {
+      authority: "allowed",
+      provenance: "known",
+      sourceSafety: "safe",
+    }).allowed).toBe(false);
+  });
+
+  it("fails closed on unknown authority provenance or source safety", () => {
+    const admission = modelRoadAdmission(modelRoadSnapshot()[0]!);
+    expect(admission.state).toBe("eligible-for-test");
+
+    expect(modelRoadRuntimeHandoffGate(admission, {
+      authority: "unknown",
+      provenance: "known",
+      sourceSafety: "safe",
+    }).allowed).toBe(false);
+    expect(modelRoadRuntimeHandoffGate(admission, {
+      authority: "allowed",
+      provenance: "unknown",
+      sourceSafety: "safe",
+    }).allowed).toBe(false);
+    expect(modelRoadRuntimeHandoffGate(admission, {
+      authority: "allowed",
+      provenance: "known",
+      sourceSafety: "unknown",
+    }).allowed).toBe(false);
+  });
+
+  it("allows the guard to hand off only when every explicit condition is satisfied", () => {
+    const admission = modelRoadAdmission(modelRoadSnapshot()[0]!);
+    const decision = modelRoadRuntimeHandoffGate(admission, {
+      authority: "allowed",
+      provenance: "known",
+      sourceSafety: "safe",
+    });
+    expect(decision).toEqual({ allowed: true, reasons: [] });
   });
 });
 
