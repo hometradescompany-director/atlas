@@ -91,3 +91,4 @@ export {
   type CouncilRoundInput,
   type CouncilRoundResult,
 } from "./lib/council.functions";
+export { buildCouncilCausalityContribution } from "./causality-contribution";
