@@ -33,4 +33,6 @@ jobs:
       - name: Typecheck guarded surface
         run: bunx tsc -p tsconfig.model-commons.json --noEmit
       - name: Build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: bun run build
