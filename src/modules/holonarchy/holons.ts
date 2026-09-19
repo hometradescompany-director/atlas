@@ -177,7 +177,7 @@ export const HOLONS: HolonRecord[] = [
       origin: declared("Independent Lovable project 995593f6", src("src/modules/software/federation.ts")),
       predecessors: [],
       successors: [],
-      lineage: ["world-weaver"],
+      lineage: ["media-forge", "world-weaver"],
       continuityHorizon: absent("not-yet-declared", "Undeclared."),
     },
     truth: {
@@ -190,7 +190,7 @@ export const HOLONS: HolonRecord[] = [
     capabilitiesDelegated: [],
     embodiments: ["svc.world-weaver.standalone"],
     perspectives: ["projection.federation"],
-    provenanceRefs: ["e.ww.fed"],
+    provenanceRefs: ["e.ww.fed", "e.ww.reality-generator-validation-2026-09-19"],
     contradictions: [],
     unresolvedQuestions: ["Edge state 'declared' — do not read as implemented."],
   },
