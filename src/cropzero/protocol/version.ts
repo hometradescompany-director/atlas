@@ -2,7 +2,7 @@
  * CropZero — Semantic Reframing Protocol
  * Copyright © 2026 Home Trades Company Pty Ltd. Proprietary; all rights reserved.
  *
- * Platform-neutral protocol versioning. No Atlas, framework or vendor imports.
+ * Platform-neutral protocol versioning. No host application, framework or vendor imports.
  */
 
 export const PROTOCOL_VERSION = "cropzero/0.1" as const;
