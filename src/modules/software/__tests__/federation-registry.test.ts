@@ -112,7 +112,10 @@ describe("federation registry", () => {
     expect(getFederationDeclaration("trade-hubs")!.embodimentState).toBe("declared_planned");
     expect(getFederationDeclaration("property-hubs")!.embodimentState).toBe("declared_planned");
     expect(getFederationDeclaration("skills-foundry")!.canonicalTruthOwner).toBe("product");
-    expect(getFederationDeclaration("swarm-home-hub")!.canonicalTruthOwner).toBe("unresolved");
+    expect(getFederationDeclaration("swarm-home-hub")!.canonicalTruthOwner).toBe("product");
+    expect(getFederationDeclaration("swarm-home-hub")!.provenance.supersedes.join(" ")).toContain(
+      "purpose and durable truth boundary unresolved",
+    );
   });
 
   it("maps Media Forge repository custody onto the existing World Weaver identity", () => {
