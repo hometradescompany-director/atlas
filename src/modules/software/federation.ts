@@ -215,6 +215,10 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       evidence: [
         { source: "hometradescompany-director/media-forge README.md", kind: "doc" },
         { source: "docs/integration/forge-media-handoff-2026-09-08.md", kind: "doc" },
+        {
+          source: "docs/integration/world-weaver-federation-declaration-2026-09-14.md#later-evidence--2026-09-20-append-only",
+          kind: "doc",
+        },
       ],
     },
     atlasMount: {
@@ -262,6 +266,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       "Federation is declared only; no endpoint, token or runtime transport exists in this repository.",
       "The media-forge repository is observed; Forge-side runtime behaviour was not independently re-tested in this pass.",
       "Campaign-identity membership (ALICE) is a steward declaration and changes no truth ownership.",
+      "Observed 2026-09-20: Media Forge PR #18 adds a Xianxia Agency vertical slice on a stacked branch. Open/unmerged product evidence does not alter Atlas federation state, authority, or release standing.",
     ],
   },
   {
