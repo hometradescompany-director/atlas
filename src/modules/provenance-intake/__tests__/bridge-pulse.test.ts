@@ -81,6 +81,44 @@ describe("source bridge pulse projection", () => {
     expect(pulse.typedAbsences).toContain("atlas_receipt:custody_not_confirmed");
   });
 
+  it("does not invent liveness when no heartbeat interval has been declared", () => {
+    const pulse = projectSourceBridgePulse(base());
+    expect(pulse.heartbeat).toBeNull();
+    expect(pulse.typedAbsences).toContain("heartbeat_interval:not_declared");
+  });
+
+  it("uses the universal heartbeat ladder when a policy is explicitly declared", () => {
+    const pulse = projectSourceBridgePulse({
+      ...base(),
+      observedAt: "2026-09-19T01:10:02.000Z",
+      heartbeatPolicy: {
+        expectedIntervalSeconds: 60,
+        idleFactor: 3,
+        staleFactor: 12,
+      },
+    });
+
+    expect(pulse.heartbeat?.liveness).toBe("stale");
+    expect(pulse.heartbeat?.ageSeconds).toBe(600);
+    expect(pulse.typedAbsences).not.toContain("heartbeat_interval:not_declared");
+  });
+
+  it("uses the newest Atlas-observed transition for universal heartbeat", () => {
+    const pulse = projectSourceBridgePulse({
+      ...base(),
+      latestAtlasReceipt: receipt(),
+      observedAt: "2026-09-19T01:01:02.000Z",
+      heartbeatPolicy: {
+        expectedIntervalSeconds: 120,
+        idleFactor: 3,
+        staleFactor: 12,
+      },
+    });
+
+    expect(pulse.heartbeat?.liveness).toBe("live");
+    expect(pulse.heartbeat?.ageSeconds).toBe(60);
+  });
+
   it("preserves unknowns as typed absences rather than inventing healthy state", () => {
     const pulse = projectSourceBridgePulse({
       ...base(),
