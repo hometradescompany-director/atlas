@@ -30,15 +30,14 @@ describe("Software Hub core constellation", () => {
     ).toBe("reconciled");
   });
 
-  it("keeps new repository embodiments visible without fabricating declarations", () => {
-    const tradeHubs = CORE_CONSTELLATION.find(
-      (star) => star.softwareId === "trade-hubs",
-    );
-
-    expect(tradeHubs?.standing).toBe("repository_only");
-    expect(tradeHubs?.absences).toContain(
-      "federation declaration: not-yet-declared",
-    );
+  it("reconciles every currently observed repository embodiment", () => {
+    const repositoryIds = CORE_REPOSITORY_OBSERVATIONS.map((item) => item.softwareId);
+    for (const softwareId of repositoryIds) {
+      expect(
+        CORE_CONSTELLATION.find((star) => star.softwareId === softwareId)?.standing,
+        softwareId,
+      ).toBe("reconciled");
+    }
   });
 
   it("keeps declared identities visible when no repository is observed", () => {
@@ -54,6 +53,9 @@ describe("Software Hub core constellation", () => {
     expect(findCoreStars("diamond").map((star) => star.softwareId)).toContain(
       "diamond-security-suite",
     );
+    expect(findCoreStars("media-forge").map((star) => star.softwareId)).toContain(
+      "world-weaver",
+    );
     expect(findCoreStars("swarm").map((star) => star.softwareId)).toEqual([
       "swarm-home-hub",
     ]);
@@ -63,7 +65,7 @@ describe("Software Hub core constellation", () => {
     const summary = coreConstellationSummary(buildCoreConstellation());
     expect(summary.total).toBe(CORE_CONSTELLATION.length);
     expect(summary.reconciled + summary.unresolved).toBe(summary.total);
-    expect(summary.repositoryOnly).toBeGreaterThan(0);
+    expect(summary.repositoryOnly).toBe(0);
     expect(summary.federationOnly).toBeGreaterThan(0);
   });
 });
