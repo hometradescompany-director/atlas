@@ -247,13 +247,13 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       ],
     },
     eventHandoff: {
-      contracts: ["ForgeMediaHandoff/v1"],
+      contracts: ["ForgeMediaHandoff/v1", "ForgeProviderObservation/v1"],
       direction: "inbound",
       idempotency: u("not-yet-declared", "Idempotency is undefined until a transport exists."),
     },
     health: u("status-unknown", "No transport exists, so no health can be observed."),
     compatibility: k(
-      "ForgeMediaHandoff/v1 unchanged by this pass; contract suite green.",
+      "ForgeMediaHandoff/v1 remains unchanged; ForgeProviderObservation/v1 adds bounded provider/model lifecycle and service-health evidence without media, prompts, PII, credentials or authority.",
       src("src/contracts/forge-media-handoff/__tests__/contract.test.ts"),
     ),
     releaseStatus: "unknown",
