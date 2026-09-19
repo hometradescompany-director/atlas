@@ -180,27 +180,34 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     lovableProjectId: u("never-existed", "No Lovable project identity is declared."),
     classification: "tooling",
     embodimentState: "tooling",
-    canonicalTruthOwner: "unresolved",
-    truthOwnerNote: u(
-      "not-yet-declared",
-      "The repository describes a home for free agents; its durable truth boundary is not yet specified.",
+    canonicalTruthOwner: "product",
+    truthOwnerNote: k(
+      "Swarm Home Hub owns bounded local residence lifecycle truth: habitat/capacity metadata, append-only residence history, rest/readiness projections, and ready-handoff projection/validation. Atlas retains global identity, authority, permissions and account-level federation topology.",
+      observed("Swarm-Home-Hub README.md + release/080-residence-phase, observed 2026-09-20"),
     ),
     standalone: {
       state: "implemented",
       entry: k(
         "https://github.com/hometradescompany-director/Swarm-Home-Hub",
-        observed("GitHub repository listing 2026-09-19"),
+        observed("GitHub repository listing 2026-09-20"),
       ),
-      contract: u("not-yet-declared"),
-      evidence: [{ source: "hometradescompany-director/Swarm-Home-Hub README.md", kind: "doc" }],
-      note: "Public repository exists. This declaration does not infer orchestration authority or autonomous agency.",
+      contract: k(
+        "Residence/readiness phase contract through build slot 080/666",
+        observed("Swarm-Home-Hub release/080-residence-phase"),
+      ),
+      evidence: [
+        { source: "hometradescompany-director/Swarm-Home-Hub README.md", kind: "doc" },
+        { source: "Swarm-Home-Hub main @ 7f37b72c406b835c6b62f355e4854dccebeffe55", kind: "runtime" },
+        { source: "Swarm-Home-Hub release/080-residence-phase", kind: "runtime" },
+      ],
+      note: "Public standalone tooling system with bounded local truth. Presence does not confer authority and no autonomous agency is inferred.",
     },
     atlasMount: {
       state: "unavailable",
       entry: u("never-existed"),
       contract: u("not-yet-declared"),
       evidence: [],
-      note: "No Atlas mount or transport exists.",
+      note: "No live Atlas mount or transport is established. Swarm defines a bounded AtlasGateway contract without implying runtime connectivity.",
     },
     capabilitiesOffered: [],
     capabilitiesConsumed: [],
@@ -208,19 +215,33 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     authority: DEFAULT_FEDERATION_AUTHORITY,
     provenance: {
       attribution: k(
-        "Repository self-description: 'a place for my free agents to rest.'",
-        observed("Swarm-Home-Hub README.md"),
+        "Residence/readiness phase 033-080 is implemented and sealed; build slot 081 begins canonical typed-absence hardening but remains unmerged at this observation.",
+        observed("Swarm-Home-Hub PRs #78-#82 + release/080-residence-phase, observed 2026-09-20"),
       ),
       pseudonymousOnly: true,
-      supersedes: [],
+      supersedes: [
+        "2026-09-19 federation declaration: Swarm Home Hub purpose and durable truth boundary unresolved.",
+        "2026-09-19 core-constellation evidence note: Swarm Home Hub had a minimal README only.",
+      ],
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
-    health: u("status-unknown"),
-    compatibility: u("not-yet-declared"),
+    health: k(
+      "Residence/readiness phase CI was green before slot 080 merged; 080 is now present on main at 7f37b72c406b835c6b62f355e4854dccebeffe55.",
+      observed("GitHub Actions run 35454241584 + Swarm-Home-Hub merge state 2026-09-20"),
+    ),
+    compatibility: k(
+      "Local code consumes opaque Atlas identity/authority/evidence contracts through AtlasGateway; no live transport, token, endpoint or mount is inferred.",
+      observed("Swarm-Home-Hub src/integrations/atlas/contract.ts + README.md"),
+    ),
     releaseStatus: "internal",
-    lineage: ["Order 666 (steward codename, 2026-09-19)"],
+    lineage: [
+      "Order 666 (steward codename, 2026-09-19)",
+      "release/080-residence-phase (checkpoint branch, not a Git tag)",
+    ],
     uncertainty: [
-      "Product purpose, operating model, authority boundary and Atlas relationship remain under-specified.",
+      "No live Atlas transport or mount has been established.",
+      "Build slot 081/666 is open in GitHub PR #82 and is not part of the 080 release checkpoint.",
+      "A true Git tag was not created because the available connector exposed no tag-creation mutation; release/080-residence-phase is a branch checkpoint only.",
     ],
   },
 ];
