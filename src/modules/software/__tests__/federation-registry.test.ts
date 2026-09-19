@@ -124,6 +124,18 @@ describe("federation registry", () => {
     expect(d.lineage).toContain("Media Forge");
   });
 
+
+  it("keeps Xianxia Agency inside the existing Media Forge / World Weaver topology", () => {
+    const d = getFederationDeclaration("world-weaver")!;
+    expect(getFederationDeclaration("xianxia")).toBeUndefined();
+    expect(getFederationDeclaration("xianxia-agency")).toBeUndefined();
+    expect(d.canonicalTruthOwner).toBe("product");
+    expect(d.atlasMount.state).toBe("declared");
+    expect(d.authority.grantsAuthority).toBe(false);
+    expect(d.lineage).toContain("Media Forge");
+    expect(d.uncertainty.join(" ")).toContain("PR #18");
+  });
+
   it("tags every declaration with the v0 contract", () => {
     for (const d of FEDERATION_REGISTRY) expect(d.contract).toBe(PRODUCT_FEDERATION_CONTRACT);
   });
