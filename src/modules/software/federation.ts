@@ -258,6 +258,9 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     ),
     releaseStatus: "unknown",
     lineage: ["Media Forge", "The Forge", "MindForge"],
+    // ✅ 2026-09-19: later steward-supplied ChatGPT capture corroborated this
+    // boundary/lineage interpretation (Atlas substrate; Forge/World Weaver
+    // imagination lane). This is corroboration of topology, not market proof.
     uncertainty: [
       "Federation is declared only; no endpoint, token or runtime transport exists in this repository.",
       "The media-forge repository is observed; Forge-side runtime behaviour was not independently re-tested in this pass.",
