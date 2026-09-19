@@ -40,3 +40,21 @@ per-turn narration, progress reports.
    by-product of the work, never a work item that blocks it.
 4. If capturing the evidence would delay the change, make the change and record
    the transition immediately after.
+
+## Subsequent validation markers
+
+When a later event materially supports, corroborates, falsifies, or sharpens an
+older steward claim, architectural interpretation, prediction, or causal model,
+mark that relationship prominently where the original decision already lives.
+Use a visible `✅` marker for corroboration/validation and `❌` for falsification.
+
+The marker is a relationship between two timestamped events, never a rewrite of
+the older event. Preserve the earlier standing exactly as it was at the time.
+Record what the later evidence actually establishes and no more. A user capture,
+assistant reconstruction, external outcome, test, commit, or live system
+observation keeps its own evidence class; later agreement does not magically
+turn assistant text into independent external proof.
+
+For topology-bearing work, also add the marker to the existing topology or
+federation declaration that carries the affected identity/relationship, rather
+than opening a second scoreboard or victory log.
