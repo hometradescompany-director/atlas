@@ -1,0 +1,21 @@
+{
+  "name": "@home-trades-company/cropzero",
+  "version": "0.1.0-evaluation.1",
+  "description": "CropZero semantic reframing protocol, SDK, evaluation package and reference implementation.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run src/__tests__",
+    "docs:dev": "vite docs",
+    "docs:build": "vite build docs --outDir ../site --emptyOutDir"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.6",
+    "vitest": "^4.1.10"
+  }
+}
