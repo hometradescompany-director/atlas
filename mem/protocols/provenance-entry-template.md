@@ -31,6 +31,8 @@ Optional lines, only when they apply:
 - **Gate:** removability | regeneration | rediscovery | universality | responsibility — passed/failed
 - **Posture:** incubation ↔ operations, trigger fired/cleared
 - **Reversal:** <how to undo — disable, never drop>
+- **Later validation:** ✅ <later event> materially corroborates <earlier claim or transition>; source/timestamp: <where/when>
+- **Validation scope:** <what the later event supports> · **Does not establish:** <limits>
 ```
 
 ## Field rules
@@ -42,6 +44,10 @@ Optional lines, only when they apply:
   corrupted · rejected · provenance_lost · unknown`.
 - **Status** uses the existing doctrine ladder; nothing enters `ratified`
   without surviving the Five-Gate Gauntlet.
+- **Later validation** is a relationship marker, not a time machine. Keep the
+  earlier claim and later event as separate timestamped events. The ✅ means
+  "materially corroborated by later evidence" only within the stated scope; it
+  never invents causation, implementation, market proof, or retroactive certainty.
 - Terse over complete. One block, no narration, no progress reporting.
 
 ## When to use it
