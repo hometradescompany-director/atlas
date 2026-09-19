@@ -1,7 +1,7 @@
 /**
  * CropZero Core — portable derivative manifest.
  *
- * Contains no pixels, no base64, no Atlas provenance structures. Every
+ * Contains no pixels, no base64, no host-specific provenance structures. Every
  * derivative records the immutable parent source, never another derivative.
  */
 
