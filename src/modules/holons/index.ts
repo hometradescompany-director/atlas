@@ -7,6 +7,7 @@
 // docs/integration/companions-to-holons-reconciliation-2026-08-29.md.
 
 export * from "./stages";
+export * from "./authority";
 export * from "./taxonomy";
 export * from "./founding";
 
