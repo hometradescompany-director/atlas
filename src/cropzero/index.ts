@@ -1,8 +1,8 @@
 /**
  * CropZero — Semantic Reframing Protocol + Reference Engine.
  *
- * Portable by construction: this package imports nothing from Atlas, no
- * framework, no network, no vendor SDK. Extraction is a directory move.
+ * Portable by construction: this package imports nothing from its host,
+ * framework, network transport or vendor SDK. Extraction is a directory move.
  *
  * Layer boundaries:
  *   protocol/    versioned data contract (no logic)
@@ -28,6 +28,13 @@ export type { Detector, DetectionResult, DetectionProposal } from "./adapters/de
 export { GENERIC_FRAMES, EXAMPLE_PLATFORM_PRESETS, customAspectFrame, explicitSizeFrame, presetFrames } from "./adapters/presets/generic-frames";
 export { planForExamplePlatform } from "./adapters/example-platform";
 export type { ExamplePlatformRequest, ExamplePlatformResponse } from "./adapters/example-platform";
+export { planForPlatformIntegration } from "./adapters/platform";
+export type {
+  PlatformTarget,
+  PlatformPlanningRequest,
+  PlatformPlanOutcome,
+  PlatformPlanningResponse,
+} from "./adapters/platform";
 
 export { runConformanceSuite, referenceConformanceTarget, CONFORMANCE_FIXTURES } from "./conformance";
 export type { ConformanceReport, ConformanceTarget, ConformanceFixture } from "./conformance/suite";
