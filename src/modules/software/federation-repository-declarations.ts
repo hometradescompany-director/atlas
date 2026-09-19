@@ -215,8 +215,8 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     authority: DEFAULT_FEDERATION_AUTHORITY,
     provenance: {
       attribution: k(
-        "Residence/readiness phase 033-080 is implemented and sealed; build slot 081 begins canonical typed-absence hardening but remains unmerged at this observation.",
-        observed("Swarm-Home-Hub PRs #78-#82 + release/080-residence-phase, observed 2026-09-20"),
+        "Residence/readiness phase 033-080 is implemented and sealed; slots 081 and 082 are merged provenance hardening for canonical typed absence and explicit supersession relationships; slot 083 is open for explicit contradiction relationships.",
+        observed("Swarm-Home-Hub PRs #78-#84 + release/080-residence-phase, observed 2026-09-20"),
       ),
       pseudonymousOnly: true,
       supersedes: [
@@ -226,8 +226,8 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
     health: k(
-      "Residence/readiness phase CI was green before slot 080 merged; 080 is now present on main at 7f37b72c406b835c6b62f355e4854dccebeffe55.",
-      observed("GitHub Actions run 35454241584 + Swarm-Home-Hub merge state 2026-09-20"),
+      "Residence/readiness phase CI was green before slot 080 merged. Slots 081 and 082 subsequently passed focused/full CI after distinguishing npm audit service outage from an actual advisory; Swarm main is observed through merge d5b0a234fc43997a0af3e100a38f21edca27c005.",
+      observed("GitHub Actions runs 35454241584, 35457230458, 35457245195 + Swarm-Home-Hub merge state 2026-09-20"),
     ),
     compatibility: k(
       "Local code consumes opaque Atlas identity/authority/evidence contracts through AtlasGateway; no live transport, token, endpoint or mount is inferred.",
@@ -240,7 +240,7 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     ],
     uncertainty: [
       "No live Atlas transport or mount has been established.",
-      "Build slot 081/666 is open in GitHub PR #82 and is not part of the 080 release checkpoint.",
+      "Build slot 083/666 is open in GitHub PR #84 and is not yet implementation evidence on main.",
       "A true Git tag was not created because the available connector exposed no tag-creation mutation; release/080-residence-phase is a branch checkpoint only.",
     ],
   },
