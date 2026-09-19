@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FEDERATION_REGISTRY } from "../federation";
 import {
   CORE_CONSTELLATION,
   CORE_REPOSITORY_OBSERVATIONS,
@@ -11,7 +12,7 @@ describe("Software Hub core constellation", () => {
   it("projects every federation declaration and repository observation exactly once", () => {
     const expectedIds = new Set([
       ...CORE_REPOSITORY_OBSERVATIONS.map((item) => item.softwareId),
-      ...CORE_CONSTELLATION.map((item) => item.softwareId),
+      ...FEDERATION_REGISTRY.map((item) => item.softwareId),
     ]);
 
     expect(CORE_CONSTELLATION).toHaveLength(expectedIds.size);
