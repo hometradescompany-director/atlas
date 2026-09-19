@@ -4,6 +4,11 @@
 // authority surface. It keeps source-reported delivery state distinct from
 // Atlas-receipted custody so transport optimism cannot become false provenance.
 
+import {
+  deriveHeartbeat,
+  type HeartbeatPolicy,
+  type HeartbeatReading,
+} from "@/modules/auditability/lib/heartbeat";
 import type { ChatTurnCaptureReceipt } from "./chat-turn";
 
 export const SOURCE_BRIDGE_PULSE_KIND = "SourceBridgePulse/v0" as const;
@@ -21,22 +26,20 @@ export type AtlasReceiptStanding =
   | "absent";
 
 export interface SourceBridgePulseInput {
-  /** Opaque adapter/bridge identity. This is not an account email or person name. */
   bridgeRef: string;
-  /** Existing Atlas Gateway client identity when provisioned, otherwise explicit absence. */
   gatewayClientRef: string | null;
-  /** When this pulse was observed/projected. */
   observedAt: string;
-  /** Source-side queued deliveries. Null means the source does not expose backlog count. */
   backlogCount: number | null;
-  /** Source-reported transport attempt time. */
   lastAttemptAt: string | null;
-  /** Source-reported successful transport time. Not proof of Atlas custody by itself. */
   lastSourceReportedSuccessAt: string | null;
-  /** Source-reported failed transport time. */
   lastSourceReportedFailureAt: string | null;
-  /** Latest Atlas custody receipt when one has actually been observed. */
   latestAtlasReceipt: ChatTurnCaptureReceipt | null;
+  /**
+   * Optional declared expectation for how often this bridge should pulse.
+   * Null means Atlas has not justified an interval and therefore must not invent
+   * a healthy/stale judgement.
+   */
+  heartbeatPolicy?: HeartbeatPolicy | null;
 }
 
 export interface SourceBridgePulse {
@@ -51,10 +54,7 @@ export interface SourceBridgePulse {
   latestAtlasReceipt: ChatTurnCaptureReceipt | null;
   receiptStanding: AtlasReceiptStanding;
   standing: SourceBridgePulseStanding;
-  /**
-   * True only when Atlas has evidence-bearing custody confirmation.
-   * Source-reported success never sets this to true.
-   */
+  heartbeat: HeartbeatReading | null;
   endToEndCaptureEvidenced: boolean;
   typedAbsences: string[];
 }
@@ -87,6 +87,19 @@ function latestFailureDominates(
   if (!failureAt) return false;
   if (!successAt) return true;
   return Date.parse(failureAt) >= Date.parse(successAt);
+}
+
+function latestObservedPulse(
+  latestAtlasReceipt: ChatTurnCaptureReceipt | null,
+  lastAttemptAt: string | null,
+): string | null {
+  const candidates = [
+    latestAtlasReceipt?.capturedAt ?? null,
+    lastAttemptAt,
+  ].filter((value): value is string => Boolean(value));
+
+  if (candidates.length === 0) return null;
+  return candidates.sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
 }
 
 export function projectSourceBridgePulse(input: SourceBridgePulseInput): SourceBridgePulse {
@@ -143,12 +156,22 @@ export function projectSourceBridgePulse(input: SourceBridgePulseInput): SourceB
     standing = "unknown";
   }
 
+  const heartbeatPolicy = input.heartbeatPolicy ?? null;
+  const heartbeat = heartbeatPolicy
+    ? deriveHeartbeat({
+        lastObservedAt: latestObservedPulse(input.latestAtlasReceipt, lastAttemptAt),
+        policy: heartbeatPolicy,
+        now: new Date(observedAt),
+      })
+    : null;
+
   const typedAbsences: string[] = [];
   if (gatewayClientRef === null) typedAbsences.push("gateway_client:not_observed");
   if (input.backlogCount === null) typedAbsences.push("source_backlog_count:not_exposed");
   if (input.latestAtlasReceipt === null) typedAbsences.push("atlas_receipt:not_observed");
   if (receiptStanding === "not_confirmed") typedAbsences.push("atlas_receipt:custody_not_confirmed");
   if (lastAttemptAt === null) typedAbsences.push("source_last_attempt:not_exposed");
+  if (heartbeatPolicy === null) typedAbsences.push("heartbeat_interval:not_declared");
 
   return {
     kind: SOURCE_BRIDGE_PULSE_KIND,
@@ -162,6 +185,7 @@ export function projectSourceBridgePulse(input: SourceBridgePulseInput): SourceB
     latestAtlasReceipt: input.latestAtlasReceipt,
     receiptStanding,
     standing,
+    heartbeat,
     endToEndCaptureEvidenced,
     typedAbsences,
   };
