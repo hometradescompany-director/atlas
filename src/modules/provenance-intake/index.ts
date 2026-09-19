@@ -22,6 +22,16 @@ export type {
   SourceTimeStanding,
 } from "./chat-turn";
 export {
+  SOURCE_BRIDGE_PULSE_KIND,
+  projectSourceBridgePulse,
+} from "./bridge-pulse";
+export type {
+  AtlasReceiptStanding,
+  SourceBridgePulse,
+  SourceBridgePulseInput,
+  SourceBridgePulseStanding,
+} from "./bridge-pulse";
+export {
   DRIVE_READONLY_SCOPE,
   DRIVE_READ_ONLY_VERBS,
   FORBIDDEN_DRIVE_VERB_STEMS,

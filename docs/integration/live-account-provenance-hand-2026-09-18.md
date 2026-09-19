@@ -95,7 +95,7 @@ An eventual source bridge must:
 3. carry an opaque account ref, conversation ref and stable message ref;
 4. carry source event time only if the source actually exposes it;
 5. carry the immediate predecessor ref only when known;
-6. POST the turn once to the authenticated Atlas hook;
+6. POST the turn once to the authenticated Atlas hook using a registered Atlas Gateway client with an active `observe:continuity.chat_turn` capability;
 7. retry safely using the same source identity;
 8. never silently drop a failed delivery;
 9. surface backlog / last-success / last-failure as heartbeat state;
@@ -103,8 +103,45 @@ An eventual source bridge must:
 
 ## Security boundary
 
-The hook is fail-closed unless `CHATGPT_PROVENANCE_INGEST_SECRET` is configured and supplied. The secret belongs to a server-side source bridge and must not be embedded in a browser/mobile client.
+The hook is authenticated and authorized by the existing Atlas Gateway. The source bridge must use a Gateway bearer token belonging to an active client with an active `observe:continuity.chat_turn` capability. Gateway tokens are stored hashed, may expire or be revoked, and requests are audited through the existing `gateway_requests` / `gateway.*` event path. No route-local shared secret or `x-provenance-secret` bypass is permitted.
+
+## Source bridge pulse projection
+
+The stacked follow-up adds `SourceBridgePulse/v0` inside `src/modules/provenance-intake`.
+
+### What does it own?
+
+No new canonical domain. It is a **derived liveness/evidence projection** over source-reported transport state plus an observed Atlas custody receipt when one exists.
+
+### What does it know?
+
+Only:
+
+- opaque source-bridge identity;
+- optional existing Gateway client identity;
+- source-reported backlog / attempt / success / failure timestamps;
+- the latest observed `AtlasChatTurnCapture/v0` receipt.
+
+### What events does it emit?
+
+None. A pulse projection does not create evidence by being rendered.
+
+### What relationships does it maintain?
+
+None persistently. It projects the existing path:
+
+`source bridge -> Gateway client/capability -> provenance hook -> Atlas custody receipt`.
+
+### Evidence rule
+
+`source_reports_delivery_unverified` is intentionally distinct from `atlas_receipted`.
+
+A source-reported HTTP success or local queue drain cannot set `endToEndCaptureEvidenced=true`. Only an observed Atlas receipt whose custody event is `recorded_or_duplicate` may do that.
+
+Backlog, newer source-reported failure, unavailable backlog counts, absent Gateway identity, absent Atlas receipt and unconfirmed custody remain explicit states/typed absences.
+
+This follow-up still does **not** connect ChatGPT account-wide delivery. It makes the missing bridge measurable without pretending it exists.
 
 ## Next integration event
 
-The next real state transition is **source bridge connected and first live turn receipted**. Until then this is a built receiver with a typed missing source connection, not a live account-wide capture claim.
+The next real state transition is **source bridge connected and first live turn receipted**. Until then this is a built receiver plus an evidence-aware pulse contract, with the source connection still typed missing.
