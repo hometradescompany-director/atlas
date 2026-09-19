@@ -95,12 +95,15 @@ export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelec
   const [orbit, setOrbit] = useState<CosmosOrbit | null>(null);
   const [audited, setAudited] = useState<CosmosNode | null>(null);
 
-  // Switching lens returns to the root of that lens; nothing else is reset.
+  // Switching lens returns to the root of that lens. Software reconciliation
+  // has no runtime telemetry contract yet, so health overlays fail closed to
+  // Structure rather than implying liveness from repository evidence.
   useEffect(() => {
     setPath([map.universe]);
     setSelected(null);
     setOrbit(null);
-  }, [map]);
+    if (grouping === "software") setLayer("none");
+  }, [map, grouping]);
 
   // ⌘K / Ctrl+K opens the map's address bar.
   useEffect(() => {
@@ -245,6 +248,11 @@ export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelec
 
         {/* health overlay switch */}
         <div className="space-y-2">
+          {grouping === "software" && (
+            <p className="rounded-xl border border-border bg-background/40 px-3 py-2 text-[11px] text-muted-foreground">
+              Software-star luminosity shows federation/repository reconciliation evidence only. Runtime health remains unobserved until a canonical telemetry contract exists.
+            </p>
+          )}
           <div className="flex gap-2 overflow-x-auto pb-1">
             {LAYERS.map((l) => {
               const Icon = l.icon;
@@ -252,8 +260,9 @@ export function CosmosConsole({ back, onSelectEntity }: { back?: string; onSelec
               return (
                 <button
                   key={l.id}
-                  onClick={() => setLayer(l.id)}
+                  onClick={() => grouping !== "software" && setLayer(l.id)}
                   aria-pressed={active}
+                  disabled={grouping === "software" && l.id !== "none"}
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                     active
                       ? "gradient-primary border-transparent text-primary-foreground shadow-glow"
