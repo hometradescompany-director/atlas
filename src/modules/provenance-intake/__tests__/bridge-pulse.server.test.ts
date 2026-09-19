@@ -1,26 +1,32 @@
 import { describe, expect, it, vi } from "vitest";
 
-const requestMaybeSingle = vi.fn();
-const eventMaybeSingle = vi.fn();
+const mocks = vi.hoisted(() => {
+  const requestMaybeSingle = vi.fn();
+  const eventMaybeSingle = vi.fn();
 
-function chain(final: ReturnType<typeof vi.fn>) {
-  const q: any = {};
-  q.select = vi.fn(() => q);
-  q.eq = vi.fn(() => q);
-  q.order = vi.fn(() => q);
-  q.limit = vi.fn(() => q);
-  q.maybeSingle = final;
-  return q;
-}
+  const chain = (final: ReturnType<typeof vi.fn>) => {
+    const q: any = {};
+    q.select = vi.fn(() => q);
+    q.eq = vi.fn(() => q);
+    q.order = vi.fn(() => q);
+    q.limit = vi.fn(() => q);
+    q.maybeSingle = final;
+    return q;
+  };
 
-const requestChain = chain(requestMaybeSingle);
-const eventChain = chain(eventMaybeSingle);
+  return {
+    requestMaybeSingle,
+    eventMaybeSingle,
+    requestChain: chain(requestMaybeSingle),
+    eventChain: chain(eventMaybeSingle),
+  };
+});
 
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     from: vi.fn((table: string) => {
-      if (table === "gateway_requests") return requestChain;
-      if (table === "system_events") return eventChain;
+      if (table === "gateway_requests") return mocks.requestChain;
+      if (table === "system_events") return mocks.eventChain;
       throw new Error(`unexpected table: ${table}`);
     }),
   },
@@ -30,7 +36,7 @@ import { readSourceBridgePulse } from "../bridge-pulse.server";
 
 describe("source bridge pulse read model", () => {
   it("reports Atlas-receipted only when a custody receipt exists", async () => {
-    requestMaybeSingle.mockResolvedValueOnce({
+    mocks.requestMaybeSingle.mockResolvedValueOnce({
       data: {
         client_id: "client-1",
         allowed: true,
@@ -39,7 +45,7 @@ describe("source bridge pulse read model", () => {
       },
       error: null,
     });
-    eventMaybeSingle.mockResolvedValueOnce({
+    mocks.eventMaybeSingle.mockResolvedValueOnce({
       data: {
         occurred_at: "2026-09-19T03:00:00.000Z",
         payload: {
@@ -80,7 +86,7 @@ describe("source bridge pulse read model", () => {
   });
 
   it("keeps a successful Gateway request unverified without custody evidence", async () => {
-    requestMaybeSingle.mockResolvedValueOnce({
+    mocks.requestMaybeSingle.mockResolvedValueOnce({
       data: {
         client_id: "client-1",
         allowed: true,
@@ -89,7 +95,7 @@ describe("source bridge pulse read model", () => {
       },
       error: null,
     });
-    eventMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
+    mocks.eventMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
 
     const pulse = await readSourceBridgePulse(
       () => new Date("2026-09-19T03:01:00.000Z"),
@@ -101,7 +107,7 @@ describe("source bridge pulse read model", () => {
   });
 
   it("reports refusal/failure when the latest Gateway request was not allowed", async () => {
-    requestMaybeSingle.mockResolvedValueOnce({
+    mocks.requestMaybeSingle.mockResolvedValueOnce({
       data: {
         client_id: "client-1",
         allowed: false,
@@ -110,7 +116,7 @@ describe("source bridge pulse read model", () => {
       },
       error: null,
     });
-    eventMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
+    mocks.eventMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
 
     const pulse = await readSourceBridgePulse(
       () => new Date("2026-09-19T03:01:00.000Z"),
@@ -121,8 +127,8 @@ describe("source bridge pulse read model", () => {
   });
 
   it("preserves complete absence when no request or receipt has ever been observed", async () => {
-    requestMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
-    eventMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
+    mocks.requestMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
+    mocks.eventMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
 
     const pulse = await readSourceBridgePulse(
       () => new Date("2026-09-19T03:01:00.000Z"),
@@ -136,11 +142,11 @@ describe("source bridge pulse read model", () => {
   });
 
   it("fails closed on audit query errors", async () => {
-    requestMaybeSingle.mockResolvedValueOnce({
+    mocks.requestMaybeSingle.mockResolvedValueOnce({
       data: null,
       error: { message: "gateway audit unavailable" },
     });
-    eventMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
+    mocks.eventMaybeSingle.mockResolvedValueOnce({ data: null, error: null });
 
     await expect(readSourceBridgePulse()).rejects.toThrow("gateway audit unavailable");
   });
