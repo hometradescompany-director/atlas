@@ -137,12 +137,32 @@ export interface EmbodimentRef {
  */
 export type TruthOwner = "atlas" | "product" | "external" | "unresolved";
 
+export const HUMAN_AGENCY_BOUNDARY_CONTRACT = "HumanAgencyBoundary/v1" as const;
+
+/**
+ * Additive stewardship constraint for federation edges.
+ *
+ * This does not assert a storage implementation or create a new registry.
+ * It makes human agency inspectable at the same boundary where connection,
+ * truth ownership and authority are already declared.
+ */
+export interface HumanAgencyBoundary {
+  readonly contract: typeof HUMAN_AGENCY_BOUNDARY_CONTRACT;
+  readonly requiresPersonalDataControl: true;
+  readonly requiresPortableExit: true;
+  readonly requiresProviderChoice: true;
+  readonly observedBehaviorGrantsAuthority: false;
+  readonly requiresPurposeBoundPersonalization: true;
+}
+
 export interface AuthorityBoundary {
   /**
    * Structurally pinned false. A federation edge is a channel, never a grant.
    * Kept as a field so the invariant is inspectable, not merely implied.
    */
   grantsAuthority: false;
+  /** Optional additive agency contract. Legacy v0 declarations remain readable. */
+  humanAgency?: HumanAgencyBoundary;
   /** What Atlas may NOT do to this product, stated plainly. */
   atlasMayNot: readonly string[];
   /** What the product may NOT do to Atlas. */
@@ -254,6 +274,33 @@ export function validateFederationDeclaration(
   // 2. Connection does not grant authority.
   if (d.authority.grantsAuthority !== false) {
     fail("no-authority", "grantsAuthority must be false; a connection is a channel, not a grant.");
+  }
+
+  // 2a. Human agency is a stewardship constraint on the edge. Legacy v0
+  // declarations may omit the additive extension; declared extensions fail
+  // closed if any guarantee is weakened.
+  if (d.authority.humanAgency) {
+    const a = d.authority.humanAgency;
+    if (a.contract !== HUMAN_AGENCY_BOUNDARY_CONTRACT) {
+      fail("human-agency", `Unexpected human-agency contract tag: ${String(a.contract)}`);
+    }
+    if (
+      a.requiresPersonalDataControl !== true ||
+      a.requiresPortableExit !== true ||
+      a.requiresProviderChoice !== true ||
+      a.requiresPurposeBoundPersonalization !== true
+    ) {
+      fail(
+        "human-agency",
+        "Federation must preserve personal-data control, portable exit, provider choice and purpose-bound personalisation.",
+      );
+    }
+    if (a.observedBehaviorGrantsAuthority !== false) {
+      fail(
+        "human-agency",
+        "Observed behaviour or engagement cannot silently become authority, consent or present-tense intent.",
+      );
+    }
   }
   for (const cap of [...d.capabilitiesOffered, ...d.capabilitiesConsumed]) {
     if (!FEDERATION_VERBS.includes(cap.verb)) {
