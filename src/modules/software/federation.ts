@@ -570,48 +570,85 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     contract: PRODUCT_FEDERATION_CONTRACT,
     softwareId: "diamond-security-suite",
     displayName: "Diamond Security Suite",
-    lovableProjectId: u("never-existed", "Declared future project; not created in this pass."),
+    lovableProjectId: u("never-existed", "No Lovable project identity is declared."),
     classification: "specialisation",
-    embodimentState: "declared_planned",
-    canonicalTruthOwner: "unresolved",
-    truthOwnerNote: u(
-      "not-yet-declared",
-      "Intended standalone embodiment carrying the existing bounded Diamond code forward; truth ownership transfers only on an explicit future decision.",
+    embodimentState: "standalone_only",
+    canonicalTruthOwner: "product",
+    truthOwnerNote: k(
+      "Diamond Security Suite owns its closed defensive operation catalogue, campaign execution, invocation records, findings, receipts and remediation verification. Atlas retains canonical identity, authorisation, event, relationship, evidence and stewardship truth.",
+      src("hometradescompany-director/diamond-security-suite README.md"),
     ),
     standalone: {
-      state: "unavailable",
-      entry: u("never-existed", "No project, repository or deployment exists yet."),
-      contract: u("not-yet-declared"),
-      evidence: [],
-      note: "Declared intent only. A declared future embodiment grants nothing at runtime.",
+      state: "tested",
+      entry: k(
+        "https://github.com/hometradescompany-director/diamond-security-suite",
+        src("GitHub repository + diamond-security-suite README.md, observed 2026-09-19"),
+      ),
+      contract: k(
+        "Diamond Authority Core / bounded operation catalogue",
+        src("diamond-security-suite README.md"),
+      ),
+      evidence: [
+        { source: "hometradescompany-director/diamond-security-suite README.md", kind: "doc" },
+        { source: "diamond-security-suite: 120 invariant tests", kind: "test" },
+        { source: "Atlas import source commit 5a1c032e815b9a461cea79d0148fc37d863e2ad0", kind: "code" },
+      ],
+      note:
+        "Authority-first standalone defensive suite. Repository implementation is real; network-level containment, deep scanners, labs and scheduling are explicitly not claimed.",
     },
     atlasMount: {
       state: "unavailable",
-      entry: u("never-existed", "Nothing is mounted; the bounded interface remains the `diamond` declaration."),
-      contract: u("not-yet-declared"),
+      entry: u("never-existed", "No Atlas receiving endpoint, capability token or runtime transport exists."),
+      contract: u(
+        "not-yet-declared",
+        "A future versioned Atlas↔Diamond federation contract is required before transport.",
+      ),
       evidence: [],
-      note: "Declaring a successor is not authorisation to extract or implement it.",
+      note:
+        "Independent repositories and truth boundaries. Existence of both embodiments creates no hidden subsystem or permission path.",
     },
-    capabilitiesOffered: [],
-    capabilitiesConsumed: [],
+    capabilitiesOffered: [
+      { verb: "observe", scope: "security.findings", note: "Future attributable finding projection only." },
+      { verb: "observe", scope: "security.refusals", note: "Future refusal receipt projection only." },
+    ],
+    capabilitiesConsumed: [
+      { verb: "read", scope: "authorisation.reference", note: "Future opaque, accepted and unexpired authority reference only." },
+    ],
     sharedServicesConsumed: [],
     authority: NO_AUTHORITY,
     provenance: {
       attribution: k(
-        "Declared by Jarrod Cobb on 2026-09-10: the next Lovable project with a GitHub repository will be named Diamond Security Suite and will carry the existing Diamond code forward.",
-        decl("steward declaration 2026-09-10"),
+        "Bounded Diamond modules were imported from Atlas commit 5a1c032e815b9a461cea79d0148fc37d863e2ad0 with 51 manifest hashes verified. Import was custody transfer, not runtime promotion.",
+        src("diamond-security-suite README.md"),
       ),
       pseudonymousOnly: true,
-      supersedes: [],
+      supersedes: [
+        "Supersedes the 2026-09-10 planned-only declaration: the repository and Phase 1 Authority Core now exist.",
+        "Supersedes the claim that repository URL and standalone health were undeclared.",
+      ],
     },
-    eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
-    health: u("never-existed"),
-    compatibility: u("not-yet-declared"),
-    releaseStatus: "not_released",
-    lineage: ["Diamond bounded interface (seed.diamond-bounded-interface)"],
+    eventHandoff: {
+      contracts: [],
+      direction: "none",
+      idempotency: u("never-existed", "No runtime handoff exists."),
+    },
+    health: k(
+      "Phase 1 authority core implemented; 120 invariant tests reported by the repository. Deeper scanners, labs, scheduling and runtime expansion remain absent.",
+      src("diamond-security-suite README.md"),
+    ),
+    compatibility: k(
+      "Independent Atlas/Diamond boundary documented; future transport requires a versioned contract using opaque references and attributable receipts.",
+      src("diamond-security-suite README.md"),
+    ),
+    releaseStatus: "internal",
+    lineage: [
+      "Diamond bounded interface (seed.diamond-bounded-interface)",
+      "Atlas source commit 5a1c032e815b9a461cea79d0148fc37d863e2ad0",
+    ],
     uncertainty: [
-      "Repository URL, deployment surface and edge status are undeclared.",
-      "Whether deferred runtime expansion (seed.diamond-runtime-expansion) is ever authorised remains a separate human decision.",
+      "No live Atlas↔Diamond transport, token, endpoint or conformance suite exists.",
+      "Network-level egress isolation is not demonstrated; containment is application-level.",
+      "seed.diamond-runtime-expansion remains deferred and gains no authority from this reconciliation.",
     ],
   },
   {
