@@ -23,7 +23,11 @@ This record preserves the earlier 2026-09-19 unresolved state and links it to th
 6. **2026-09-20**: slot 080 sealed the residence/readiness phase with an explicit CI gate and documented boundary.
 7. **2026-09-20**: slot 080 merged to `main` at `7f37b72c406b835c6b62f355e4854dccebeffe55`.
 8. **2026-09-20**: `release/080-residence-phase` was created as a branch checkpoint at that exact merge state. It is not a Git tag.
-9. **2026-09-20**: slot 081 opened as PR #82 to canonicalize typed absence construction. It remains unmerged at this observation and is not part of the 080 checkpoint.
+9. **2026-09-20**: slot 081 (PR #82) canonicalized typed absence construction across residence recovery and ready-handoff services. A CI failure was traced to npm's audit endpoint returning HTTP 503 maintenance, not to a vulnerability or code failure. CI was hardened to retry transient outages and preserve the post-retry state as unknown-with-warning while continuing typecheck/tests; real moderate+ advisories still fail.
+10. **2026-09-20**: slot 081 merged to `main` at `cbbed3518a6b7780cd0b7c456dfcc45b68855051`.
+11. **2026-09-20**: slot 082 (PR #83) added explicit supersession relationships to typed absence, linking the superseded source ref to the authoritative replacement ref.
+12. **2026-09-20**: slot 082 passed CI and merged to `main` at `d5b0a234fc43997a0af3e100a38f21edca27c005`.
+13. **2026-09-20**: slot 083 opened as PR #84 to represent contradiction relationships explicitly without choosing a winner. It remains open at this observation.
 
 ## Transformation
 
@@ -92,7 +96,10 @@ No live Atlas transport, token, endpoint or mount is established by this reconci
 - GitHub Actions run `35454241584` for slot 080: success
 - Swarm `main` merge state `7f37b72c406b835c6b62f355e4854dccebeffe55`
 - branch checkpoint `release/080-residence-phase`
-- open PR #82 for slot 081
+- merged PR #82 for slot 081
+- merged PR #83 for slot 082
+- GitHub Actions runs `35457230458` and `35457245195`: success
+- open PR #84 for slot 083
 
 ## Supersession without erasure
 
@@ -107,11 +114,12 @@ They are now superseded for present-state projection by the implementation evide
 
 - True Git tag: **not created** because the available GitHub connector exposed no tag-creation mutation.
 - Live Atlas mount/transport: **never established in the observed sources**.
-- Slot 081 status: **open/unmerged** at this observation.
+- Slot 083 status: **open/unmerged** at this observation.
+- Dependency advisory status during the npm maintenance incident: **unknown**, explicitly not reported as clean; typecheck/tests passed independently after CI distinguished the infrastructure outage.
 - Autonomous agency: **not inferred** from repository purpose, naming, or residence semantics.
 
 ## Validation marker
 
 **✓ Material validation:** the earlier decision to keep Swarm Home Hub as a bounded peer system rather than folding it into Atlas is now supported by the implemented repository boundary: Swarm consumes Atlas contracts while retaining its own local residence truth.
 
-This validation does not imply the full planned 666-slot train is complete. It validates the boundary through the 080 checkpoint only.
+This validation does not imply the full planned 666-slot train is complete. The topology boundary is validated through the 080 checkpoint; provenance-hardening implementation evidence is additionally observed through merged slot 082, with slot 083 still open.
