@@ -95,7 +95,7 @@ An eventual source bridge must:
 3. carry an opaque account ref, conversation ref and stable message ref;
 4. carry source event time only if the source actually exposes it;
 5. carry the immediate predecessor ref only when known;
-6. POST the turn once to the authenticated Atlas hook;
+6. POST the turn once to the authenticated Atlas hook using a registered Atlas Gateway client with an active `observe:continuity.chat_turn` capability;
 7. retry safely using the same source identity;
 8. never silently drop a failed delivery;
 9. surface backlog / last-success / last-failure as heartbeat state;
@@ -103,7 +103,7 @@ An eventual source bridge must:
 
 ## Security boundary
 
-The hook is fail-closed unless `CHATGPT_PROVENANCE_INGEST_SECRET` is configured and supplied. The secret belongs to a server-side source bridge and must not be embedded in a browser/mobile client.
+The hook is authenticated and authorized by the existing Atlas Gateway. The source bridge must use a Gateway bearer token belonging to an active client with an active `observe:continuity.chat_turn` capability. Gateway tokens are stored hashed, may expire or be revoked, and requests are audited through the existing `gateway_requests` / `gateway.*` event path. No route-local shared secret or `x-provenance-secret` bypass is permitted.
 
 ## Next integration event
 
