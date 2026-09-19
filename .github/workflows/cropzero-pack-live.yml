@@ -23,3 +23,5 @@ jobs:
           name: cropzero-evaluation-live
           path: dist/cropzero-evaluation
           if-no-files-found: error
+
+# Final repack after standalone extraction validation.
