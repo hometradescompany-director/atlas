@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - "src/cropzero/**"
+      - "src/modules/integration/cropzero/**"
       - "cropzero/**"
       - "scripts/cropzero-pack.mjs"
       - "package.json"
