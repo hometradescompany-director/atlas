@@ -3,13 +3,14 @@
  * If this test fails, CropZero has grown a dependency on its host application.
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cropZero } from "../sdk";
 import { canonicalJson } from "../protocol/hash";
 
-const ROOT = join(process.cwd(), "src/cropzero");
+const NESTED_ROOT = join(process.cwd(), "src/cropzero");
+const ROOT = existsSync(NESTED_ROOT) ? NESTED_ROOT : join(process.cwd(), "src");
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
