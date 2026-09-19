@@ -108,3 +108,16 @@ The hook is fail-closed unless `CHATGPT_PROVENANCE_INGEST_SECRET` is configured 
 ## Next integration event
 
 The next real state transition is **source bridge connected and first live turn receipted**. Until then this is a built receiver with a typed missing source connection, not a live account-wide capture claim.
+
+
+## Identity reconciliation — 2026-09-19
+
+This record now distinguishes three identities without rewriting the 2026-09-18 implementation event:
+
+- `seed.live-account-provenance-receiver` is the established bounded receiver already observed in this repository.
+- `seed.live-account-provenance-source-bridge` is its deferred, guarded successor; automatic account-wide delivery remains unobserved and unconnected.
+- `seed.conversation-as-graph` remains a separate deferred semantic/retrieval candidate with `no_runtime`. Exact-turn custody and a predecessor reference do not implement or promote that seed.
+
+`TRANS-PROVENANCE-RECEIVER-ESTABLISH-2026-09-19` records the reconciliation authority. It does not deploy the receiver, create credentials, widen IAM, alter quotas or budgets, connect a ChatGPT source bridge, grant semantic truth ownership, or authorise agentic action.
+
+The receiver's Cloud Storage raw-object write and `self_provenance.chat_turn_captured` event emission are recorded as bounded use of existing Atlas adapters. Spending and provider execution remain subject to their independent gates and kill switches.
