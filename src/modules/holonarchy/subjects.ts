@@ -130,7 +130,15 @@ export const SUBJECTS: ArchitectureSubject[] = [
     possibleClassifications: ["holon", "product"],
     layer: "reality",
     standing: "provisional",
-    evidence: [ev("e.ww.fed", "src/modules/software/federation.ts", "softwareId 'world-weaver' declared as deep product holon.", "declared")],
+    evidence: [
+      ev("e.ww.fed", "src/modules/software/federation.ts", "softwareId 'world-weaver' declared as deep product holon.", "declared"),
+      ev(
+        "e.ww.reality-generator-validation-2026-09-19",
+        "docs/integration/core-constellation-repository-ratification-2026-09-19.md",
+        "Later conversation capture corroborates the Media Forge → World Weaver lineage and the boundary that Atlas is substrate rather than the media product; no runtime or market claim inferred.",
+        "declared",
+      ),
+    ],
     contradictions: [],
     unresolvedQuestions: ["No implemented federation edge located; edge state remains declared."],
     promotedToHolon: true,
