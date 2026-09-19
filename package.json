@@ -34,7 +34,7 @@
     "test:federation": "vitest run src/contracts/product-federation src/contracts/atlas-snapshot-adapter src/modules/software/__tests__",
     "secrets:census": "node scripts/secret-census.mjs",
     "test:secrets": "vitest run src/modules/secrets",
-    "cropzero:test": "vitest run src/cropzero",
+    "cropzero:test": "vitest run src/cropzero src/modules/integration/cropzero",
     "cropzero:pack:dry": "node scripts/cropzero-pack.mjs --dry-run",
     "cropzero:pack": "node scripts/cropzero-pack.mjs",
     "cropzero:docs": "vite cropzero/docs"
