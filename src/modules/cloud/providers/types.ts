@@ -102,6 +102,7 @@ export const MODEL_PURPOSES = [
   "extract_events",
   "extract_relationships",
   "classify_evidence",
+  "analyse_image",
   "generate_embeddings",
   "health_check",
 ] as const;
