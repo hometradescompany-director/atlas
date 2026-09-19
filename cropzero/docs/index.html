@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CropZero SDK documentation, live planner and evaluation reference." />
+  <title>CropZero SDK</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="eyebrow">CropZero · Semantic Reframing Protocol</div>
+    <h1>Preserve meaning before you fit the rectangle.</h1>
+    <p>Deterministic multi-frame planning, explicit integrity outcomes, portable manifests and a provider-neutral vision boundary.</p>
+    <nav>
+      <a href="#live">Live example</a>
+      <a href="#quickstart">Quick start</a>
+      <a href="#sdk">SDK reference</a>
+      <a href="#protocol">Protocol</a>
+      <a href="#conformance">Conformance</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="live">
+      <div class="section-heading"><span>01</span><h2>Live planning example</h2></div>
+      <p>This runs the actual SDK in your browser against a synthetic vision observation and four caller-owned target frames. No image upload and no network request are required.</p>
+      <div class="controls">
+        <label>Integrity mode
+          <select id="mode">
+            <option>STRICT</option>
+            <option>BALANCED</option>
+            <option>MANUAL</option>
+          </select>
+        </label>
+        <button id="run">Plan target family</button>
+      </div>
+      <div id="summary" class="summary"></div>
+      <div id="plans" class="plan-grid"></div>
+      <details><summary>Raw response</summary><pre id="raw"></pre></details>
+    </section>
+
+    <section id="quickstart">
+      <div class="section-heading"><span>02</span><h2>Quick start</h2></div>
+      <pre><code>import cropZero, {
+  planForPlatformIntegration,
+  explicitSizeFrame
+} from "@home-trades-company/cropzero";
+
+const result = planForPlatformIntegration({
+  source,
+  detections,
+  targets: [
+    {
+      surface: "feed-square",
+      frame: explicitSizeFrame("feed-square", 1080, 1080),
+      verificationStatus: "verified"
+    }
+  ],
+  mode: "STRICT"
+});
+
+console.log(result.outcomes[0].plan);</code></pre>
+    </section>
+
+    <section id="sdk">
+      <div class="section-heading"><span>03</span><h2>SDK reference</h2></div>
+      <div class="reference">
+        <article><h3>cropZero.plan(request)</h3><p>Plans one target frame. Pure and deterministic. Returns a <code>TransformPlan</code>.</p><code>PlanRequest = { source, preservationMap, target, policy? }</code></article>
+        <article><h3>cropZero.planMany(request)</h3><p>Plans an entire target family and reports region survival, common preservation region, review targets and rejected targets.</p></article>
+        <article><h3>cropZero.candidates(request)</h3><p>Returns considered transform candidates in least-destructive order for inspection and explainability.</p></article>
+        <article><h3>cropZero.manifest(input)</h3><p>Builds a portable derivative manifest. Manifests contain descriptors and provenance, never pixel bytes.</p></article>
+        <article><h3>cropZero.capabilities(options?)</h3><p>Returns protocol/planner versions, strategies, formats, registered renderers and deterministic/network capability flags.</p></article>
+        <article><h3>cropZero.policies</h3><p><code>STRICT</code>, <code>BALANCED</code> and <code>MANUAL</code> policy presets. Use <code>policyForMode()</code> for mode lookup.</p></article>
+        <article><h3>planForPlatformIntegration(request)</h3><p>Generic platform boundary. Accepts source metadata, one or more detector results, caller-owned target frames and an integrity mode. Returns preservation map, per-surface outcomes and a universal preview.</p></article>
+        <article><h3>buildPreservationMap(source, detections, options?)</h3><p>Combines detector proposals with human regions, exclusions and focal point. Human declarations outrank detector hints.</p></article>
+        <article><h3>Detector</h3><p>Provider-neutral proposal interface: <code>detectorId</code>, <code>usesNetwork</code>, and <code>detect()</code>. Detectors propose; policy decides.</p></article>
+        <article><h3>HeuristicGeometryDetector</h3><p>Reference local detector for integration and demo work. It never grants integrity status.</p></article>
+        <article><h3>CanvasRenderer</h3><p>Browser renderer implementing the <code>Renderer</code> interface. It executes a supplied plan and may not re-plan or mutate it.</p></article>
+        <article><h3>decodeImageSource(file)</h3><p>Browser decoder for JPEG, PNG and WebP. Returns immutable source descriptor plus a renderable image handle.</p></article>
+        <article><h3>compileRenderOps(plan)</h3><p>Converts a validated transform plan to pure render operations.</p></article>
+        <article><h3>Target helpers</h3><p><code>GENERIC_FRAMES</code>, <code>customAspectFrame()</code>, <code>explicitSizeFrame()</code> and <code>presetFrames()</code>.</p></article>
+        <article><h3>Conformance</h3><p><code>runConformanceSuite()</code>, <code>referenceConformanceTarget</code> and <code>CONFORMANCE_FIXTURES</code>.</p></article>
+        <article><h3>Benchmark</h3><p><code>runBenchmark()</code>, <code>formatBenchmarkSummary()</code> and <code>BENCHMARK_CASES</code>.</p></article>
+        <article><h3>Errors</h3><p><code>CropZeroError</code>, <code>isCropZeroError()</code> and typed error codes. Invalid protocol input fails closed.</p></article>
+      </div>
+    </section>
+
+    <section id="protocol">
+      <div class="section-heading"><span>04</span><h2>Protocol objects</h2></div>
+      <table>
+        <thead><tr><th>Type</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>SourceDescriptor</code></td><td>Immutable source identity, dimensions, MIME type and optional hash/orientation.</td></tr>
+          <tr><td><code>ContentRegion</code></td><td>Normalised semantic region with kind, preservation class, origin and optional confidence.</td></tr>
+          <tr><td><code>PreservationMap</code></td><td>Regions, focal point and exclusions for one source.</td></tr>
+          <tr><td><code>TargetFrame</code></td><td>Aspect ratio, optional output pixels, safe area and label.</td></tr>
+          <tr><td><code>TransformPlan</code></td><td>Chosen strategy, source rectangle, output placement, extension and integrity assessment.</td></tr>
+          <tr><td><code>DerivativeManifest</code></td><td>Portable reconstruction and provenance record for a derivative.</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Geometry is normalised to source coordinates. Every derivative renders from the immutable original source, never another derivative.</p>
+    </section>
+
+    <section id="conformance">
+      <div class="section-heading"><span>05</span><h2>Conformance invariants</h2></div>
+      <ul>
+        <li>Identical input yields an identical plan and plan identity.</li>
+        <li>Protected regions are never silently discarded.</li>
+        <li>Source rectangles remain inside the source bounds.</li>
+        <li>Manifests never embed image bytes.</li>
+        <li>Detector output is advisory; integrity policy remains authoritative.</li>
+        <li>Unknown protocol versions fail closed.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>CropZero · Copyright © 2026 Home Trades Company Pty Ltd. All rights reserved.</footer>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
