@@ -1,4 +1,4 @@
-// Steward Research Console — mission list and workspace entry point.
+// Science Hub — presentation identity over the existing Steward Research mission loop.
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -46,8 +46,8 @@ function StewardResearchConsole() {
   return (
     <div className="pb-16">
       <PageHeader
-        title="Steward Research"
-        subtitle="Mission · boundary · evidence · promotion"
+        title="Science Hub"
+        subtitle="Claims · evidence · uncertainty · models"
         back="/more"
         right={
           <button
