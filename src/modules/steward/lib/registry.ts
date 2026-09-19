@@ -136,6 +136,8 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "cloud.budget.exceeded",
   "cloud.call.recorded",
   "cloud.call.refused",
+  // ---- CropZero platform planning
+  "cropzero.platform.plan_written",
   // ---- Cosmos
   "cosmos.denial.alert.raised",
 
