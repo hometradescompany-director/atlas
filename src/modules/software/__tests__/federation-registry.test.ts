@@ -100,6 +100,30 @@ describe("federation registry", () => {
     expect(atlas.provenance.supersedes.join(" ")).toContain("stale");
   });
 
+  it("ratifies the current repository circumference without inventing runtime seams", () => {
+    for (const softwareId of ["skills-foundry", "trade-hubs", "property-hubs", "swarm-home-hub"]) {
+      const d = getFederationDeclaration(softwareId);
+      expect(d, softwareId).toBeDefined();
+      expect(d!.standalone.entry.kind).toBe("known");
+      expect(d!.atlasMount.state).toBe("unavailable");
+      expect(d!.authority.grantsAuthority).toBe(false);
+    }
+
+    expect(getFederationDeclaration("trade-hubs")!.embodimentState).toBe("declared_planned");
+    expect(getFederationDeclaration("property-hubs")!.embodimentState).toBe("declared_planned");
+    expect(getFederationDeclaration("skills-foundry")!.canonicalTruthOwner).toBe("product");
+    expect(getFederationDeclaration("swarm-home-hub")!.canonicalTruthOwner).toBe("unresolved");
+  });
+
+  it("maps Media Forge repository custody onto the existing World Weaver identity", () => {
+    const d = getFederationDeclaration("world-weaver")!;
+    expect(d.standalone.entry.kind).toBe("known");
+    if (d.standalone.entry.kind === "known") {
+      expect(d.standalone.entry.value).toContain("media-forge");
+    }
+    expect(d.lineage).toContain("Media Forge");
+  });
+
   it("tags every declaration with the v0 contract", () => {
     for (const d of FEDERATION_REGISTRY) expect(d.contract).toBe(PRODUCT_FEDERATION_CONTRACT);
   });

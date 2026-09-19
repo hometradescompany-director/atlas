@@ -49,7 +49,8 @@ export const CORE_REPOSITORY_OBSERVATIONS: readonly RepositoryObservation[] = [
   ["hometradescompany-director/diamond-security-suite", "diamond-security-suite", "main", "private"],
   ["hometradescompany-director/trade-hubs", "trade-hubs", "main", "private"],
   ["hometradescompany-director/property-hubs", "property-hubs", "main", "private"],
-  ["hometradescompany-director/media-forge", "media-forge", "main", "private"],
+  // Media Forge is the root product; World Weaver is its first application surface.
+  ["hometradescompany-director/media-forge", "world-weaver", "main", "private"],
   ["hometradescompany-director/Swarm-Home-Hub", "swarm-home-hub", "main", "public"],
 ].map(([repositoryFullName, softwareId, defaultBranch, visibility]) => ({
   repositoryFullName,

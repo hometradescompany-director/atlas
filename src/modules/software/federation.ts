@@ -24,20 +24,12 @@ import {
   type ProductFederationDeclaration,
 } from "@/contracts/product-federation/v0";
 import { LIBRARY_MANIFEST_IDENTITY } from "./library-manifest";
+import { DEFAULT_FEDERATION_AUTHORITY } from "./federation-boundaries";
+import { REPOSITORY_FEDERATION_DECLARATIONS } from "./federation-repository-declarations";
 import { k, u } from "./types";
 
-const NO_AUTHORITY = {
-  grantsAuthority: false as const,
-  atlasMayNot: [
-    "model the product's domain",
-    "hand out a database handle, service role or table name",
-    "override the product's release decisions",
-  ],
-  productMayNot: [
-    "read Atlas registries beyond its declared narrow scopes",
-    "treat a connection as a permission grant",
-  ],
-};
+const NO_AUTHORITY = DEFAULT_FEDERATION_AUTHORITY;
+
 
 const src = (source: string) => ({ source, confidence: "observed" as const });
 const decl = (source: string) => ({ source, confidence: "declared" as const });
@@ -218,10 +210,10 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     truthOwnerNote: k("Narrative/worldbuilding truth stays with the product.", decl("workspace topology")),
     standalone: {
       state: "implemented",
-      entry: k("Lovable project 995593f6", decl("workspace topology")),
+      entry: k("https://github.com/hometradescompany-director/media-forge (Lovable project 995593f6)", src("media-forge README.md")),
       contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
       evidence: [
-        { source: "workspace topology (project exists)", kind: "human" },
+        { source: "hometradescompany-director/media-forge README.md", kind: "doc" },
         { source: "docs/integration/forge-media-handoff-2026-09-08.md", kind: "doc" },
       ],
     },
@@ -265,10 +257,10 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       src("src/contracts/forge-media-handoff/__tests__/contract.test.ts"),
     ),
     releaseStatus: "unknown",
-    lineage: [],
+    lineage: ["Media Forge", "The Forge", "MindForge"],
     uncertainty: [
       "Federation is declared only; no endpoint, token or runtime transport exists in this repository.",
-      "Forge-side producer capability was observed in project 995593f6 (commit 656cb62), not re-verified in this pass.",
+      "The media-forge repository is observed; Forge-side runtime behaviour was not independently re-tested in this pass.",
       "Campaign-identity membership (ALICE) is a steward declaration and changes no truth ownership.",
     ],
   },
@@ -716,6 +708,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       "Alias vocabulary (Holonaki Library, Holonaki, Cobi Systems) remains unsettled research language.",
     ],
   },
+  ...REPOSITORY_FEDERATION_DECLARATIONS,
 ];
 
 export function federationViolations(): FederationViolation[] {
