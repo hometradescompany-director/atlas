@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CosmosBackdrop } from "@/components/cosmos/CosmosBackdrop";
 import type {
   CosmosLayer,
   CosmosMap,
@@ -289,7 +290,7 @@ export function CosmosView({
   return (
     <div
       ref={wrapRef}
-      className="relative w-full overflow-hidden rounded-3xl border border-border bg-background touch-none select-none h-[78dvh] min-h-[380px] md:h-auto md:min-h-0 md:aspect-square"
+      className="relative w-full overflow-hidden rounded-3xl border border-border/70 bg-black touch-none select-none h-[78dvh] min-h-[380px] shadow-[inset_0_0_90px_rgba(0,0,0,0.9),0_0_40px_rgba(0,0,0,0.35)] md:h-auto md:min-h-0 md:aspect-square"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endGesture}
@@ -300,6 +301,7 @@ export function CosmosView({
         viewBox={`${view.minX} ${view.minY} ${view.vbW} ${view.vbH}`}
         className="w-full h-full"
       >
+        <CosmosBackdrop />
         <defs>
           <radialGradient id="cosmos-core">
             <stop offset="0%" stopColor="currentColor" stopOpacity="0.9" />
@@ -394,10 +396,13 @@ export function CosmosView({
             })}
 
           {/* the focused body itself */}
-          <g className="text-primary">
+          <g className="text-primary" filter="url(#cosmos-core-glow)">
             <circle cx={CENTER} cy={CENTER} r={150} fill="url(#cosmos-core)" />
           </g>
-          <circle cx={CENTER} cy={CENTER} r={26} className="fill-primary" />
+          <circle cx={CENTER} cy={CENTER} r={26} className="fill-primary" filter="url(#cosmos-star-glow)" />
+          <circle cx={CENTER} cy={CENTER} r={42} className="fill-none stroke-primary" strokeOpacity={0.28} strokeWidth={1} />
+          <line x1={CENTER - 68} y1={CENTER} x2={CENTER + 68} y2={CENTER} className="stroke-primary" strokeOpacity={0.20} strokeWidth={0.8} />
+          <line x1={CENTER} y1={CENTER - 68} x2={CENTER} y2={CENTER + 68} className="stroke-primary" strokeOpacity={0.20} strokeWidth={0.8} />
           <text
             x={CENTER}
             y={CENTER + 58}
@@ -463,7 +468,23 @@ export function CosmosView({
                     strokeWidth={1}
                   />
                 ) : (
-                  <circle cx={b.x} cy={b.y} r={b.r} className={tone} />
+                  <>
+                    <circle
+                      cx={b.x}
+                      cy={b.y}
+                      r={b.r * 1.8}
+                      className={tone}
+                      opacity={0.11}
+                      filter="url(#cosmos-star-glow)"
+                    />
+                    <circle
+                      cx={b.x}
+                      cy={b.y}
+                      r={b.r}
+                      className={tone}
+                      filter="url(#cosmos-star-glow)"
+                    />
+                  </>
                 )}
 
                 {/* moons */}
