@@ -53,17 +53,24 @@ describe("federation registry", () => {
     expect(d.standalone.state).toBe("unavailable");
   });
 
-  it("declares Diamond Security Suite as a planned successor with typed absences and no authority", () => {
+  it("reconciles Diamond Security Suite as tested standalone depth without inventing an Atlas edge", () => {
     const d = getFederationDeclaration("diamond-security-suite")!;
-    expect(d.embodimentState).toBe("declared_planned");
+    expect(d.embodimentState).toBe("standalone_only");
     expect(d.lovableProjectId.kind).toBe("unknown");
-    expect(d.standalone.state).toBe("unavailable");
+    expect(d.standalone.state).toBe("tested");
+    expect(d.standalone.entry).toEqual(
+      expect.objectContaining({
+        kind: "known",
+        value: "https://github.com/hometradescompany-director/diamond-security-suite",
+      }),
+    );
     expect(d.atlasMount.state).toBe("unavailable");
-    expect(d.canonicalTruthOwner).toBe("unresolved");
-    expect(d.compatibility.kind).toBe("unknown");
-    expect(d.releaseStatus).toBe("not_released");
-    expect(d.capabilitiesOffered).toEqual([]);
-    expect(d.capabilitiesConsumed).toEqual([]);
+    expect(d.canonicalTruthOwner).toBe("product");
+    expect(d.compatibility.kind).toBe("known");
+    expect(d.releaseStatus).toBe("internal");
+    expect(d.authority.grantsAuthority).toBe(false);
+    expect(d.provenance.supersedes.join(" ")).toContain("planned-only");
+    expect(d.uncertainty.join(" ")).toContain("runtime-expansion remains deferred");
     expect(d.lineage).toContain("Diamond bounded interface (seed.diamond-bounded-interface)");
   });
 
