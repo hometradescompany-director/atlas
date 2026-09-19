@@ -14,6 +14,7 @@ import { SNAPSHOT_NAME, SNAPSHOT_VERSION, type HolonarchySnapshot, type Unresolv
 
 export * from "./types";
 export * from "./discriminator";
+export * from "./commercial-boundary";
 export { SUBJECTS, promotionViolations, ev } from "./subjects";
 export { HOLONS, orphanHolons, unwrittenPromotions } from "./holons";
 export { RELATIONSHIPS, RELATIONSHIP_INVARIANTS, implicitAuthorityEdges, unprovenancedEdges } from "./relationships";
