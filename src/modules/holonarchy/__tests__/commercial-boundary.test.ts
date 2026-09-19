@@ -17,7 +17,6 @@ describe("commercial charge boundary", () => {
   it("keeps read-only commons free without granting authority", () => {
     const result = evaluateCommercialBoundary({
       accessKind: "inspect",
-      authorityClass: "observational",
       consumerScale: "public",
       allowanceState: "commons",
     });
@@ -31,7 +30,6 @@ describe("commercial charge boundary", () => {
   it("keeps the default evaluation slice included", () => {
     const result = evaluateCommercialBoundary({
       accessKind: "evaluate",
-      authorityClass: "advisory",
       consumerScale: "individual",
       allowanceState: "within_default",
     });
@@ -43,7 +41,6 @@ describe("commercial charge boundary", () => {
   it("allows earned capacity without turning money or merit into authority", () => {
     const result = evaluateCommercialBoundary({
       accessKind: "execute",
-      authorityClass: "transactional",
       consumerScale: "individual",
       allowanceState: "within_earned",
     });
@@ -56,7 +53,6 @@ describe("commercial charge boundary", () => {
   it("starts usage charging after the combined non-cash allowance", () => {
     const result = evaluateCommercialBoundary({
       accessKind: "execute",
-      authorityClass: "transactional",
       consumerScale: "individual",
       allowanceState: "beyond_allowance",
       thirdPartyResourceCost: true,
@@ -70,7 +66,6 @@ describe("commercial charge boundary", () => {
   it("requires paid commercial rights before production deployment", () => {
     const result = evaluateCommercialBoundary({
       accessKind: "deploy",
-      authorityClass: "transactional",
       consumerScale: "organisation",
       allowanceState: "within_default",
       productionUse: true,
@@ -84,7 +79,6 @@ describe("commercial charge boundary", () => {
   it("separates custom implementation from the product licence", () => {
     const result = evaluateCommercialBoundary({
       accessKind: "integrate",
-      authorityClass: "transactional",
       consumerScale: "platform",
       allowanceState: "within_default",
       customImplementation: true,
@@ -99,7 +93,6 @@ describe("commercial charge boundary", () => {
   it("puts OEM, redistribution and third-party hosting behind a licence", () => {
     const result = evaluateCommercialBoundary({
       accessKind: "redistribute",
-      authorityClass: "transactional",
       consumerScale: "platform",
       allowanceState: "within_default",
       oem: true,
@@ -114,7 +107,6 @@ describe("commercial charge boundary", () => {
   it("keeps internal substrate bundled rather than pretending Atlas invoices itself", () => {
     const result = evaluateCommercialBoundary({
       accessKind: "execute",
-      authorityClass: "administrative",
       consumerScale: "internal",
       allowanceState: "beyond_allowance",
       thirdPartyResourceCost: true,
