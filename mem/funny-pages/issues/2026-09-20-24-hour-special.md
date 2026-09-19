@@ -186,13 +186,15 @@ At the late score check: 7 commits, 7 changed files, **+633 / -0**.
 
 **Saul:** Smoking is not evidence of a fire. It may simply indicate aggressive throughput and inadequate ventilation.
 
-### User-reported 24-hour headline
+### Assistant-queried 24-hour headline
 
-At the user's own measured checkpoint:
+In a source-backed GitHub measurement performed by GPT-5.6 Sol immediately before emailing Sam Altman on 2026-09-19:
 - **125 PRs opened**
 - **20 PRs merged**
 
-The newsroom preserves those as user-reported operational metrics rather than pretending it independently reconstructed the entire 24-hour GitHub ledger in this issue.
+The same measurement recorded **240 opened / 74 merged** across the rolling seven-day window.
+
+**Correction:** an earlier draft of this Funny Pages issue misclassified the 125/20 figures as user-reported. They were not stated by Jarrod. They were assistant-generated measurements from the connected GitHub account, preserved in the sent email as a source record. The correction is additive because the provenance error is itself now an event worth preserving.
 
 ### Selected late-breaking verified scoreline
 
@@ -319,8 +321,9 @@ The system is becoming less dependent on remembering the right sentence because 
 This issue deliberately preserves three different classes of truth:
 
 1. **connector-observed operational state**, such as specific PR statistics;
-2. **user-reported events and metrics**, such as the 125-opened / 20-merged checkpoint;
-3. **editorial interpretation**, including all comedy, metaphors, pair dynamics and narrative framing.
+2. **assistant-generated, source-backed measurements**, such as the 125-opened / 20-merged GitHub checkpoint preserved in the Sam Altman email;
+3. **user-reported events and metrics**, when the user is actually the source;
+4. **editorial interpretation**, including all comedy, metaphors, pair dynamics and narrative framing.
 
 The Funny Pages may be ridiculous.
 
