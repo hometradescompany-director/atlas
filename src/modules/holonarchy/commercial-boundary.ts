@@ -1,4 +1,4 @@
-import type { AuthorityClass, CommercialModel } from "./types";
+import type { CommercialModel } from "./types";
 
 /**
  * Capability-economy boundary.
@@ -40,7 +40,6 @@ export type ConsumerScale =
 
 export interface CommercialBoundaryInput {
   accessKind: CommercialAccessKind;
-  authorityClass: AuthorityClass;
   consumerScale: ConsumerScale;
   allowanceState: CapabilityAllowanceState;
 
@@ -143,9 +142,10 @@ function paidModels(input: CommercialBoundaryInput): {
 }
 
 /**
- * Pure decision rule. It does not quote a price, collect payment, persist
- * entitlement, or widen permission. Product repositories remain the truth
- * owners for concrete offers and price schedules.
+ * Pure commercial policy rule. It deliberately knows nothing about authority
+ * or topology. Atlas callers that need an operational verdict should use
+ * evaluateServiceCommercialBoundary(), which binds this rule to the canonical
+ * capability/service graph and returns its provenance trail.
  */
 export function evaluateCommercialBoundary(
   input: CommercialBoundaryInput,
