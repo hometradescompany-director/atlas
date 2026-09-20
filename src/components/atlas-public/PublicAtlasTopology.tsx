@@ -110,6 +110,20 @@ function reachableLabel(node: PublicAtlasNode) {
   return "No surface declared";
 }
 
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  return reduced;
+}
+
 function Liveness({
   observedAt,
   revision,
@@ -265,8 +279,11 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
   const [zoom, setZoom] = useState(1);
   const [trace, setTrace] = useState(true);
   const [kind, setKind] = useState<AtlasObjectKind | "all">("all");
+  const reducedMotion = useReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
   const drag = useRef<{ x: number; yaw: number; moved: boolean } | null>(null);
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
   const suppressClick = useRef(false);
 
   useEffect(() => {
@@ -305,32 +322,94 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
     [projection, visibleIds, points],
   );
 
+  const pinchDistance = () => {
+    const active = [...pointers.current.values()];
+    if (active.length < 2) return 0;
+    return Math.hypot(active[0].x - active[1].x, active[0].y - active[1].y);
+  };
+
   const startDrag = (event: ReactPointerEvent<SVGSVGElement>) => {
-    suppressClick.current = false;
-    drag.current = { x: event.clientX, yaw, moved: false };
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     event.currentTarget.setPointerCapture(event.pointerId);
+
+    if (pointers.current.size === 1) {
+      suppressClick.current = false;
+      pinch.current = null;
+      drag.current = { x: event.clientX, yaw, moved: false };
+      return;
+    }
+
+    if (pointers.current.size === 2) {
+      suppressClick.current = true;
+      drag.current = null;
+      pinch.current = {
+        distance: pinchDistance(),
+        zoom,
+      };
+    }
   };
 
   const moveDrag = (event: ReactPointerEvent<SVGSVGElement>) => {
-    if (!drag.current || event.buttons === 0) return;
+    if (!pointers.current.has(event.pointerId)) return;
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (pointers.current.size >= 2 && pinch.current) {
+      const distance = pinchDistance();
+      if (distance > 0 && pinch.current.distance > 0) {
+        const ratio = distance / pinch.current.distance;
+        setZoom(
+          Math.min(
+            MAX_ZOOM,
+            Math.max(MIN_ZOOM, pinch.current.zoom * ratio),
+          ),
+        );
+      }
+      suppressClick.current = true;
+      return;
+    }
+
+    if (!drag.current) return;
+    if (event.pointerType === "mouse" && event.buttons === 0) return;
+
     const dx = event.clientX - drag.current.x;
-    if (Math.abs(dx) > 3) drag.current.moved = true;
+    if (Math.abs(dx) > 3) {
+      drag.current.moved = true;
+      suppressClick.current = true;
+    }
     setYaw(drag.current.yaw + dx * 0.006);
   };
 
   const endDrag = (event: ReactPointerEvent<SVGSVGElement>) => {
     const moved = drag.current?.moved ?? false;
+    pointers.current.delete(event.pointerId);
+
     try {
       event.currentTarget.releasePointerCapture(event.pointerId);
     } catch {
       // Pointer may already be released by the browser.
     }
-    drag.current = null;
-    if (moved) {
+
+    if (pointers.current.size === 0) {
+      drag.current = null;
+      pinch.current = null;
+      if (moved || suppressClick.current) {
+        suppressClick.current = true;
+        window.setTimeout(() => {
+          suppressClick.current = false;
+        }, 0);
+      }
+      return;
+    }
+
+    if (pointers.current.size === 1) {
+      pinch.current = null;
+      const [remaining] = [...pointers.current.values()];
+      drag.current = {
+        x: remaining.x,
+        yaw,
+        moved: true,
+      };
       suppressClick.current = true;
-      window.setTimeout(() => {
-        suppressClick.current = false;
-      }, 0);
     }
   };
 
@@ -400,8 +479,8 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                 The homepage is now a projection of Atlas, not a picture of it.
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                Drag to rotate, use a wheel or trackpad to zoom, then select any body to inspect
-                its identity, standing, source and current signals.
+                Drag to rotate, pinch or use a wheel/trackpad to zoom, then select any body to
+                inspect its identity, standing, source and current signals.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Button asChild size="sm" className="group">
@@ -458,7 +537,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
               ref={svgRef}
               viewBox={`0 0 ${VIEW} ${VIEW}`}
               role="group"
-              aria-label="Interactive Atlas topology. Drag horizontally to rotate. Select a body to inspect it."
+              aria-label="Interactive Atlas topology. Drag horizontally to rotate, pinch or scroll to zoom, and select a body to inspect it."
               className="aspect-[1.2/1] w-full touch-none select-none outline-none"
               onPointerDown={startDrag}
               onPointerMove={moveDrag}
@@ -576,12 +655,14 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                         strokeOpacity={0.82}
                         strokeDasharray="5 7"
                       >
-                        <animate
-                          attributeName="stroke-opacity"
-                          values="0.82;0.16;0.82"
-                          dur="1.8s"
-                          repeatCount="indefinite"
-                        />
+                        {!reducedMotion && (
+                          <animate
+                            attributeName="stroke-opacity"
+                            values="0.82;0.16;0.82"
+                            dur="1.8s"
+                            repeatCount="indefinite"
+                          />
+                        )}
                       </circle>
                     )}
                     {node.signals.length > 0 && (
