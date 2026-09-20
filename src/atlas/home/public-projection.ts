@@ -11,6 +11,7 @@ import {
   SPACE_CENTER,
   STANDING_LIGHT,
   layoutAtlasSpace,
+  signalsFor,
   type SpatialLuminosity,
 } from "./spatial";
 import type {
@@ -90,6 +91,7 @@ function publicSignals(signals: AtlasSignal[]): PublicAtlasSignal[] {
  */
 export function projectPublicAtlas(model: AtlasHomeModel): PublicAtlasProjection {
   const space = layoutAtlasSpace(model);
+  const rootSignals = signalsFor(model, model.root.id);
 
   const root: PublicAtlasNode = {
     id: model.root.id,
@@ -103,8 +105,8 @@ export function projectPublicAtlas(model: AtlasHomeModel): PublicAtlasProjection
     ...(model.root.parentId ? { parentId: model.root.parentId } : {}),
     position: [0, KIND_HEIGHT.atlas, 0],
     luminosity: STANDING_LIGHT[model.root.standing],
-    tone: null,
-    signals: publicSignals(model.signals.filter((signal) => signal.objectId === model.root.id)),
+    tone: rootSignals[0]?.tone ?? null,
+    signals: publicSignals(rootSignals),
   };
 
   const nodes: PublicAtlasNode[] = [
