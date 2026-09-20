@@ -27,6 +27,20 @@ export interface ApprovalBoundaryDecision {
   refusals: readonly ApprovalBoundaryRefusal[];
 }
 
+export type PermissionExecutionBlockCode = "permission-denied" | "approval-required";
+
+export interface PermissionExecutionStanding {
+  allowed: boolean;
+  requires_approval: boolean;
+  reason: string;
+}
+
+export interface PermissionExecutionDecision {
+  allowed: boolean;
+  block: PermissionExecutionBlockCode | null;
+  reason: string;
+}
+
 const APPROVER_ROLES = new Set(["owner", "admin"]);
 
 /**
@@ -67,9 +81,40 @@ export function evaluateApprovalDecision(input: {
   return { allowed: refusals.length === 0, refusals };
 }
 
+/**
+ * Convert a permission lookup into execution authority.
+ *
+ * A positive permission result that still requires approval is deliberately
+ * not executable authority. The approval path must be crossed separately.
+ */
+export function evaluatePermissionExecution(
+  standing: PermissionExecutionStanding,
+): PermissionExecutionDecision {
+  if (!standing.allowed) {
+    return {
+      allowed: false,
+      block: "permission-denied",
+      reason: standing.reason || "Permission denied.",
+    };
+  }
+  if (standing.requires_approval) {
+    return {
+      allowed: false,
+      block: "approval-required",
+      reason: "Permission is conditional: an independent approval is required before execution.",
+    };
+  }
+  return {
+    allowed: true,
+    block: null,
+    reason: standing.reason,
+  };
+}
+
 export const APPROVAL_CONTROL_PLANE_INVARIANTS: readonly string[] = [
   "Content is not authorization: a plan, payload, proposal or approval request is data until an authorised actor decides.",
   "A requester cannot satisfy the approval gate on their own request.",
   "Approval authority is re-resolved at decision time; stale or ambient authority is not inherited from the request.",
   "A decided request is single-use and cannot be replayed into a second decision.",
+  "A permission that requires approval is not execution authority until the separate approval boundary is crossed.",
 ];
