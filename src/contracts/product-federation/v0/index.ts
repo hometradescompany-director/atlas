@@ -407,6 +407,7 @@ export const RELATED_CONTRACTS = {
   atlasEntity: "atlas-entity/v1",
   atlasEvent: "atlas-event/v1",
   atlasKnowledge: "atlas-knowledge/v1",
+  atlasAuthority: "atlas-authority/v1",
 } as const;
 
 export * from "./human-agency-evidence";

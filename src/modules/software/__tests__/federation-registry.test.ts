@@ -53,17 +53,18 @@ describe("federation registry", () => {
     expect(d.standalone.state).toBe("unavailable");
   });
 
-  it("declares Diamond Security Suite as a planned successor with typed absences and no authority", () => {
+  it("reconciles Diamond Security Suite as an implemented standalone product boundary", () => {
     const d = getFederationDeclaration("diamond-security-suite")!;
-    expect(d.embodimentState).toBe("declared_planned");
+    expect(d.embodimentState).toBe("standalone_only");
     expect(d.lovableProjectId.kind).toBe("unknown");
-    expect(d.standalone.state).toBe("unavailable");
+    expect(d.standalone.state).toBe("implemented");
     expect(d.atlasMount.state).toBe("unavailable");
-    expect(d.canonicalTruthOwner).toBe("unresolved");
-    expect(d.compatibility.kind).toBe("unknown");
-    expect(d.releaseStatus).toBe("not_released");
-    expect(d.capabilitiesOffered).toEqual([]);
-    expect(d.capabilitiesConsumed).toEqual([]);
+    expect(d.canonicalTruthOwner).toBe("product");
+    expect(d.compatibility.kind).toBe("known");
+    expect(d.releaseStatus).toBe("internal");
+    expect(d.authority.grantsAuthority).toBe(false);
+    expect(d.eventHandoff.direction).toBe("none");
+    expect(d.uncertainty.join(" ")).toContain("runtime-expansion");
     expect(d.lineage).toContain("Diamond bounded interface (seed.diamond-bounded-interface)");
   });
 
@@ -112,7 +113,11 @@ describe("federation registry", () => {
     expect(getFederationDeclaration("trade-hubs")!.embodimentState).toBe("declared_planned");
     expect(getFederationDeclaration("property-hubs")!.embodimentState).toBe("declared_planned");
     expect(getFederationDeclaration("skills-foundry")!.canonicalTruthOwner).toBe("product");
-    expect(getFederationDeclaration("swarm-home-hub")!.canonicalTruthOwner).toBe("unresolved");
+    const swarm = getFederationDeclaration("swarm-home-hub")!;
+    expect(swarm.canonicalTruthOwner).toBe("product");
+    expect(swarm.embodimentState).toBe("standalone_only");
+    expect(swarm.capabilitiesConsumed.map((cap) => cap.scope)).toContain("authority.swarm.residence");
+    expect(swarm.eventHandoff.direction).toBe("none");
   });
 
   it("maps Media Forge repository custody onto the existing World Weaver identity", () => {

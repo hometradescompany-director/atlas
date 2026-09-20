@@ -141,6 +141,7 @@ import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.m
 import { Route as ApiPublicHooksGithubMirrorRouteImport } from './routes/api/public/hooks/github-mirror'
 import { Route as ApiPublicHooksHomeflowOutboxDrainRouteImport } from './routes/api/public/hooks/homeflow-outbox-drain'
 import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/public/hooks/release-waves'
+import { Route as ApiPublicV1AuthorityRouteImport } from './routes/api/public/v1/authority'
 import { Route as ApiPublicV1CapabilitiesRouteImport } from './routes/api/public/v1/capabilities'
 import { Route as ApiPublicV1ContextRouteImport } from './routes/api/public/v1/context'
 import { Route as ApiPublicV1EntitiesRouteImport } from './routes/api/public/v1/entities'
@@ -857,6 +858,11 @@ const ApiPublicHooksReleaseWavesRoute =
     path: '/api/public/hooks/release-waves',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicV1AuthorityRoute = ApiPublicV1AuthorityRouteImport.update({
+  id: '/api/public/v1/authority',
+  path: '/api/public/v1/authority',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicV1CapabilitiesRoute = ApiPublicV1CapabilitiesRouteImport.update({
   id: '/api/public/v1/capabilities',
   path: '/api/public/v1/capabilities',
@@ -1135,6 +1141,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
+  '/api/public/v1/authority': typeof ApiPublicV1AuthorityRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/entities': typeof ApiPublicV1EntitiesRoute
@@ -1292,6 +1299,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
+  '/api/public/v1/authority': typeof ApiPublicV1AuthorityRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/entities': typeof ApiPublicV1EntitiesRoute
@@ -1455,6 +1463,7 @@ export interface FileRoutesById {
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
+  '/api/public/v1/authority': typeof ApiPublicV1AuthorityRoute
   '/api/public/v1/capabilities': typeof ApiPublicV1CapabilitiesRoute
   '/api/public/v1/context': typeof ApiPublicV1ContextRoute
   '/api/public/v1/entities': typeof ApiPublicV1EntitiesRoute
@@ -1618,6 +1627,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
+    | '/api/public/v1/authority'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
     | '/api/public/v1/entities'
@@ -1775,6 +1785,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
+    | '/api/public/v1/authority'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
     | '/api/public/v1/entities'
@@ -1937,6 +1948,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
+    | '/api/public/v1/authority'
     | '/api/public/v1/capabilities'
     | '/api/public/v1/context'
     | '/api/public/v1/entities'
@@ -1997,6 +2009,7 @@ export interface RootRouteChildren {
   ApiPublicHooksGithubMirrorRoute: typeof ApiPublicHooksGithubMirrorRoute
   ApiPublicHooksHomeflowOutboxDrainRoute: typeof ApiPublicHooksHomeflowOutboxDrainRoute
   ApiPublicHooksReleaseWavesRoute: typeof ApiPublicHooksReleaseWavesRoute
+  ApiPublicV1AuthorityRoute: typeof ApiPublicV1AuthorityRoute
   ApiPublicV1CapabilitiesRoute: typeof ApiPublicV1CapabilitiesRoute
   ApiPublicV1ContextRoute: typeof ApiPublicV1ContextRoute
   ApiPublicV1EntitiesRoute: typeof ApiPublicV1EntitiesRoute
@@ -2940,6 +2953,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksReleaseWavesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/authority': {
+      id: '/api/public/v1/authority'
+      path: '/api/public/v1/authority'
+      fullPath: '/api/public/v1/authority'
+      preLoaderRoute: typeof ApiPublicV1AuthorityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/capabilities': {
       id: '/api/public/v1/capabilities'
       path: '/api/public/v1/capabilities'
@@ -3468,6 +3488,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksHomeflowOutboxDrainRoute:
     ApiPublicHooksHomeflowOutboxDrainRoute,
   ApiPublicHooksReleaseWavesRoute: ApiPublicHooksReleaseWavesRoute,
+  ApiPublicV1AuthorityRoute: ApiPublicV1AuthorityRoute,
   ApiPublicV1CapabilitiesRoute: ApiPublicV1CapabilitiesRoute,
   ApiPublicV1ContextRoute: ApiPublicV1ContextRoute,
   ApiPublicV1EntitiesRoute: ApiPublicV1EntitiesRoute,
