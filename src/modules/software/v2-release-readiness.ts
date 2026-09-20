@@ -185,13 +185,14 @@ export const CURRENT_V2_RC_EVIDENCE: AtlasV2EvidencePacket = {
   productIndependence: {
     observed: null,
     refs: [
+      "src/contracts/htc-boundary/v1/index.ts",
       "src/modules/software/extraction-readiness.ts",
       "src/modules/software/federation-repository-declarations.ts",
       "src/modules/software/self-hosting-assessment.ts",
     ],
     gaps: [
+      "HTC domain truth ownership is now explicit, but its runtime remains fused pending extraction.",
       "Not every bounded product owns an independently proven data/auth/deployment lifecycle.",
-      "HTC/Home Trades Hub remains represented as fused pending extraction.",
     ],
   },
   custodyRecovery: {
