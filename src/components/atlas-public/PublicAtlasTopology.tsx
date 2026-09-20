@@ -27,7 +27,7 @@ import {
   diffPublicAtlasProjection,
   projectionDeltaNodeIds,
   type PublicAtlasProjectionDelta,
-} from "@/atlas/home/public-deltas";
+} from "@/atlas/home/public-transitions";
 import { STANDING_LABEL, type AtlasObjectKind, type AtlasStanding } from "@/atlas/home/model";
 
 const VIEW = 1000;
