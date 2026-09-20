@@ -51,6 +51,23 @@ describe("shared topology lens contract", () => {
     }
   });
 
+  it("preserves each lens's native standing semantics", () => {
+    const atlasProjection = projectPublicAtlas(buildAtlasHome());
+    const atlasLens = atlasHomeTopologyLens(atlasProjection);
+    const cosmos = buildCosmos();
+    const cosmosLens = cosmosTopologyLens(cosmos);
+
+    const atlasById = new Map(atlasProjection.nodes.map((node) => [node.id, node]));
+    for (const node of atlasLens.nodes) {
+      expect(node.standing).toBe(atlasById.get(node.id)?.standing);
+      expect(node.standingBasis).toContain("Atlas Home");
+    }
+
+    const cosmosRoot = cosmosLens.nodes.find((node) => node.id === cosmos.universe.id);
+    expect(cosmosRoot?.standing).toBe(cosmos.universe.luminosity);
+    expect(cosmosRoot?.standingBasis).toContain("Cosmos");
+  });
+
   it("keeps both lenses explicitly read-only projections", () => {
     const atlasLens = atlasHomeTopologyLens(projectPublicAtlas(buildAtlasHome()));
     const cosmosLens = cosmosTopologyLens(buildCosmos());
