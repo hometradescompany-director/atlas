@@ -132,7 +132,7 @@ function IndexPage() {
       </header>
 
       <main>
-        <PublicAtlasTopology />
+        <PublicAtlasTopology primary={primary} loading={loading} />
 
         <section id="architecture" className="scroll-mt-20 border-b border-border/60 py-20 md:py-28">
           <div className="mx-auto max-w-6xl px-5 lg:px-8">
