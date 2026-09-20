@@ -1,11 +1,5 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-  type WheelEvent as ReactWheelEvent,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Activity,
@@ -263,6 +257,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
   const [zoom, setZoom] = useState(1);
   const [trace, setTrace] = useState(true);
   const [kind, setKind] = useState<AtlasObjectKind | "all">("all");
+  const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; yaw: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
 
@@ -324,12 +319,20 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
     }
   };
 
-  const onWheel = (event: ReactWheelEvent<SVGSVGElement>) => {
-    event.preventDefault();
-    setZoom((value) =>
-      Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value * Math.exp(-event.deltaY * 0.001))),
-    );
-  };
+  useEffect(() => {
+    const element = svgRef.current;
+    if (!element) return;
+
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      setZoom((value) =>
+        Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value * Math.exp(-event.deltaY * 0.001))),
+      );
+    };
+
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => element.removeEventListener("wheel", onWheel);
+  }, []);
 
   const reset = () => {
     setSelectedId(null);
@@ -437,6 +440,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
 
           <div className="relative mt-4 overflow-hidden rounded-3xl border border-border/70 bg-card/20">
             <svg
+              ref={svgRef}
               viewBox={`0 0 ${VIEW} ${VIEW}`}
               role="group"
               aria-label="Interactive Atlas topology. Drag horizontally to rotate. Select a body to inspect it."
@@ -445,7 +449,6 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
               onPointerMove={moveDrag}
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
-              onWheel={onWheel}
             >
               <defs>
                 <radialGradient id="atlas-public-core">
