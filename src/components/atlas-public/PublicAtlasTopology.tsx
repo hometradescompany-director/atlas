@@ -21,7 +21,13 @@ import {
   projectPublicAtlas,
   publicAtlasNode,
   type PublicAtlasNode,
+  type PublicAtlasProjection,
 } from "@/atlas/home/public-projection";
+import {
+  diffPublicAtlas,
+  transitionNodeIds,
+  type PublicAtlasTransition,
+} from "@/atlas/home/public-transitions";
 import { STANDING_LABEL, type AtlasObjectKind, type AtlasStanding } from "@/atlas/home/model";
 
 const VIEW = 1000;
@@ -252,6 +258,8 @@ export interface PublicAtlasTopologyProps {
 export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyProps) {
   const { model, observedAt, revision } = useLiveAtlasHome();
   const projection = useMemo(() => projectPublicAtlas(model), [model]);
+  const previousProjection = useRef<PublicAtlasProjection | null>(null);
+  const [transitions, setTransitions] = useState<PublicAtlasTransition[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [yaw, setYaw] = useState(-0.18);
   const [zoom, setZoom] = useState(1);
@@ -261,7 +269,14 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
   const drag = useRef<{ x: number; yaw: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
 
+  useEffect(() => {
+    const before = previousProjection.current;
+    if (before) setTransitions(diffPublicAtlas(before, projection));
+    previousProjection.current = projection;
+  }, [projection]);
+
   const selected = publicAtlasNode(projection, selectedId);
+  const transitionedNodeIds = useMemo(() => transitionNodeIds(transitions), [transitions]);
   const visibleIds = useMemo(
     () =>
       new Set(
@@ -501,6 +516,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
               {visibleNodes.map((node) => {
                 const point = points.get(node.id)!;
                 const selectedNode = node.id === selectedId;
+                const transitioned = transitionedNodeIds.has(node.id);
                 const traced = !selectedId || !trace || selectedPath.has(node.id);
                 const r = nodeRadius(node) * Math.max(0.72, point.perspective);
                 return (
@@ -551,6 +567,23 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                       stroke={standingStroke(node)}
                       strokeWidth={selectedNode ? 3 : 1.5}
                     />
+                    {transitioned && (
+                      <circle
+                        r={r * 1.95}
+                        fill="none"
+                        stroke="hsl(var(--primary))"
+                        strokeWidth={2.2}
+                        strokeOpacity={0.82}
+                        strokeDasharray="5 7"
+                      >
+                        <animate
+                          attributeName="stroke-opacity"
+                          values="0.82;0.16;0.82"
+                          dur="1.8s"
+                          repeatCount="indefinite"
+                        />
+                      </circle>
+                    )}
                     {node.signals.length > 0 && (
                       <circle
                         cx={r * 0.75}
@@ -624,12 +657,42 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
           <div className="rounded-2xl border border-border/70 bg-background/80 p-4 text-xs leading-5 text-muted-foreground backdrop-blur">
             <div className="flex items-start gap-2">
               <Activity className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
-              <p>
-                This renderer owns no system state. It consumes the same deterministic Atlas Home
-                model as the signed-in spatial view. A later repository-event adapter can record
-                observations through the existing Atlas observation channel and this projection
-                will repaint without becoming a second truth store.
-              </p>
+              <div className="min-w-0">
+                <p>
+                  This renderer owns no system state. It consumes the same deterministic Atlas Home
+                  model as the signed-in spatial view. Repository-event adapters can feed the existing
+                  observation channel without creating a second truth store.
+                </p>
+                <div className="mt-3 border-t border-border/60 pt-3">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-foreground/80">
+                    Transition witness
+                  </p>
+                  {transitions.length === 0 ? (
+                    <p className="mt-1 text-[10px] leading-4 text-muted-foreground">
+                      No projection change has been observed since this page mounted.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 space-y-1.5">
+                      {transitions.slice(0, 6).map((transition) => (
+                        <li
+                          key={transition.id}
+                          className="rounded-lg border border-border/60 bg-card/20 px-2.5 py-2"
+                        >
+                          <p className="text-[10px] font-semibold text-foreground/90">
+                            {transition.label}
+                          </p>
+                          <p className="mt-0.5 break-words text-[9px] leading-4 text-muted-foreground">
+                            {transition.kind}
+                            {transition.before !== null || transition.after !== null
+                              ? ` · ${transition.before ?? "∅"} → ${transition.after ?? "∅"}`
+                              : ""}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
