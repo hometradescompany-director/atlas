@@ -142,13 +142,15 @@ export function evaluateAtlasV2Readiness(packet: AtlasV2EvidencePacket): AtlasV2
  */
 export const CURRENT_V2_RC_EVIDENCE: AtlasV2EvidencePacket = {
   witnessedTransitions: {
-    observed: true,
+    observed: null,
     refs: [
       "src/contracts/witnessed-transition/v1/index.ts",
       "src/contracts/witnessed-transition/__tests__/contract.test.ts",
       "docs/integration/p2-witnessed-transition-envelope-2026-09-15.md",
     ],
-    gaps: [],
+    gaps: [
+      "The implementation and falsification suite exist on the V2 branch, but no successful focused execution has yet been observed.",
+    ],
   },
   boundedEvidence: {
     observed: true,
@@ -170,13 +172,15 @@ export const CURRENT_V2_RC_EVIDENCE: AtlasV2EvidencePacket = {
     gaps: [],
   },
   orphanIntegrity: {
-    observed: true,
+    observed: null,
     refs: [
       "src/contracts/witnessed-transition/v1/index.ts#projectOrphanedTransitions",
       "src/modules/holonarchy/rehearsal/orphans.ts",
       ".agents/skills/atlas-heartbeat/SKILL.md",
     ],
-    gaps: [],
+    gaps: [
+      "The new cross-envelope orphan projection has not yet completed a successful focused verification run.",
+    ],
   },
   productIndependence: {
     observed: null,
