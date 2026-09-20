@@ -24,10 +24,10 @@ import {
   type PublicAtlasProjection,
 } from "@/atlas/home/public-projection";
 import {
-  diffPublicAtlas,
-  transitionNodeIds,
-  type PublicAtlasTransition,
-} from "@/atlas/home/public-transitions";
+  diffPublicAtlasProjection,
+  projectionDeltaNodeIds,
+  type PublicAtlasProjectionDelta,
+} from "@/atlas/home/public-deltas";
 import { STANDING_LABEL, type AtlasObjectKind, type AtlasStanding } from "@/atlas/home/model";
 
 const VIEW = 1000;
@@ -259,7 +259,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
   const { model, observedAt, revision } = useLiveAtlasHome();
   const projection = useMemo(() => projectPublicAtlas(model), [model]);
   const previousProjection = useRef<PublicAtlasProjection | null>(null);
-  const [transitions, setTransitions] = useState<PublicAtlasTransition[]>([]);
+  const [deltas, setDeltas] = useState<PublicAtlasProjectionDelta[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [yaw, setYaw] = useState(-0.18);
   const [zoom, setZoom] = useState(1);
@@ -271,12 +271,12 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
 
   useEffect(() => {
     const before = previousProjection.current;
-    if (before) setTransitions(diffPublicAtlas(before, projection));
+    if (before) setDeltas(diffPublicAtlasProjection(before, projection));
     previousProjection.current = projection;
   }, [projection]);
 
   const selected = publicAtlasNode(projection, selectedId);
-  const transitionedNodeIds = useMemo(() => transitionNodeIds(transitions), [transitions]);
+  const deltaNodeIds = useMemo(() => projectionDeltaNodeIds(deltas), [deltas]);
   const visibleIds = useMemo(
     () =>
       new Set(
@@ -516,7 +516,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
               {visibleNodes.map((node) => {
                 const point = points.get(node.id)!;
                 const selectedNode = node.id === selectedId;
-                const transitioned = transitionedNodeIds.has(node.id);
+                const changedInProjection = deltaNodeIds.has(node.id);
                 const traced = !selectedId || !trace || selectedPath.has(node.id);
                 const r = nodeRadius(node) * Math.max(0.72, point.perspective);
                 return (
@@ -567,7 +567,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                       stroke={standingStroke(node)}
                       strokeWidth={selectedNode ? 3 : 1.5}
                     />
-                    {transitioned && (
+                    {changedInProjection && (
                       <circle
                         r={r * 1.95}
                         fill="none"
@@ -665,26 +665,26 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                 </p>
                 <div className="mt-3 border-t border-border/60 pt-3">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-foreground/80">
-                    Transition witness
+                    Projection delta
                   </p>
-                  {transitions.length === 0 ? (
+                  {deltas.length === 0 ? (
                     <p className="mt-1 text-[10px] leading-4 text-muted-foreground">
-                      No projection change has been observed since this page mounted.
+                      No projection delta has been observed since this page mounted.
                     </p>
                   ) : (
                     <ul className="mt-2 space-y-1.5">
-                      {transitions.slice(0, 6).map((transition) => (
+                      {deltas.slice(0, 6).map((delta) => (
                         <li
-                          key={transition.id}
+                          key={delta.id}
                           className="rounded-lg border border-border/60 bg-card/20 px-2.5 py-2"
                         >
                           <p className="text-[10px] font-semibold text-foreground/90">
-                            {transition.label}
+                            {delta.label}
                           </p>
                           <p className="mt-0.5 break-words text-[9px] leading-4 text-muted-foreground">
-                            {transition.kind}
-                            {transition.before !== null || transition.after !== null
-                              ? ` · ${transition.before ?? "∅"} → ${transition.after ?? "∅"}`
+                            {delta.kind}
+                            {delta.before !== null || delta.after !== null
+                              ? ` · ${delta.before ?? "∅"} → ${delta.after ?? "∅"}`
                               : ""}
                           </p>
                         </li>
