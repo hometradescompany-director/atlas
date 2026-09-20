@@ -1,7 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ArrowDown,
-  ArrowRight,
   Boxes,
   Braces,
   GitBranch,
@@ -59,13 +57,6 @@ const CAPABILITIES = [
     title: "Provenance & evidence",
     body: "Keep claims attributable, preserve prior states and leave unknowns typed instead of filling gaps with certainty.",
   },
-] as const;
-
-const FEDERATED_SYSTEMS = [
-  { label: "Independent products", detail: "Product truth stays bounded" },
-  { label: "Guest systems", detail: "Narrow capabilities only" },
-  { label: "HomeFlow", detail: "Independent product truth" },
-  { label: "Hubs", detail: "Operational domains" },
 ] as const;
 
 const ARCHITECTURE = [
