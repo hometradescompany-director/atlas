@@ -47,6 +47,20 @@ export interface CosmosSceneWindow {
   maxBodies: number;
 }
 
+/**
+ * Source-neutral candidate packet.
+ *
+ * A local adapter may populate this from a CosmosNode. A remote spatial source
+ * may populate it from an index without materialising the complete focus tree
+ * on the client. If the source already culled bodies outside the requested
+ * window, it must report that number through upstreamOmittedOutOfBounds.
+ */
+export interface CosmosSceneCandidates {
+  focusId: string;
+  bodies: readonly CosmosPlacedBody[];
+  upstreamOmittedOutOfBounds?: number;
+}
+
 const VIEW = 900;
 const CENTER = VIEW / 2;
 export const DEFAULT_SCENE_BUDGET = 96;
@@ -127,17 +141,17 @@ function finiteBudget(value: number | undefined): number {
 }
 
 /**
- * Local scene adapter.
+ * Project an already-sourced candidate packet into the bounded render window.
  *
- * The important invariant is the response shape, not this local source. A
- * future server-side spatial index can return an equivalent CosmosSceneWindow
- * from focus + bounds without materialising the rest of the universe client-side.
+ * This is the source-neutral contract. The caller may source candidates from
+ * local Cosmos geometry, a server-side spatial index, a cache, or another
+ * bounded transport. No CosmosNode tree is required here.
  */
-export function projectSceneWindow(
-  focus: CosmosNode,
+export function projectSceneCandidates(
+  candidates: CosmosSceneCandidates,
   request: CosmosSceneRequest,
 ): CosmosSceneWindow {
-  const all = layoutSceneBodies(focus);
+  const all = [...candidates.bodies];
   const maxBodies = finiteBudget(request.maxBodies);
   const overscan = Number.isFinite(request.overscan)
     ? Math.max(0, request.overscan!)
@@ -189,16 +203,44 @@ export function projectSceneWindow(
         (originalIndex.get(b.node.id) ?? 0),
     );
 
+  const upstreamOmittedOutOfBounds = Number.isFinite(
+    candidates.upstreamOmittedOutOfBounds,
+  )
+    ? Math.max(0, Math.floor(candidates.upstreamOmittedOutOfBounds!))
+    : 0;
+  const locallyOmittedOutOfBounds = Math.max(0, all.length - inBounds.length);
+
   return {
-    focusId: focus.id,
+    focusId: candidates.focusId,
     lod: sceneLodForScale(request.scale),
     bodies,
-    candidateCount: all.length,
+    candidateCount: all.length + upstreamOmittedOutOfBounds,
     inBoundsCount: inBounds.length,
-    omittedOutOfBounds: Math.max(0, all.length - inBounds.length),
+    omittedOutOfBounds:
+      upstreamOmittedOutOfBounds + locallyOmittedOutOfBounds,
     omittedByBudget: Math.max(0, inBounds.length - bodies.length),
     maxBodies,
   };
+}
+
+/**
+ * Local compatibility adapter.
+ *
+ * Current Atlas Cosmos is still small enough to derive candidates from the
+ * focused node in memory. Keeping that derivation here prevents the renderer
+ * from depending on local tree materialisation once a remote source exists.
+ */
+export function projectSceneWindow(
+  focus: CosmosNode,
+  request: CosmosSceneRequest,
+): CosmosSceneWindow {
+  return projectSceneCandidates(
+    {
+      focusId: focus.id,
+      bodies: layoutSceneBodies(focus),
+    },
+    request,
+  );
 }
 
 export function worldBoundsForCamera(input: {
