@@ -1,26 +1,11 @@
 import type {
-  CosmosLuminosity,
   CosmosMap,
   CosmosNode,
 } from "./types";
 import {
   TOPOLOGY_LENS_CONTRACT,
   type TopologyLensProjection,
-  type TopologyLensStanding,
 } from "@/atlas/topology/lens";
-
-function standing(luminosity: CosmosLuminosity): TopologyLensStanding {
-  switch (luminosity) {
-    case "bright":
-      return "live";
-    case "lit":
-      return "partial";
-    case "dim":
-      return "declared";
-    case "dark":
-      return "unknown";
-  }
-}
 
 function flatten(
   node: CosmosNode,
@@ -35,7 +20,8 @@ function flatten(
     label: node.label,
     blurb: node.blurb,
     source: node.source,
-    standing: standing(node.luminosity),
+    standing: node.luminosity,
+    standingBasis: "Cosmos lens luminosity; interpretation remains lens-specific",
     parentId,
     to: node.to ?? null,
     depth,
