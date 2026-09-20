@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   APPROVAL_CONTROL_PLANE_INVARIANTS,
   evaluateApprovalDecision,
+  evaluatePermissionExecution,
 } from "../approval-boundary";
 
 const pending = {
@@ -51,8 +52,35 @@ describe("approval control-plane boundary", () => {
     expect(result.refusals.some((r) => r.code === "request-not-pending")).toBe(true);
   });
 
+  it("does not treat approval-gated permission as execution authority", () => {
+    expect(evaluatePermissionExecution({
+      allowed: true,
+      requires_approval: true,
+      reason: "granted via role",
+    })).toEqual({
+      allowed: false,
+      block: "approval-required",
+      reason: "Permission is conditional: an independent approval is required before execution.",
+    });
+  });
+
+  it("still allows unconditional permission and refuses ordinary denial", () => {
+    expect(evaluatePermissionExecution({
+      allowed: true,
+      requires_approval: false,
+      reason: "owner override",
+    }).allowed).toBe(true);
+
+    expect(evaluatePermissionExecution({
+      allowed: false,
+      requires_approval: false,
+      reason: "No role grants invoice.send",
+    }).block).toBe("permission-denied");
+  });
+
   it("states the data-plane/control-plane invariant explicitly", () => {
     expect(APPROVAL_CONTROL_PLANE_INVARIANTS.join(" ")).toMatch(/Content is not authorization/i);
     expect(APPROVAL_CONTROL_PLANE_INVARIANTS.join(" ")).toMatch(/requester cannot satisfy/i);
+    expect(APPROVAL_CONTROL_PLANE_INVARIANTS.join(" ")).toMatch(/not execution authority/i);
   });
 });
