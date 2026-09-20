@@ -3,7 +3,12 @@
 // See DOCTRINE.md and mem://doctrine/constitutional-restraint.
 
 export * from "./types";
-export { classifyEvidence, assessIncongruence, NON_ACTIONABLE_STANDINGS } from "./lib/epistemic";
+export {
+  classifyEvidence,
+  assessIncongruence,
+  assessIntentInterpretation,
+  NON_ACTIONABLE_STANDINGS,
+} from "./lib/epistemic";
 export {
   evaluateRestraint,
   PERMITTED_ACTIONS,
