@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   Activity,
+  ArrowRight,
   Boxes,
   CircleDot,
   Focus,
@@ -242,7 +244,12 @@ function Inspector({
   );
 }
 
-export function PublicAtlasTopology() {
+export interface PublicAtlasTopologyProps {
+  primary: { to: "/login" | "/atlas" | "/portal"; label: string };
+  loading: boolean;
+}
+
+export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyProps) {
   const { model, observedAt, revision } = useLiveAtlasHome();
   const projection = useMemo(() => projectPublicAtlas(model), [model]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -363,6 +370,17 @@ export function PublicAtlasTopology() {
                 Drag to rotate, scroll or pinch to zoom, then select any body to inspect its
                 identity, standing, source and current signals.
               </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <Button asChild size="sm" className="group">
+                  <Link to={primary.to}>
+                    {loading ? "Loading…" : primary.label}
+                    <ArrowRight className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  </Link>
+                </Button>
+                <Button asChild size="sm" variant="outline">
+                  <a href="#architecture">Architecture</a>
+                </Button>
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <Button
