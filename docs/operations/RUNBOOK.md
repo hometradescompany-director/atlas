@@ -17,6 +17,24 @@ Status: readiness baseline. Replace placeholders with measured production facts 
 5. Never delete contradictory evidence during recovery.
 6. Record what is known, unknown, and merely suspected.
 
+## CI verification triage
+
+Treat CI state as evidence about verification, not automatically as evidence about the code.
+
+- **verification failed**: a runner was allocated, steps executed, and a test/build/control reported failure.
+- **verification unavailable**: the provider did not execute the gate far enough to test the change. Examples include no runner allocation, an empty step list, provider outage, exhausted quota, or permission/billing refusal.
+- **verification pending**: execution has not reached a terminal state.
+
+When a required gate is unavailable:
+
+1. Preserve the workflow run ID, job ID, timestamps, runner allocation, and step count.
+2. Compare at least one unrelated change when practical. The same pre-execution signature across unrelated PRs is evidence of shared CI infrastructure failure, not proof of a shared code defect.
+3. Do not guess the provider-side root cause from the symptom alone.
+4. Do not spam reruns when the failure is clearly pre-execution; first restore the execution path.
+5. Keep the PR unmerged until required verification can actually execute and pass.
+
+An unavailable gate is a typed absence of verification. It blocks release/merge where the gate is required, but it must not be reported as a failed test suite.
+
 ## Recovery
 
 - verify the restored state with the same gate that should have caught the failure;
