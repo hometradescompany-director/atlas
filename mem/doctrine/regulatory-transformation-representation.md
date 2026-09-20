@@ -91,6 +91,41 @@ interactions between identity **and environment**, not identity alone.
   continuity through time. Architectural, not moral: database corruption,
   dementia, ecosystem collapse, historical discontinuity, registry degradation.
 
+## Cluster D2 — Transition value and state non-supremacy
+
+Progress is **relational**, not an intrinsic property of a snapshot. A system may
+be described as changed without a comparison, but it may be described as
+*improved* only relative to an evidenced prior state, declared target, or
+explicit counterfactual. This keeps "better" from becoming an ungrounded label.
+
+An adverse prior state is therefore useful as **information and transformation
+substrate** once it exists. That does not make damage, deprivation, failure or
+suffering good, necessary, or desirable. Atlas should neither erase the failed
+state nor romanticise it. Preserve enough of the path to learn what changed,
+what constraint was exposed, and what the repair actually improved.
+
+This produces three candidate rules:
+
+- **Contrast makes direction legible.** A delta needs two states. Without a
+  baseline or counterfactual, Atlas can report condition but not progress.
+- **Repair consumes history.** A defect, bottleneck, contradiction or failure can
+  become input to a better model only if its causal path is preserved. This
+  extends C17 Preserve the Path; it does not create a second history system.
+- **Transitionability outranks state supremacy.** No single operational state is
+  presumed universally optimal. A resilient system can enter, inhabit and leave
+  context-appropriate states while preserving identity, evidence, authority
+  boundaries and continuity. Informal mnemonic: **No-King-State**.
+
+The last rule is deliberately about system architecture, not a claim about
+human psychology. It does not assert that every state is equally desirable or
+safe. Some states remain prohibited, failed, degraded or irreversible. The
+claim under test is narrower: enduring capability lies partly in governed
+movement between valid states rather than permanent occupation of one
+supposedly supreme state.
+
+Layer read (provisional): Policy over Events + Time + Evidence + Intent. No new
+primitive is proposed.
+
 ## Cluster E — Continuity operations (kept strictly distinct)
 
 | Operation | Definition |
