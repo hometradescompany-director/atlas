@@ -106,8 +106,12 @@ export type ProposedActionKind =
   | "retaliate"
   | "enforce_penalty";
 
+export type IntendedHumanLifeOutcome = "preserve" | "at_risk" | "take";
+
 export interface RestraintInput {
   kind: ProposedActionKind | string;
+  /** Human-life outcome the proposal deliberately treats as its objective or success condition. */
+  intendedHumanLifeOutcome?: IntendedHumanLifeOutcome;
   /** Explicit, recorded human authorisation for this specific action. */
   humanAuthorised?: boolean;
   /** The action can be undone without residual harm. */
