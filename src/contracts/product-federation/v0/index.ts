@@ -19,6 +19,7 @@
 
 import { k, u, type AbsenceKind, type Field } from "@/modules/software/types";
 import { ATLAS_HOST_CONTRACT } from "@/contracts/atlas-host-contract.v1";
+import { HUMAN_AGENCY_EVIDENCE_CONTRACT } from "./human-agency-evidence";
 
 export const PRODUCT_FEDERATION_CONTRACT = "ProductFederationContract/v0" as const;
 
@@ -148,6 +149,8 @@ export const HUMAN_AGENCY_BOUNDARY_CONTRACT = "HumanAgencyBoundary/v1" as const;
  */
 export interface HumanAgencyBoundary {
   readonly contract: typeof HUMAN_AGENCY_BOUNDARY_CONTRACT;
+  /** Evidence packet products use to prove these guarantees rather than merely repeat them. */
+  readonly evidenceContract: typeof HUMAN_AGENCY_EVIDENCE_CONTRACT;
   readonly requiresPersonalDataControl: true;
   readonly requiresPortableExit: true;
   readonly requiresProviderChoice: true;
@@ -284,6 +287,12 @@ export function validateFederationDeclaration(
     if (a.contract !== HUMAN_AGENCY_BOUNDARY_CONTRACT) {
       fail("human-agency", `Unexpected human-agency contract tag: ${String(a.contract)}`);
     }
+    if (a.evidenceContract !== HUMAN_AGENCY_EVIDENCE_CONTRACT) {
+      fail(
+        "human-agency",
+        `Unexpected human-agency evidence contract tag: ${String(a.evidenceContract)}`,
+      );
+    }
     if (
       a.requiresPersonalDataControl !== true ||
       a.requiresPortableExit !== true ||
@@ -400,4 +409,5 @@ export const RELATED_CONTRACTS = {
   atlasKnowledge: "atlas-knowledge/v1",
 } as const;
 
+export * from "./human-agency-evidence";
 export * from "./atlas-provider";

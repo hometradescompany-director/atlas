@@ -1,5 +1,6 @@
 import {
   HUMAN_AGENCY_BOUNDARY_CONTRACT,
+  HUMAN_AGENCY_EVIDENCE_CONTRACT,
   type AuthorityBoundary,
 } from "@/contracts/product-federation/v0";
 
@@ -11,6 +12,7 @@ export const DEFAULT_FEDERATION_AUTHORITY: AuthorityBoundary = {
   grantsAuthority: false,
   humanAgency: {
     contract: HUMAN_AGENCY_BOUNDARY_CONTRACT,
+    evidenceContract: HUMAN_AGENCY_EVIDENCE_CONTRACT,
     requiresPersonalDataControl: true,
     requiresPortableExit: true,
     requiresProviderChoice: true,
