@@ -84,6 +84,8 @@ describe("Atlas V2 release readiness", () => {
     expect(CURRENT_V2_RC_READINESS.releasable).toBe(false);
     expect(CURRENT_V2_RC_READINESS.blockers).toEqual([]);
     expect(CURRENT_V2_RC_READINESS.unknowns.map((gate) => gate.id)).toEqual([
+      "witnessed_transitions",
+      "orphan_integrity",
       "product_independence",
       "custody_recovery",
       "reproducible_certification",
