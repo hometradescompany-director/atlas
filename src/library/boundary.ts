@@ -179,6 +179,20 @@ export const LIBRARY_BOUNDARY: readonly BoundaryEntry[] = [
       "Federation declaration vocabulary plus the Atlas provider declaration. Grants no authority by being consumed.",
     kind: "versioned_contract",
   },
+  {
+    module: "contracts/witnessed-transition/v1",
+    classification: "public_workspace_contract",
+    rationale:
+      "Transport-neutral attributable transition envelope. Pure projection; no event store or authority.",
+    kind: "versioned_contract",
+  },
+  {
+    module: "contracts/htc-boundary/v1",
+    classification: "public_workspace_contract",
+    rationale:
+      "Versioned ownership boundary for the still-fused HTC product; documents ownership without authorising extraction.",
+    kind: "versioned_contract",
+  },
 
   // --- deliberate exclusions -------------------------------------------------
   {
