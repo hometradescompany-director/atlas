@@ -34,7 +34,10 @@
     "test:federation": "vitest run src/contracts/product-federation src/contracts/atlas-snapshot-adapter src/modules/software/__tests__",
     "secrets:census": "node scripts/secret-census.mjs",
     "test:secrets": "vitest run src/modules/secrets",
-    "test:witnessed-transition": "vitest run src/contracts/witnessed-transition"
+    "test:witnessed-transition": "vitest run src/contracts/witnessed-transition",
+    "test:htc-boundary": "vitest run src/contracts/htc-boundary",
+    "test:v2-readiness": "vitest run src/modules/software/__tests__/v2-release-readiness.test.ts",
+    "v2:certify": "bun run test:witnessed-transition && bun run test:htc-boundary && bun run test:v2-readiness && bun run test:federation && bun run test && bun run build"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.25",
