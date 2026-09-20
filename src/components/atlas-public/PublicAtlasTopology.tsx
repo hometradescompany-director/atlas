@@ -43,6 +43,7 @@ const CENTER = VIEW / 2;
 const BASE_SCALE = 34;
 const MIN_ZOOM = 0.7;
 const MAX_ZOOM = 2.2;
+const DELTA_PULSE_MS = 8_000;
 
 const STANDING_CLASS: Record<AtlasStanding, string> = {
   "live-registered": "border-success/40 bg-success/10 text-success",
@@ -316,6 +317,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
   const projection = useMemo(() => projectPublicAtlas(model), [model]);
   const previousProjection = useRef<PublicAtlasProjection | null>(null);
   const [deltas, setDeltas] = useState<PublicAtlasProjectionDelta[]>([]);
+  const [deltaPulseActive, setDeltaPulseActive] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [yaw, setYaw] = useState(-0.18);
@@ -331,9 +333,19 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
 
   useEffect(() => {
     const before = previousProjection.current;
-    if (before) setDeltas(diffPublicAtlasProjection(before, projection));
+    if (before) {
+      const next = diffPublicAtlasProjection(before, projection);
+      setDeltas(next);
+      setDeltaPulseActive(next.length > 0);
+    }
     previousProjection.current = projection;
   }, [projection]);
+
+  useEffect(() => {
+    if (!deltaPulseActive) return;
+    const id = window.setTimeout(() => setDeltaPulseActive(false), DELTA_PULSE_MS);
+    return () => window.clearTimeout(id);
+  }, [deltaPulseActive, deltas]);
 
   const selected = publicAtlasNode(projection, selectedId);
   const selectedContainmentPath = useMemo(
@@ -656,7 +668,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                   !trace ||
                   selectedId === projection.root.id ||
                   (selectedPath.has(edge.fromId) && selectedPath.has(edge.toId));
-                const changedInProjection = deltaEdgeIds.has(edge.id);
+                const changedInProjection = deltaPulseActive && deltaEdgeIds.has(edge.id);
                 return (
                   <line
                     key={edge.id}
@@ -706,7 +718,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
               {visibleNodes.map((node) => {
                 const point = points.get(node.id)!;
                 const selectedNode = node.id === selectedId;
-                const changedInProjection = deltaNodeIds.has(node.id);
+                const changedInProjection = deltaPulseActive && deltaNodeIds.has(node.id);
                 const traced = !selectedId || !trace || selectedPath.has(node.id);
                 const r = nodeRadius(node) * Math.max(0.72, point.perspective);
                 return (
@@ -861,6 +873,11 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                 <div className="mt-3 border-t border-border/60 pt-3">
                   <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-foreground/80">
                     Projection delta
+                    {deltas.length > 0 && (
+                      <span className="ml-1 font-normal normal-case tracking-normal text-muted-foreground">
+                        · {deltaPulseActive ? "highlighting now" : "retained after highlight"}
+                      </span>
+                    )}
                   </p>
                   {deltas.length === 0 ? (
                     <p className="mt-1 text-[10px] leading-4 text-muted-foreground">
