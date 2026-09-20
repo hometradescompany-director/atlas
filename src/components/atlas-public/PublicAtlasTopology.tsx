@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Activity,
@@ -449,7 +452,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
     setSelectedId(next.id);
   };
 
-  const onMapKeyDown = (event: React.KeyboardEvent<SVGSVGElement>) => {
+  const onMapKeyDown = (event: ReactKeyboardEvent<SVGSVGElement>) => {
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       event.preventDefault();
       stepFocus(1);
@@ -576,7 +579,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
             <svg
               ref={svgRef}
               viewBox={`0 0 ${VIEW} ${VIEW}`}
-              role="group"
+              role="listbox"
               tabIndex={0}
               aria-activedescendant={focusId ? `atlas-public-node-${focusId.replace(/[^A-Za-z0-9_-]/g, "-")}` : undefined}
               aria-label="Interactive Atlas topology. Drag horizontally to rotate, pinch or scroll to zoom, arrow keys traverse visible bodies, and Escape clears selection."
