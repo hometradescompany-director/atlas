@@ -36,15 +36,15 @@ describe("Causality public commons contract", () => {
     let session = createSession({
       id: "s1",
       topic: "Does explicit provenance improve diagnosis?",
-      seatIds: ["sol"],
+      seatIds: ["gemini"],
       createdAt: "2026-09-18T00:00:00Z",
     });
-    const seat = getSeat("sol")!;
+    const seat = getSeat("gemini")!;
     const status = resolveSeatStatus(seat, Object.fromEntries(seat.requiredEnvNames.map((n) => [n, true])));
     session = appendTurn(session, seatTurn(session, {
       id: "t1",
       round: 1,
-      seatId: "sol",
+      seatId: "gemini",
       parentTurnId: null,
       at: "2026-09-18T00:01:00Z",
       status,
@@ -66,7 +66,7 @@ describe("Causality public commons contract", () => {
     });
     expect(out.autoPublish).toBe(false);
     expect(out.packet.provenance.origin).toBe("atlas.council.v0");
-    expect(out.packet.evidence).toContain("sol:");
+    expect(out.packet.evidence).toContain("gemini:");
   });
 
   it("projects Diamond findings without secret-bearing runtime authority", () => {

@@ -290,10 +290,13 @@ describe("deferred-seed evidence cannot be circular", () => {
     }
   });
 
-  it("marks standing without independent evidence unresolved_but_guarded, and still guards it", () => {
+  it("marks standing without independent deferral doctrine unresolved_but_guarded, and still guards it", () => {
     for (const seed of unevidencedDeferrals()) {
       expect(seed.standing).toBe("unresolved_but_guarded");
-      expect(seed.sourceRecords).toHaveLength(0);
+      expect(deferralEvidence(seed)).toBe("unresolved_but_guarded");
+      // Source records may prove the seed/name/history exists without proving
+      // that deferred standing itself was independently authorised.
+      expect(seed.sourceRecords.every((record) => !record.source.startsWith(GUARD_SOURCE))).toBe(true);
       expect(seed.aliases.some((a) => DEFERRED_SEEDS.has(a)), seed.id).toBe(true);
     }
   });
