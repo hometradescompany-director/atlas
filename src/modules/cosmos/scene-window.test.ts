@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CosmosNode } from "./types";
 import {
   layoutSceneBodies,
+  projectSceneCandidates,
   projectSceneWindow,
   sceneLodForScale,
   worldBoundsForCamera,
@@ -60,6 +61,29 @@ describe("Cosmos scene-window projection", () => {
     });
 
     expect(scene.bodies.some((body) => body.node.id === selected.node.id)).toBe(true);
+  });
+
+  it("accepts a source-neutral candidate packet without a CosmosNode tree", () => {
+    const bodies = layoutSceneBodies(focus).slice(0, 3);
+    const scene = projectSceneCandidates(
+      {
+        focusId: "universe:remote",
+        bodies,
+        upstreamOmittedOutOfBounds: 997,
+      },
+      {
+        bounds: { minX: -1000, minY: -1000, maxX: 2000, maxY: 2000 },
+        scale: 1,
+        maxBodies: 2,
+        overscan: 0,
+      },
+    );
+
+    expect(scene.focusId).toBe("universe:remote");
+    expect(scene.candidateCount).toBe(1000);
+    expect(scene.bodies).toHaveLength(2);
+    expect(scene.omittedOutOfBounds).toBe(997);
+    expect(scene.omittedByBudget).toBe(1);
   });
 
   it("derives presentation detail from effective scale only", () => {
