@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { buildAtlasHome } from "../model";
 import { projectPublicAtlas, type PublicAtlasProjection } from "../public-projection";
-import { diffPublicAtlas, transitionNodeIds } from "../public-transitions";
+import { diffPublicAtlasProjection, projectionDeltaNodeIds } from "../public-transitions";
 
 function projection(): PublicAtlasProjection {
   return projectPublicAtlas(buildAtlasHome());
 }
 
-describe("public Atlas transition witness", () => {
-  it("reports no transition for identical projections", () => {
+describe("public Atlas projection delta witness", () => {
+  it("reports no delta for identical projections", () => {
     const before = projection();
     const after = projection();
 
-    expect(diffPublicAtlas(before, after)).toEqual([]);
+    expect(diffPublicAtlasProjection(before, after)).toEqual([]);
   });
 
-  it("reports a standing transition without inventing an event", () => {
+  it("reports a standing delta without inventing an event", () => {
     const before = projection();
     const target = before.nodes.find((node) => node.kind !== "atlas")!;
 
@@ -28,7 +28,7 @@ describe("public Atlas transition witness", () => {
       ),
     };
 
-    expect(diffPublicAtlas(before, after)).toContainEqual(
+    expect(diffPublicAtlasProjection(before, after)).toContainEqual(
       expect.objectContaining({
         kind: "standing-changed",
         subjectId: target.id,
@@ -49,15 +49,15 @@ describe("public Atlas transition witness", () => {
       ),
     };
 
-    const transitions = diffPublicAtlas(before, after);
+    const deltas = diffPublicAtlasProjection(before, after);
 
-    expect(transitions).toContainEqual(
+    expect(deltas).toContainEqual(
       expect.objectContaining({
         kind: "node-disappeared",
         subjectId: removed.id,
       }),
     );
-    expect(transitionNodeIds(transitions).has(removed.id)).toBe(true);
+    expect(projectionDeltaNodeIds(deltas).has(removed.id)).toBe(true);
   });
 
   it("reports edge strain changes independently of node standing", () => {
@@ -72,7 +72,7 @@ describe("public Atlas transition witness", () => {
       ),
     };
 
-    expect(diffPublicAtlas(before, after)).toContainEqual(
+    expect(diffPublicAtlasProjection(before, after)).toContainEqual(
       expect.objectContaining({
         kind: "edge-strain-changed",
         subjectId: edge.id,
@@ -96,9 +96,9 @@ describe("public Atlas transition witness", () => {
       ),
     };
 
-    const transitions = diffPublicAtlas(before, after);
+    const deltas = diffPublicAtlasProjection(before, after);
 
-    expect(transitions).toEqual(
+    expect(deltas).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           kind: "surface-changed",
