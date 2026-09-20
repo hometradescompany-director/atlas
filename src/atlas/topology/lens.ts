@@ -52,23 +52,48 @@ export function assertTopologyLensProjection(
 ): string[] {
   const violations: string[] = [];
   const ids = new Set<string>();
+  const byId = new Map<string, TopologyLensNode>();
 
   for (const node of projection.nodes) {
     if (ids.has(node.id)) violations.push(`duplicate node identity: ${node.id}`);
     ids.add(node.id);
+    byId.set(node.id, node);
   }
 
-  if (!ids.has(projection.rootId)) {
+  const root = byId.get(projection.rootId);
+  if (!root) {
     violations.push(`root identity not present: ${projection.rootId}`);
+  } else if (root.parentId !== null) {
+    violations.push(`root identity has parent: ${projection.rootId} -> ${root.parentId}`);
   }
 
   for (const node of projection.nodes) {
     if (node.parentId && !ids.has(node.parentId)) {
       violations.push(`missing parent ${node.parentId} for ${node.id}`);
     }
+    if (node.parentId === node.id) {
+      violations.push(`self parent: ${node.id}`);
+    }
+
+    const seen = new Set<string>();
+    let cursor: string | null = node.id;
+    while (cursor) {
+      if (seen.has(cursor)) {
+        violations.push(`parent cycle from ${node.id} through ${cursor}`);
+        break;
+      }
+      seen.add(cursor);
+      cursor = byId.get(cursor)?.parentId ?? null;
+    }
   }
 
+  const relationIds = new Set<string>();
   for (const relation of projection.relations) {
+    if (relationIds.has(relation.id)) {
+      violations.push(`duplicate relation identity: ${relation.id}`);
+    }
+    relationIds.add(relation.id);
+
     if (!ids.has(relation.fromId)) {
       violations.push(`relation ${relation.id} missing from identity ${relation.fromId}`);
     }
@@ -77,7 +102,7 @@ export function assertTopologyLensProjection(
     }
   }
 
-  return violations;
+  return [...new Set(violations)];
 }
 
 
