@@ -9,6 +9,7 @@
 
 import {
   SPACE_CENTER,
+  STANDING_LIGHT,
   layoutAtlasSpace,
   type SpatialLuminosity,
 } from "./spatial";
@@ -101,7 +102,7 @@ export function projectPublicAtlas(model: AtlasHomeModel): PublicAtlasProjection
     ...(model.root.absence ? { absence: model.root.absence } : {}),
     ...(model.root.parentId ? { parentId: model.root.parentId } : {}),
     position: [0, KIND_HEIGHT.atlas, 0],
-    luminosity: "bright",
+    luminosity: STANDING_LIGHT[model.root.standing],
     tone: null,
     signals: publicSignals(model.signals.filter((signal) => signal.objectId === model.root.id)),
   };
