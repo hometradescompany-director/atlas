@@ -82,6 +82,33 @@ The causal loop is considered **architecturally closed only at the federation-po
 
 This does **not** mean the wider Web's social/economic problems are solved, nor that every Atlas-connected product presently implements portable export or Solid interoperability. Those implementation claims require product-level evidence and remain typed unknown until observed.
 
+## Product evidence seam
+
+The federation-policy loop is not enough by itself to prove that a particular
+product actually honors the guarantees. `HumanAgencyEvidence/v1` therefore
+defines an evidence receipt at the existing Product Federation boundary.
+
+A receipt must cover, exactly once:
+
+- personal-data control;
+- portable exit;
+- provider choice;
+- observation not becoming authority;
+- purpose-bound personalisation.
+
+Standing is explicit: `unknown`, `declared`, `implemented`, or `tested`.
+Unknown claims stay evidence-free and explain the absence; implemented claims
+need code/runtime evidence; tested claims need test/runtime evidence.
+
+Open-protocol interoperability is carried separately with a typed protocol
+field. Atlas must not infer Solid conformance, or any other protocol
+conformance, merely from architectural similarity. Until a named target and
+conformance evidence exist, that field remains typed unknown.
+
+This closes the **evidence-shape gap**. It does not retroactively prove portable
+export or protocol conformance for every connected product. Those are
+product-level observations and remain unknown until receipts are supplied.
+
 ## Future seam, not authorised by this change
 
 A later interoperability pass may map Atlas continuity packages to Solid-compatible data shapes or another open protocol. That work requires its own contract, threat model, conformance evidence and authority review. This doctrine does not authorise it merely because the architectural direction aligns.
