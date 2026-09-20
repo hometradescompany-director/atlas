@@ -75,6 +75,7 @@
     "@tanstack/react-start": "^1.168.34",
     "@tanstack/react-virtual": "^3.14.9",
     "@tanstack/router-plugin": "^1.168.23",
+    "3d-force-graph": "^1.80.0",
     "ai": "^7.0.48",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
