@@ -383,9 +383,9 @@ export function witnessEntryToWitnessedTransition(
     ),
     observedAt: known(entry.recordedAt, "Witness LedgerEntry.recordedAt"),
     predecessorRefs: known(predecessorRefs, "Witness previousEntryHash"),
-    priorStateDigest: entry.previousEntryHash
-      ? known(entry.previousEntryHash, "Witness previousEntryHash")
-      : neverExisted("Genesis Witness entry has no predecessor hash."),
+    priorStateDigest: unknown(
+      "Witness previousEntryHash identifies the predecessor entry, not the represented prior state.",
+    ),
     contentDigest: known(entry.entryHash, "Witness entry hash"),
     relationshipRefs: known(relationships, "Witness hash-chain relation"),
     evidenceRefs: known(
@@ -563,8 +563,10 @@ export interface ContinuitySignal {
   readonly sourceSystems: readonly string[];
   readonly relationshipCount: number;
   /**
-   * A signal only. True means the pattern may be handed to incubation for
-   * review; it never creates/promotes a registry or identity.
+   * A signal only. True means recurrence spans distinct declared source
+   * systems and may be handed to incubation for review. Distinct systems are
+   * not automatically independent evidence. This never creates/promotes a
+   * registry or identity.
    */
   readonly candidateSignal: boolean;
 }
