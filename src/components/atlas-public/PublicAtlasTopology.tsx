@@ -276,6 +276,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
   const previousProjection = useRef<PublicAtlasProjection | null>(null);
   const [deltas, setDeltas] = useState<PublicAtlasProjectionDelta[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [yaw, setYaw] = useState(-0.18);
   const [zoom, setZoom] = useState(1);
   const [trace, setTrace] = useState(true);
@@ -308,7 +309,8 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
 
   useEffect(() => {
     if (selectedId && !visibleIds.has(selectedId)) setSelectedId(null);
-  }, [selectedId, visibleIds]);
+    if (focusId && !visibleIds.has(focusId)) setFocusId(null);
+  }, [selectedId, focusId, visibleIds]);
 
   const points = useMemo(() => {
     const out = new Map<string, ReturnType<typeof rotatePoint>>();
@@ -430,8 +432,44 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
     return () => element.removeEventListener("wheel", onWheel);
   }, []);
 
+  const stepFocus = (direction: 1 | -1) => {
+    if (visibleNodes.length === 0) return;
+    const current = focusId ?? selectedId;
+    const index = current
+      ? visibleNodes.findIndex((node) => node.id === current)
+      : -1;
+    const nextIndex =
+      index === -1
+        ? direction > 0
+          ? 0
+          : visibleNodes.length - 1
+        : (index + direction + visibleNodes.length) % visibleNodes.length;
+    const next = visibleNodes[nextIndex];
+    setFocusId(next.id);
+    setSelectedId(next.id);
+  };
+
+  const onMapKeyDown = (event: React.KeyboardEvent<SVGSVGElement>) => {
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      event.preventDefault();
+      stepFocus(1);
+      return;
+    }
+    if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      event.preventDefault();
+      stepFocus(-1);
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setSelectedId(null);
+      setFocusId(null);
+    }
+  };
+
   const reset = () => {
     setSelectedId(null);
+    setFocusId(null);
     setYaw(-0.18);
     setZoom(1);
     setKind("all");
@@ -539,12 +577,15 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
               ref={svgRef}
               viewBox={`0 0 ${VIEW} ${VIEW}`}
               role="group"
-              aria-label="Interactive Atlas topology. Drag horizontally to rotate, pinch or scroll to zoom, and select a body to inspect it."
-              className="aspect-[1.2/1] w-full touch-none select-none outline-none"
+              tabIndex={0}
+              aria-activedescendant={focusId ? `atlas-public-node-${focusId.replace(/[^A-Za-z0-9_-]/g, "-")}` : undefined}
+              aria-label="Interactive Atlas topology. Drag horizontally to rotate, pinch or scroll to zoom, arrow keys traverse visible bodies, and Escape clears selection."
+              className="aspect-[1.2/1] w-full touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
               onPointerDown={startDrag}
               onPointerMove={moveDrag}
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
+              onKeyDown={onMapKeyDown}
             >
               <defs>
                 <radialGradient id="atlas-public-core">
@@ -629,21 +670,17 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                 return (
                   <g
                     key={node.id}
+                    id={`atlas-public-node-${node.id.replace(/[^A-Za-z0-9_-]/g, "-")}`}
                     transform={`translate(${point.x} ${point.y})`}
                     opacity={nodeOpacity(node) * (traced ? 1 : 0.24)}
-                    role="button"
-                    tabIndex={0}
+                    role="option"
+                    aria-selected={selectedNode}
                     aria-label={`${node.label}, ${STANDING_LABEL[node.standing]}`}
                     onClick={(event) => {
                       event.stopPropagation();
                       if (suppressClick.current) return;
                       setSelectedId(node.id);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setSelectedId(node.id);
-                      }
+                      setFocusId(node.id);
                     }}
                     className="cursor-pointer outline-none"
                   >
@@ -761,7 +798,13 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
         </div>
 
         <div className="space-y-3 lg:pt-28">
-          <Inspector node={selected} onReset={() => setSelectedId(null)} />
+          <Inspector
+            node={selected}
+            onReset={() => {
+              setSelectedId(null);
+              setFocusId(null);
+            }}
+          />
 
           <div className="rounded-2xl border border-border/70 bg-background/80 p-4 text-xs leading-5 text-muted-foreground backdrop-blur">
             <div className="flex items-start gap-2">
