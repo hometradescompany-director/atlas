@@ -1,0 +1,602 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Activity,
+  Boxes,
+  CircleDot,
+  Focus,
+  Layers3,
+  Network,
+  RadioTower,
+  RotateCcw,
+  Route as RouteIcon,
+  Search,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { sinceLabel, useLiveAtlasHome } from "@/atlas/home/live";
+import {
+  projectPublicAtlas,
+  publicAtlasNode,
+  type PublicAtlasNode,
+  type PublicAtlasProjection,
+} from "@/atlas/home/public-projection";
+import { STANDING_LABEL, type AtlasObjectKind, type AtlasStanding } from "@/atlas/home/model";
+
+const VIEW = 1000;
+const CENTER = VIEW / 2;
+const BASE_SCALE = 34;
+const MIN_ZOOM = 0.7;
+const MAX_ZOOM = 2.2;
+
+const STANDING_CLASS: Record<AtlasStanding, string> = {
+  "live-registered": "border-success/40 bg-success/10 text-success",
+  "projected-or-derived": "border-info/40 bg-info/10 text-info",
+  "known-not-registered": "border-warning/40 bg-warning/10 text-warning",
+  unknown: "border-border bg-muted/40 text-muted-foreground",
+};
+
+const KIND_LABEL: Record<AtlasObjectKind, string> = {
+  atlas: "Atlas",
+  hub: "Hub",
+  domain: "Domain",
+  building: "Building",
+};
+
+function rotatePoint(
+  point: readonly [number, number, number],
+  yaw: number,
+  zoom: number,
+) {
+  const [x, y, z] = point;
+  const c = Math.cos(yaw);
+  const s = Math.sin(yaw);
+  const rx = x * c - z * s;
+  const rz = x * s + z * c;
+  const perspective = 1 + rz * 0.018;
+  return {
+    x: CENTER + rx * BASE_SCALE * zoom,
+    y: CENTER + (rz * 0.29 - y * 0.86) * BASE_SCALE * zoom,
+    depth: rz,
+    perspective,
+  };
+}
+
+function nodeRadius(node: PublicAtlasNode) {
+  if (node.kind === "atlas") return 28;
+  if (node.kind === "hub") return 16;
+  if (node.kind === "domain") return 13;
+  return 11;
+}
+
+function nodeOpacity(node: PublicAtlasNode) {
+  switch (node.luminosity) {
+    case "bright":
+      return 1;
+    case "lit":
+      return 0.8;
+    case "dim":
+      return 0.55;
+    case "dark":
+      return 0.34;
+  }
+}
+
+function standingStroke(node: PublicAtlasNode) {
+  if (node.tone === "attention") return "hsl(var(--warning))";
+  if (node.tone === "unresolved") return "hsl(var(--muted-foreground))";
+  if (node.standing === "live-registered") return "hsl(var(--primary))";
+  if (node.standing === "known-not-registered") return "hsl(var(--warning))";
+  return "hsl(var(--border))";
+}
+
+function kindIcon(kind: AtlasObjectKind) {
+  if (kind === "atlas") return CircleDot;
+  if (kind === "hub") return Network;
+  if (kind === "domain") return Layers3;
+  return Boxes;
+}
+
+function reachableLabel(node: PublicAtlasNode) {
+  if (node.to) return "Open surface";
+  if (node.absence) return `No surface · ${node.absence}`;
+  return "No surface declared";
+}
+
+function Liveness({
+  observedAt,
+  revision,
+}: {
+  observedAt: number;
+  revision: number;
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+      <span className="inline-flex items-center gap-1.5">
+        <RadioTower className="h-3 w-3 text-primary" aria-hidden />
+        re-observed {sinceLabel(observedAt, now)}
+      </span>
+      <span>revision {revision}</span>
+      <span className="normal-case tracking-normal">
+        runtime observations are event-driven; declarations are re-observed
+      </span>
+    </div>
+  );
+}
+
+function Inspector({
+  node,
+  onReset,
+}: {
+  node: PublicAtlasNode | null;
+  onReset: () => void;
+}) {
+  if (!node) {
+    return (
+      <aside className="rounded-2xl border border-border/70 bg-background/85 p-4 backdrop-blur">
+        <div className="flex items-start gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/5 text-primary">
+            <Search className="h-4 w-4" aria-hidden />
+          </span>
+          <div>
+            <p className="text-sm font-semibold">Inspect the living topology</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              Select a body in the map. Every visible identity and containment edge is derived from
+              the same Atlas Home projection used inside Atlas.
+            </p>
+          </div>
+        </div>
+      </aside>
+    );
+  }
+
+  const Icon = kindIcon(node.kind);
+  const topSignals = node.signals.slice(0, 3);
+
+  return (
+    <aside
+      className="rounded-2xl border border-border/70 bg-background/90 p-4 backdrop-blur"
+      aria-live="polite"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/5 text-primary">
+            <Icon className="h-4 w-4" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              {KIND_LABEL[node.kind]} · {node.id}
+            </p>
+            <h2 className="mt-1 text-lg font-semibold leading-tight">{node.label}</h2>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onReset}
+          className="rounded-lg border border-border/70 p-2 text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+          aria-label="Clear topology selection"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+        </button>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        <span
+          className={cn(
+            "rounded border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.12em]",
+            STANDING_CLASS[node.standing],
+          )}
+        >
+          {STANDING_LABEL[node.standing]}
+        </span>
+        <span className="rounded border border-border/70 px-2 py-1 text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+          {reachableLabel(node)}
+        </span>
+      </div>
+
+      <p className="mt-3 text-xs leading-5 text-foreground/90">{node.blurb}</p>
+      <p className="mt-2 break-words text-[10px] leading-4 text-muted-foreground">
+        source: {node.source}
+      </p>
+
+      {topSignals.length > 0 && (
+        <div className="mt-3 space-y-2 border-t border-border/60 pt-3">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            Current signals
+          </p>
+          {topSignals.map((signal) => (
+            <div key={signal.id} className="rounded-lg border border-border/60 bg-card/30 p-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[11px] font-semibold leading-4">{signal.label}</p>
+                <span className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+                  {signal.tone}
+                </span>
+              </div>
+              <p className="mt-1 text-[10px] leading-4 text-muted-foreground">{signal.detail}</p>
+              <p className="mt-1 text-[9px] leading-4 text-muted-foreground/70">
+                basis: {signal.basis}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {node.to ? (
+        <Button asChild className="mt-4 w-full justify-between">
+          <a href={node.to}>
+            Open {node.label}
+            <RouteIcon aria-hidden />
+          </a>
+        </Button>
+      ) : (
+        <p className="mt-4 rounded-lg border border-border/60 bg-muted/20 p-2.5 text-[10px] leading-4 text-muted-foreground">
+          Atlas has no declared route for this body, so this public view does not invent one.
+        </p>
+      )}
+    </aside>
+  );
+}
+
+export function PublicAtlasTopology() {
+  const { model, observedAt, revision } = useLiveAtlasHome();
+  const projection = useMemo(() => projectPublicAtlas(model), [model]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [yaw, setYaw] = useState(-0.18);
+  const [zoom, setZoom] = useState(1);
+  const [trace, setTrace] = useState(true);
+  const [kind, setKind] = useState<AtlasObjectKind | "all">("all");
+  const drag = useRef<{ x: number; yaw: number; moved: boolean } | null>(null);
+
+  const selected = publicAtlasNode(projection, selectedId);
+  const visibleIds = useMemo(
+    () =>
+      new Set(
+        projection.nodes
+          .filter((node) => node.kind === "atlas" || kind === "all" || node.kind === kind)
+          .map((node) => node.id),
+      ),
+    [projection, kind],
+  );
+
+  useEffect(() => {
+    if (selectedId && !visibleIds.has(selectedId)) setSelectedId(null);
+  }, [selectedId, visibleIds]);
+
+  const points = useMemo(() => {
+    const out = new Map<string, ReturnType<typeof rotatePoint>>();
+    for (const node of projection.nodes) out.set(node.id, rotatePoint(node.position, yaw, zoom));
+    return out;
+  }, [projection, yaw, zoom]);
+
+  const visibleNodes = useMemo(
+    () =>
+      projection.nodes
+        .filter((node) => visibleIds.has(node.id))
+        .sort((a, b) => (points.get(a.id)?.depth ?? 0) - (points.get(b.id)?.depth ?? 0)),
+    [projection, visibleIds, points],
+  );
+
+  const startDrag = (event: React.PointerEvent<SVGSVGElement>) => {
+    drag.current = { x: event.clientX, yaw, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const moveDrag = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (!drag.current || event.buttons === 0) return;
+    const dx = event.clientX - drag.current.x;
+    if (Math.abs(dx) > 3) drag.current.moved = true;
+    setYaw(drag.current.yaw + dx * 0.006);
+  };
+
+  const endDrag = (event: React.PointerEvent<SVGSVGElement>) => {
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      // Pointer may already be released by the browser.
+    }
+    drag.current = null;
+  };
+
+  const onWheel = (event: React.WheelEvent<SVGSVGElement>) => {
+    event.preventDefault();
+    setZoom((value) =>
+      Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value * Math.exp(-event.deltaY * 0.001))),
+    );
+  };
+
+  const reset = () => {
+    setSelectedId(null);
+    setYaw(-0.18);
+    setZoom(1);
+    setKind("all");
+  };
+
+  const selectedPath = useMemo(() => {
+    if (!selectedId) return new Set<string>();
+    const active = new Set<string>();
+    let cursor: string | null = selectedId;
+    while (cursor) {
+      active.add(cursor);
+      if (cursor === projection.root.id) break;
+      const edge = projection.edges.find((candidate) => candidate.toId === cursor);
+      cursor = edge?.fromId ?? null;
+    }
+    return active;
+  }, [selectedId, projection]);
+
+  const kinds: Array<{ id: AtlasObjectKind | "all"; label: string }> = [
+    { id: "all", label: "All" },
+    { id: "hub", label: "Hubs" },
+    { id: "domain", label: "Domains" },
+    { id: "building", label: "Buildings" },
+  ];
+
+  return (
+    <section
+      className="relative overflow-hidden border-b border-border/60 bg-background"
+      aria-labelledby="public-atlas-title"
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-35 [background-image:radial-gradient(circle_at_center,hsl(var(--primary)/0.08),transparent_58%),linear-gradient(to_right,hsl(var(--border)/0.18)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border)/0.18)_1px,transparent_1px)] [background-size:auto,48px_48px,48px_48px]"
+      />
+
+      <div className="relative mx-auto grid min-h-[46rem] max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:px-8 lg:py-8">
+        <div className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+                Atlas live topology
+              </p>
+              <h1
+                id="public-atlas-title"
+                className="mt-2 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl"
+              >
+                The homepage is now a projection of Atlas, not a picture of it.
+              </h1>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+                Drag to rotate, scroll or pinch to zoom, then select any body to inspect its
+                identity, standing, source and current signals.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant={trace ? "secondary" : "outline"}
+                onClick={() => setTrace((value) => !value)}
+                aria-pressed={trace}
+              >
+                <RouteIcon aria-hidden />
+                Trace
+              </Button>
+              <Button type="button" size="icon" variant="outline" onClick={reset} aria-label="Reset topology view">
+                <RotateCcw aria-hidden />
+              </Button>
+            </div>
+          </div>
+
+          <Liveness observedAt={observedAt} revision={revision} />
+
+          <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Topology filters">
+            {kinds.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setKind(item.id)}
+                aria-pressed={kind === item.id}
+                className={cn(
+                  "rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] transition",
+                  kind === item.id
+                    ? "border-primary/50 bg-primary/10 text-primary"
+                    : "border-border/70 text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative mt-4 overflow-hidden rounded-3xl border border-border/70 bg-card/20">
+            <svg
+              viewBox={`0 0 ${VIEW} ${VIEW}`}
+              role="img"
+              aria-label="Interactive Atlas topology. Drag horizontally to rotate. Select a body to inspect it."
+              className="aspect-[1.2/1] w-full touch-none select-none outline-none"
+              onPointerDown={startDrag}
+              onPointerMove={moveDrag}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onWheel={onWheel}
+            >
+              <defs>
+                <radialGradient id="atlas-public-core">
+                  <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.42" />
+                  <stop offset="55%" stopColor="hsl(var(--primary))" stopOpacity="0.1" />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
+                </radialGradient>
+                <filter id="atlas-public-glow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="8" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <rect width={VIEW} height={VIEW} fill="transparent" />
+
+              {projection.edges.map((edge) => {
+                if (!visibleIds.has(edge.fromId) || !visibleIds.has(edge.toId)) return null;
+                const from = points.get(edge.fromId);
+                const to = points.get(edge.toId);
+                if (!from || !to) return null;
+                const active =
+                  !selectedId ||
+                  !trace ||
+                  (selectedPath.has(edge.fromId) && selectedPath.has(edge.toId));
+                return (
+                  <line
+                    key={edge.id}
+                    x1={from.x}
+                    y1={from.y}
+                    x2={to.x}
+                    y2={to.y}
+                    stroke={
+                      edge.strained
+                        ? "hsl(var(--warning))"
+                        : active
+                          ? "hsl(var(--primary))"
+                          : "hsl(var(--border))"
+                    }
+                    strokeWidth={active ? (edge.strained ? 2.2 : 1.5) : 0.8}
+                    strokeOpacity={active ? (edge.strained ? 0.62 : 0.32) : 0.08}
+                    strokeDasharray={edge.strained ? "5 7" : undefined}
+                  />
+                );
+              })}
+
+              {visibleNodes.map((node) => {
+                const point = points.get(node.id)!;
+                const selectedNode = node.id === selectedId;
+                const traced = !selectedId || !trace || selectedPath.has(node.id);
+                const r = nodeRadius(node) * Math.max(0.72, point.perspective);
+                return (
+                  <g
+                    key={node.id}
+                    transform={`translate(${point.x} ${point.y})`}
+                    opacity={nodeOpacity(node) * (traced ? 1 : 0.24)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${node.label}, ${STANDING_LABEL[node.standing]}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      if (drag.current?.moved) return;
+                      setSelectedId(node.id);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelectedId(node.id);
+                      }
+                    }}
+                    className="cursor-pointer outline-none"
+                  >
+                    {node.kind === "atlas" && (
+                      <circle
+                        r={r * 4}
+                        fill="url(#atlas-public-core)"
+                        filter="url(#atlas-public-glow)"
+                        pointerEvents="none"
+                      />
+                    )}
+                    <circle
+                      r={selectedNode ? r * 1.55 : r * 1.15}
+                      fill="none"
+                      stroke={standingStroke(node)}
+                      strokeWidth={selectedNode ? 2.6 : 1.1}
+                      strokeOpacity={selectedNode ? 0.95 : 0.38}
+                    />
+                    <circle
+                      r={r}
+                      fill={
+                        node.kind === "atlas"
+                          ? "hsl(var(--primary))"
+                          : node.kind === "hub"
+                            ? "hsl(var(--foreground))"
+                            : "hsl(var(--card))"
+                      }
+                      stroke={standingStroke(node)}
+                      strokeWidth={selectedNode ? 3 : 1.5}
+                    />
+                    {node.signals.length > 0 && (
+                      <circle
+                        cx={r * 0.75}
+                        cy={-r * 0.75}
+                        r={Math.max(3.5, r * 0.23)}
+                        fill={
+                          node.tone === "attention"
+                            ? "hsl(var(--warning))"
+                            : node.tone === "unresolved"
+                              ? "hsl(var(--muted-foreground))"
+                              : "hsl(var(--primary))"
+                        }
+                        stroke="hsl(var(--background))"
+                        strokeWidth={2}
+                      />
+                    )}
+                    <text
+                      y={r + 17}
+                      textAnchor="middle"
+                      className="fill-foreground text-[11px] font-semibold"
+                      pointerEvents="none"
+                    >
+                      {node.label.length > 24 ? `${node.label.slice(0, 22)}…` : node.label}
+                    </text>
+                    <text
+                      y={r + 31}
+                      textAnchor="middle"
+                      className="fill-muted-foreground text-[8px] uppercase"
+                      letterSpacing="1.2"
+                      pointerEvents="none"
+                    >
+                      {KIND_LABEL[node.kind]}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+
+            <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-xl border border-border/60 bg-background/80 px-2.5 py-1.5 text-[9px] text-muted-foreground backdrop-blur">
+              <Focus className="h-3 w-3 text-primary" aria-hidden />
+              {projection.nodes.length} bodies · {projection.edges.length} declared containment edges
+            </div>
+
+            <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded-xl border border-border/60 bg-background/80 p-1 backdrop-blur">
+              <button
+                type="button"
+                className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => setZoom((value) => Math.max(MIN_ZOOM, value - 0.15))}
+                aria-label="Zoom out"
+              >
+                −
+              </button>
+              <span className="min-w-10 text-center text-[9px] tabular-nums text-muted-foreground">
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                type="button"
+                className="rounded-lg px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => setZoom((value) => Math.min(MAX_ZOOM, value + 0.15))}
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-3 lg:pt-28">
+          <Inspector node={selected} onReset={() => setSelectedId(null)} />
+
+          <div className="rounded-2xl border border-border/70 bg-background/80 p-4 text-xs leading-5 text-muted-foreground backdrop-blur">
+            <div className="flex items-start gap-2">
+              <Activity className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+              <p>
+                This renderer owns no system state. It consumes the same deterministic Atlas Home
+                model as the signed-in spatial view. A later repository-event adapter can record
+                observations through the existing Atlas observation channel and this projection
+                will repaint without becoming a second truth store.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
