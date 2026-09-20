@@ -95,6 +95,46 @@ describe("shared topology lens contract", () => {
     expect(reconciliation.rightOnly.every((id) => !reconciliation.leftOnly.includes(id))).toBe(true);
   });
 
+  it("rejects malformed parent cycles and duplicate relation ids", () => {
+    const atlasLens = atlasHomeTopologyLens(projectPublicAtlas(buildAtlasHome()));
+    const child = atlasLens.nodes.find((node) => node.id !== atlasLens.rootId)!;
+    const malformed = {
+      ...atlasLens,
+      nodes: atlasLens.nodes.map((node) =>
+        node.id === child.id ? { ...node, parentId: child.id } : node,
+      ),
+      relations: [
+        ...atlasLens.relations,
+        ...(atlasLens.relations[0] ? [atlasLens.relations[0]] : []),
+      ],
+    };
+
+    const violations = assertTopologyLensProjection(malformed);
+
+    expect(violations).toContain(`self parent: ${child.id}`);
+    expect(violations.some((violation) => violation.startsWith("parent cycle"))).toBe(true);
+    if (atlasLens.relations[0]) {
+      expect(violations).toContain(
+        `duplicate relation identity: ${atlasLens.relations[0].id}`,
+      );
+    }
+  });
+
+  it("refuses a parented root identity", () => {
+    const atlasLens = atlasHomeTopologyLens(projectPublicAtlas(buildAtlasHome()));
+    const child = atlasLens.nodes.find((node) => node.id !== atlasLens.rootId)!;
+    const malformed = {
+      ...atlasLens,
+      nodes: atlasLens.nodes.map((node) =>
+        node.id === atlasLens.rootId ? { ...node, parentId: child.id } : node,
+      ),
+    };
+
+    expect(assertTopologyLensProjection(malformed)).toContain(
+      `root identity has parent: ${atlasLens.rootId} -> ${child.id}`,
+    );
+  });
+
   it("keeps both lenses explicitly read-only projections", () => {
     const atlasLens = atlasHomeTopologyLens(projectPublicAtlas(buildAtlasHome()));
     const cosmosLens = cosmosTopologyLens(buildCosmos());
