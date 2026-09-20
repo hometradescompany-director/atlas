@@ -1,0 +1,57 @@
+name: Apollo 10 portable proof
+
+on:
+  pull_request:
+    paths:
+      - "scripts/certification/**"
+      - "src/modules/software/portable-certification.ts"
+      - "src/modules/software/__tests__/portable-certification.test.ts"
+      - "src/contracts/witnessed-transition/**"
+      - "src/contracts/htc-boundary/**"
+      - "src/contracts/product-federation/**"
+      - "src/modules/diamond/**"
+      - "src/modules/software/v2-release-readiness.ts"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/apollo10-proof.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-recovery-and-certification:
+    name: Disposable recovery + portable certification
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Run Apollo 10 proof
+        id: proof
+        continue-on-error: true
+        run: bun run proof:apollo10
+
+      - name: Upload proof receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-apollo10-proof-${{ github.sha }}
+          path: .atlas/proof/*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Preserve proof outcome
+        if: always()
+        run: |
+          if [ "${{ steps.proof.outcome }}" != "success" ]; then
+            echo "Apollo 10 proof did not complete successfully."
+            exit 1
+          fi
