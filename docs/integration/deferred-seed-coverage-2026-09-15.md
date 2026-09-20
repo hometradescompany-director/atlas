@@ -1,9 +1,38 @@
-# Deferred seed coverage snapshot — 2026-09-15
+# Deferred seed coverage snapshots — 2026-09-15 and 2026-09-20
 
 Regenerated after reconciling the canonical seed projection against repository
 implementation and the original Google Cloud incubation directive.
 
-## Summary
+## Reconciliation update — 2026-09-20
+
+This append-only update records the bounded provenance-receiver lineage
+reconciliation merged by PR #46. It does not rewrite the 2026-09-15 snapshot
+below.
+
+- Register entries: **19**
+- Derived guarded literals: **19**
+- Coverage findings: **2**
+- `GUARD_LITERAL_NOT_IN_REGISTER`: **0**
+- `REGISTER_SEED_NOT_GUARDED`: **0**
+- `DIVERGENCE_WITHOUT_RECEIPT`: **2**
+
+### Added identities
+
+- **`seed.live-account-provenance-receiver`** — established bounded receiver;
+  intentionally unguarded at its recorded ceiling. It is not a promotion or
+  implementation of Conversation-as-Graph.
+- **`seed.live-account-provenance-source-bridge`** — deferred, `no_runtime`,
+  and guarded through aliases `live-account-provenance-source-bridge` and
+  `chatgpt-provenance-source-bridge`. Automatic account-wide delivery remains
+  unobserved and unconnected.
+
+The establishment transition authorises only the already-observed authenticated
+receiver, private raw-custody adapter use and idempotent
+`self_provenance.chat_turn_captured` receipt. Deployment, credentials, IAM,
+quota/budget changes, spending, source-bridge connection, semantic truth
+ownership, provider authority and agentic action remain withheld.
+
+## Original summary — 2026-09-15 (historical)
 
 - Register entries: **17**
 - Derived guarded literals: **17**
