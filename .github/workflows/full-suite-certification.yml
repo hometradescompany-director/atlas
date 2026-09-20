@@ -29,4 +29,6 @@ jobs:
       - name: Run complete unit and contract suite
         run: bun run test
       - name: Build production application
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: bun run build
