@@ -27,6 +27,16 @@ describe("public Atlas topology projection", () => {
     );
   });
 
+  it("never visually upgrades the Atlas root above its standing", () => {
+    const model = buildAtlasHome();
+    const uncertain = {
+      ...model,
+      root: { ...model.root, standing: "unknown" as const },
+    };
+
+    expect(projectPublicAtlas(uncertain).root.luminosity).toBe("dark");
+  });
+
   it("never invents edges beyond AtlasSpace", () => {
     const model = buildAtlasHome();
     const space = layoutAtlasSpace(model);
