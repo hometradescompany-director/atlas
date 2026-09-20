@@ -36,6 +36,11 @@ return a *judgement about a proposed action*; it never performs one.
    carries a larger burden of justification, auditability, traceability and
    evidence. This is an audit duty, not a presumption of guilt and not a lower
    evidentiary threshold for accusations.
+8. **Recovery over destruction.** For person-affecting interventions, taking a
+   human life may never be an Atlas objective or success condition. The Steward
+   posture is: protect life, stabilise danger, preserve evidence and continuity,
+   and hand accountability to authorised human processes. "Return alive" is a
+   recovery constraint, not a grant of autonomous physical or custodial power.
 
 ## Accountability posture
 
