@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { assertTopologyLensProjection } from "@/atlas/topology/lens";
+import {
+  assertTopologyLensProjection,
+  reconcileTopologyLensIdentities,
+} from "@/atlas/topology/lens";
 import { buildAtlasHome } from "../model";
 import { projectPublicAtlas } from "../public-projection";
 import { atlasHomeTopologyLens } from "../topology-lens";
@@ -66,6 +69,29 @@ describe("shared topology lens contract", () => {
     const cosmosRoot = cosmosLens.nodes.find((node) => node.id === cosmos.universe.id);
     expect(cosmosRoot?.standing).toBe(cosmos.universe.luminosity);
     expect(cosmosRoot?.standingBasis).toContain("Cosmos");
+  });
+
+  it("reconciles shared domain identities by exact id, never by label guessing", () => {
+    const atlasLens = atlasHomeTopologyLens(projectPublicAtlas(buildAtlasHome()));
+    const cosmosLens = cosmosTopologyLens(buildCosmos());
+    const reconciliation = reconcileTopologyLensIdentities(atlasLens, cosmosLens);
+
+    const sharedDomains = reconciliation.shared.filter((identity) =>
+      identity.id.startsWith("domain:"),
+    );
+
+    expect(sharedDomains.length).toBeGreaterThan(0);
+    expect(sharedDomains.every((identity) => identity.labelsAgree)).toBe(true);
+    expect(reconciliation.labelConflicts).toEqual([]);
+  });
+
+  it("does not infer aliases for lens-specific identities", () => {
+    const atlasLens = atlasHomeTopologyLens(projectPublicAtlas(buildAtlasHome()));
+    const cosmosLens = cosmosTopologyLens(buildCosmos());
+    const reconciliation = reconcileTopologyLensIdentities(atlasLens, cosmosLens);
+
+    expect(reconciliation.leftOnly.every((id) => !reconciliation.rightOnly.includes(id))).toBe(true);
+    expect(reconciliation.rightOnly.every((id) => !reconciliation.leftOnly.includes(id))).toBe(true);
   });
 
   it("keeps both lenses explicitly read-only projections", () => {
