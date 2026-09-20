@@ -37,7 +37,10 @@
     "test:witnessed-transition": "vitest run src/contracts/witnessed-transition",
     "test:htc-boundary": "vitest run src/contracts/htc-boundary",
     "test:v2-readiness": "vitest run src/modules/software/__tests__/v2-release-readiness.test.ts",
-    "v2:certify": "bun run test:witnessed-transition && bun run test:htc-boundary && bun run test:v2-readiness && bun run test:federation && bun run test && bun run build"
+    "v2:certify": "bun run test:witnessed-transition && bun run test:htc-boundary && bun run test:v2-readiness && bun run test:federation && bun run test && bun run build",
+    "proof:certify": "bun scripts/certification/atlas-proof.mjs",
+    "proof:recovery": "bun scripts/certification/source-recovery-rehearsal.mjs",
+    "proof:apollo10": "bun run proof:recovery"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.25",

@@ -1,0 +1,28 @@
+{
+  "contract": "AtlasExternalExecutionObservation/v1",
+  "observed_event_time": "2026-09-20T15:16:13Z",
+  "repository": "hometradescompany-director/atlas",
+  "pull_request": 97,
+  "source_commit": "c26294a33b1113cdc6d1876ce3b9e320995cf44d",
+  "workflow": {
+    "id": 35519046361,
+    "name": "Apollo 10 portable proof",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/hometradescompany-director/atlas/actions/runs/35519046361"
+  },
+  "job": {
+    "id": 106099816985,
+    "name": "Disposable recovery + portable certification",
+    "status": "completed",
+    "conclusion": "failure",
+    "steps_observed": null,
+    "logs_url_observed": null
+  },
+  "classification": "execution_unavailable",
+  "code_failure_claimed": false,
+  "certification_claimed": false,
+  "reason": "The hosted job ended with failure while exposing no executed steps and no job log URL through the connected GitHub surface. This observation is retained as execution infrastructure absence, not promoted to failed Atlas code.",
+  "next_proof_requirement": "Execute the same portable proof contract on any environment that actually allocates Git and Bun execution, then retain the generated machine-readable receipt."
+}
