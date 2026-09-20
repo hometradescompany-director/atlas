@@ -11,6 +11,8 @@ import type {
   EvidenceInput,
   IncongruenceAssessment,
   IncongruenceSignal,
+  IntentInterpretationAssessment,
+  IntentInterpretationInput,
 } from "../types";
 
 const clamp01 = (n: number) => (Number.isNaN(n) ? 0 : Math.max(0, Math.min(1, n)));
@@ -29,6 +31,57 @@ export const NON_ACTIONABLE_STANDINGS: ReadonlySet<EpistemicStanding> = new Set(
 const CANONICAL_TESTIMONY_LABEL =
   "High-value firsthand testimony; specific action observed; surrounding context " +
   "supported; final destination, intent, or consequence not independently corroborated.";
+
+/**
+ * Preserve the semantic boundary between what was said and what a system
+ * inferred. Figurative language may be emotionally important without becoming
+ * evidence of literal real-world intent. A later speaker correction is a new
+ * event and governs the earlier ambiguity unless newer literal evidence exists.
+ */
+export function assessIntentInterpretation(
+  input: IntentInterpretationInput,
+): IntentInterpretationAssessment {
+  if (input.laterLiteralEvidence || input.explicitPlanOrAction || input.explicitLiteralIntent) {
+    return {
+      standing: "literal_intent",
+      mayTreatAsLiteralIntent: true,
+      requiresClarification: false,
+      reason:
+        "Literal intent is established by explicit literal language, a concrete real-world plan/action, " +
+        "or newer evidence that re-establishes literal meaning after a correction.",
+    };
+  }
+
+  if (input.speakerClarifiedNonliteral) {
+    return {
+      standing: "clarified_nonliteral",
+      mayTreatAsLiteralIntent: false,
+      requiresClarification: false,
+      reason:
+        "The speaker explicitly corrected the prior interpretation as nonliteral. Preserve that correction " +
+        "as a new event; do not silently restore the earlier literal inference without newer evidence.",
+    };
+  }
+
+  if (input.figurativeContext) {
+    return {
+      standing: "figurative_expression",
+      mayTreatAsLiteralIntent: false,
+      requiresClarification: false,
+      reason:
+        "Surrounding context establishes a figurative target. Preserve the expression and its emotional " +
+        "weight without promoting it into literal real-world intent.",
+    };
+  }
+
+  return {
+    standing: "ambiguous",
+    mayTreatAsLiteralIntent: false,
+    requiresClarification: true,
+    reason:
+      "Meaning is unresolved. Ambiguity may justify clarification, but it is not evidence of literal intent.",
+  };
+}
 
 export function classifyEvidence(input: EvidenceInput): EvidenceAssessment {
   const corroborations = Math.max(0, input.independentCorroborations ?? 0);
