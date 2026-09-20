@@ -36,7 +36,9 @@ describe("Metropolis Gate", () => {
     expect(diamond.canonicalTruthOwner).toBe("product");
     expect(swarm.authority.grantsAuthority).toBe(false);
     expect(diamond.authority.grantsAuthority).toBe(false);
-    expect(swarm.eventHandoff.direction).toBe("none");
+    expect(swarm.eventHandoff.direction).toBe("outbound");
+    expect(swarm.eventHandoff.contracts).toContain("atlas-event/v1");
+    expect(swarm.eventHandoff.idempotency.kind).toBe("known");
     expect(diamond.eventHandoff.direction).toBe("none");
   });
 

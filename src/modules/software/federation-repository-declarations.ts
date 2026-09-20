@@ -210,7 +210,7 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     },
     capabilitiesOffered: [
       { verb: "read", scope: "residence.ready_handoff", note: "Product-owned readiness projection." },
-      { verb: "observe", scope: "residence.events", note: "Product-owned lifecycle events; Atlas delivery remains withheld until a durable outbox exists." },
+      { verb: "observe", scope: "residence.events", note: "Product-owned lifecycle events can be replayed through atlas-event/v1 from the journal-derived outbox." },
     ],
     capabilitiesConsumed: [
       { verb: "observe", scope: "entity_map", note: "Resolve-or-create opaque agent identity mappings." },
@@ -229,23 +229,26 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
       ],
     },
     eventHandoff: {
-      contracts: [],
-      direction: "none",
-      idempotency: u("not-yet-declared", "Outbound event delivery is intentionally withheld until Swarm has a durable outbox/retry boundary."),
+      contracts: ["atlas-event/v1"],
+      direction: "outbound",
+      idempotency: k(
+        "Stable Atlas UUID deterministically derived from each product-owned Swarm event identity; replay is safe against Atlas's existing event dedup boundary.",
+        observed("Swarm Home Hub PR #97 merged as b8d097eff93bd31fedb13b428d88afcae8d5d420"),
+      ),
     },
     health: k(
-      "Repository-implemented identity/authority adapter; runtime deployment and token configuration are not asserted by this declaration.",
+      "Repository-implemented identity/authority adapter plus journal-derived atlas-event/v1 publisher; runtime deployment, durable host adapters and token configuration are not asserted by this declaration.",
       observed("Metropolis Wire v1 repository implementation 2026-09-20"),
     ),
     compatibility: k(
-      "SwarmAtlasFederation/v1 composes atlas-entity/v1 and atlas-authority/v1 without shared storage or authority transfer.",
+      "SwarmAtlasFederation/v1 composes atlas-entity/v1, atlas-authority/v1 and retry-safe atlas-event/v1 delivery without shared storage or authority transfer.",
       observed("Metropolis Wire v1 repository implementation 2026-09-20"),
     ),
     releaseStatus: "internal",
     lineage: ["Order 666 (steward codename, 2026-09-19)"],
     uncertainty: [
       "Atlas evidence receipt retrieval is not yet exposed as a dedicated transport.",
-      "Swarm outbound atlas-event/v1 delivery remains withheld until a durable outbox/retry boundary exists.",
+      "Repository delivery semantics are implemented and CI-verified, but production durability still depends on the host supplying durable EventJournal and AtlasDeliveryLedger adapters.",
       "No production gateway token or deployment pairing is asserted by repository wiring alone.",
     ],
   }

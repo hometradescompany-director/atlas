@@ -16,7 +16,7 @@ Scope: Atlas ↔ Swarm Home Hub ↔ Diamond Security Suite, with Council/v0 as a
 
 1. Atlas extends its existing Gateway instead of creating another authority service. A caller must hold `read:authority.swarm.residence` before the new `atlas-authority/v1` endpoint will answer.
 2. The authority endpoint only recognises an enabled opaque `agent_identity` mapping. Its positive answer is not a residence admission. Swarm still enforces its own habitat and lifecycle rules.
-3. Swarm Home Hub remains the canonical owner of residence/readiness truth and receives a concrete HTTP adapter for Atlas identity + authority.
+3. Swarm Home Hub remains the canonical owner of residence/readiness truth and receives concrete Atlas identity + authority adapters. Follow-up PR #97 adds retry-safe `atlas-event/v1` delivery by treating the residence journal itself as the outbox source of truth; a missing delivered receipt remains pending and replay uses the same deterministic Atlas event UUID.
 4. Diamond receives an `AtlasDiamondHandoff/v1` validation seam that can carry opaque scope/evidence references into local review, but can never create an accepted target or bypass the command broker.
 5. Council/v0 receives `CouncilMetropolisProjection/v1`: a skyline over the connected organs, not an administrative super-user.
 
@@ -27,7 +27,7 @@ The repository-specific suites remain the reflexes of each organ. The Atlas Metr
 ## Intentionally withheld from v1
 
 - Swarm provenance-receipt retrieval over HTTP remains fail-closed until Atlas exposes a dedicated evidence transport.
-- Swarm outbound event delivery remains unwired until it has a durable outbox/retry boundary; local append followed by best-effort HTTP would create half-commits.
+- Swarm outbound event delivery semantics are now repository-implemented and CI-verified. Production durability remains unclaimed until a deployed host supplies durable `EventJournal` and `AtlasDeliveryLedger` adapters.
 - Diamond network transport remains withheld. The handoff contract is validated locally before a future authenticated transport is introduced.
 - `seed.diamond-runtime-expansion` remains deferred. No new scanner, exploit path, scheduler, target scope or operation is authorised here.
 
