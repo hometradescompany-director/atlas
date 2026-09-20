@@ -1,23 +1,8 @@
-import type { AtlasStanding } from "./model";
 import type { PublicAtlasProjection } from "./public-projection";
 import {
   TOPOLOGY_LENS_CONTRACT,
   type TopologyLensProjection,
-  type TopologyLensStanding,
 } from "@/atlas/topology/lens";
-
-function standing(standing: AtlasStanding): TopologyLensStanding {
-  switch (standing) {
-    case "live-registered":
-      return "live";
-    case "known-not-registered":
-      return "partial";
-    case "projected-or-derived":
-      return "derived";
-    case "unknown":
-      return "unknown";
-  }
-}
 
 /** Adapt Atlas Home's public projection into the shared topology-lens contract. */
 export function atlasHomeTopologyLens(
@@ -36,7 +21,8 @@ export function atlasHomeTopologyLens(
       label: node.label,
       blurb: node.blurb,
       source: node.source,
-      standing: standing(node.standing),
+      standing: node.standing,
+      standingBasis: "Atlas Home epistemic standing",
       parentId: node.parentId ?? (node.id === projection.root.id ? null : projection.root.id),
       to: node.to ?? null,
       depth:
