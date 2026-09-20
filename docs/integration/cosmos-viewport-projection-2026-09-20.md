@@ -63,7 +63,14 @@ A render consumer asks for a bounded scene using:
 
 The response contains only the bodies required for that frame plus explicit accounting of how many candidates were outside the viewport or withheld by budget.
 
-The current implementation uses a **local adapter** over the in-memory Cosmos focus because the present Atlas map is small. The contract is intentionally source-agnostic so a later server-side spatial index can satisfy the same request without sending the full universe to the device.
+The current implementation uses a **local adapter** over the in-memory Cosmos focus because the present Atlas map is small.
+
+The projection contract itself now consumes a **source-neutral candidate packet** rather than a `CosmosNode` tree. That packet contains only:
+- the focused identity;
+- the candidate bodies supplied by the source;
+- optional upstream accounting for bodies already omitted outside the requested window.
+
+The local adapter derives that packet from the focused node. A later server-side spatial index can therefore satisfy the same projection contract without materialising the complete focus tree on the client. If a remote source performs spatial culling before transport, it must preserve omission accounting and include any selected identity required for inspection continuity.
 
 ## Level of detail
 
@@ -92,3 +99,14 @@ Those are later transport/render implementations behind the same bounded scene c
 The immediate beneficiary is every constrained client. The observable invariant is simple: DOM/render work is bounded by the current viewport and explicit budget rather than by total universe size.
 
 This is required before increasing visual density. Otherwise a prettier map simply becomes a prettier denial-of-service against the phone.
+
+## 2026-09-20 follow-up — remove the hidden local-tree dependency
+
+A pressure test found that the original source-agnostic claim was only partially true: `projectSceneWindow()` still accepted a complete `CosmosNode`, which meant the caller had to materialise the local focus tree before the projector could cull it.
+
+The follow-up separates:
+- **source**: produces a bounded `CosmosSceneCandidates` packet;
+- **projection**: `projectSceneCandidates()` applies viewport, selection, LOD and budget rules;
+- **local compatibility**: `projectSceneWindow()` remains as the current small-map adapter.
+
+A focused test proves the projector can represent a 1,000-body source using a three-body packet plus upstream omission accounting. This does not prove remote streaming performance, but it removes the architectural requirement that the client possess the full local tree before projection.
