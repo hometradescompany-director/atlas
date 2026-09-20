@@ -346,7 +346,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     provenance: { attribution: u("not-yet-declared"), pseudonymousOnly: true, supersedes: [] },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
     health: u("cannot-locate"),
-    compatibility: k("htc-boundary/v1", src("src/contracts/htc-boundary/v1/index.ts")),
+    compatibility: u("not-yet-declared"),
     releaseStatus: "unknown",
     lineage: [],
     uncertainty: ["Relationship to Witness/CropZero provenance work is not assessed."],
@@ -523,7 +523,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("not-yet-declared") },
     health: k("Operating inside Atlas preview.", src("route tree")),
-    compatibility: u("not-yet-declared"),
+    compatibility: k("htc-boundary/v1", src("src/contracts/htc-boundary/v1/index.ts")),
     releaseStatus: "preview",
     lineage: ["onsite-hero-app CRM origin"],
     uncertainty: [
