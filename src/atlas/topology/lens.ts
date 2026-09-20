@@ -79,3 +79,59 @@ export function assertTopologyLensProjection(
 
   return violations;
 }
+
+
+export interface TopologyLensSharedIdentity {
+  id: string;
+  leftLabel: string;
+  rightLabel: string;
+  labelsAgree: boolean;
+}
+
+export interface TopologyLensIdentityReconciliation {
+  leftLensId: string;
+  rightLensId: string;
+  shared: TopologyLensSharedIdentity[];
+  leftOnly: string[];
+  rightOnly: string[];
+  labelConflicts: TopologyLensSharedIdentity[];
+}
+
+/**
+ * Reconcile two lenses by exact stable identity only.
+ *
+ * No fuzzy matching, label matching or alias inference is allowed here. If two
+ * projections use different IDs for what a human suspects is the same thing,
+ * that remains an unresolved correspondence until an authoritative mapping
+ * exists.
+ */
+export function reconcileTopologyLensIdentities(
+  left: TopologyLensProjection,
+  right: TopologyLensProjection,
+): TopologyLensIdentityReconciliation {
+  const leftById = new Map(left.nodes.map((node) => [node.id, node]));
+  const rightById = new Map(right.nodes.map((node) => [node.id, node]));
+
+  const shared = [...leftById.keys()]
+    .filter((id) => rightById.has(id))
+    .sort()
+    .map((id) => {
+      const leftNode = leftById.get(id)!;
+      const rightNode = rightById.get(id)!;
+      return {
+        id,
+        leftLabel: leftNode.label,
+        rightLabel: rightNode.label,
+        labelsAgree: leftNode.label === rightNode.label,
+      };
+    });
+
+  return {
+    leftLensId: left.lensId,
+    rightLensId: right.lensId,
+    shared,
+    leftOnly: [...leftById.keys()].filter((id) => !rightById.has(id)).sort(),
+    rightOnly: [...rightById.keys()].filter((id) => !leftById.has(id)).sort(),
+    labelConflicts: shared.filter((identity) => !identity.labelsAgree),
+  };
+}
