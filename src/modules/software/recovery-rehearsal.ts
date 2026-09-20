@@ -203,7 +203,7 @@ export const ATLAS_SOURCE_RECOVERY_OBSERVATION_2026_09_20: RecoveryRehearsalInpu
   target: "hometradescompany-director/atlas",
   sourceCommit: "e71ecfa24818bdf7b02f1ec8c991617b1680baa0",
   sourceTreeDigest: null,
-  startedAt: "2026-09-20T06:00:00Z",
+  startedAt: null,
   completedAt: null,
   isolatedEnvironmentRef: null,
   custodySeparationRef: null,
