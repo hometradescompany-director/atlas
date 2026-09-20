@@ -55,7 +55,7 @@ The proof phases are deliberately composed from existing architecture rather tha
 
 `scripts/certification/source-recovery-rehearsal.mjs` creates a disposable local clone with Git local optimisations disabled, then runs the portable certification inside that isolated checkout.
 
-The result is evaluated by the existing `RecoveryRehearsal/v1` rules.
+The execution receipt is deliberately compatible with the adjacent `RecoveryRehearsal/v1` V2 lane, while this branch keeps the execution observation separate from the recovery evaluator so concurrent work does not duplicate ownership.
 
 A successful local rehearsal may evidence:
 
