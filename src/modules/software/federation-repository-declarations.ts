@@ -99,7 +99,7 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
       state: "unavailable",
       entry: k(
         "https://github.com/hometradescompany-director/trade-hubs",
-        observed("GitHub repository listing 2026-09-19"),
+        observed("GitHub repository inspection 2026-09-20"),
       ),
       contract: u("not-yet-declared"),
       evidence: [
