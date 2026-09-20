@@ -41,7 +41,7 @@ describe("htc-boundary/v1", () => {
       ...HTC_BOUNDARY,
       ownership: {
         ...HTC_BOUNDARY.ownership,
-        physicalContainmentTransfersTruthOwnership: true as false,
+        physicalContainmentTransfersTruthOwnership: true as unknown as false,
       },
     });
     expect(violations.some((v) => v.rule === "containment")).toBe(true);
