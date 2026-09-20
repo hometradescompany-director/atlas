@@ -154,8 +154,7 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "self_provenance.historical_ingestion_run",
   "self_provenance.chat_turn_captured",
 
-  // ---- System
-  "system.boot",
+  // ---- Repository observations\n  "repository.event.observed",\n\n  // ---- System\n  "system.boot",
 
   "system.error",
 ];
