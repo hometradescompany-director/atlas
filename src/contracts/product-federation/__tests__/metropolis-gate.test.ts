@@ -26,18 +26,23 @@ describe("Metropolis Gate", () => {
       "atlas",
       "swarm-home-hub",
       "diamond-security-suite",
+      "skills-foundry",
       "council-v0",
     ]);
 
     const swarm = getFederationDeclaration("swarm-home-hub")!;
     const diamond = getFederationDeclaration("diamond-security-suite")!;
+    const foundry = getFederationDeclaration("skills-foundry")!;
 
     expect(swarm.canonicalTruthOwner).toBe("product");
     expect(diamond.canonicalTruthOwner).toBe("product");
+    expect(foundry.canonicalTruthOwner).toBe("product");
     expect(swarm.authority.grantsAuthority).toBe(false);
     expect(diamond.authority.grantsAuthority).toBe(false);
+    expect(foundry.authority.grantsAuthority).toBe(false);
     expect(swarm.eventHandoff.direction).toBe("none");
     expect(diamond.eventHandoff.direction).toBe("none");
+    expect(foundry.eventHandoff.direction).toBe("none");
   });
 
   it("proves the wired Atlas provider recognises Swarm without manufacturing authority", () => {

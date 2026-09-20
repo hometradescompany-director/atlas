@@ -10,7 +10,7 @@ export type MetropolisAuthorityStanding =
   | "advisory_only";
 
 export interface MetropolisOrgan {
-  readonly id: "atlas" | "swarm-home-hub" | "diamond-security-suite" | "council-v0";
+  readonly id: "atlas" | "swarm-home-hub" | "diamond-security-suite" | "skills-foundry" | "council-v0";
   readonly owns: readonly string[];
   readonly knows: readonly string[];
   readonly emits: readonly string[];
@@ -48,6 +48,15 @@ export const METROPOLIS_ORGANS: readonly MetropolisOrgan[] = [
     canonicalTruthOwner: "product",
   },
   {
+    id: "skills-foundry",
+    owns: ["reusable procedure truth", "skill validation", "package lineage", "release evidence"],
+    knows: ["attributed source doctrine", "target runtime profiles", "validation receipts"],
+    emits: ["versioned skill packages", "validation receipts", "release evidence"],
+    relationships: ["source evidence -> harvested doctrine", "procedure -> package version", "package -> target profile"],
+    authority: "product_local",
+    canonicalTruthOwner: "product",
+  },
+  {
     id: "council-v0",
     owns: ["bounded advisory transcript and topology projection"],
     knows: ["declared federation standing", "evidence-backed topology", "typed absences"],
@@ -63,6 +72,7 @@ export const METROPOLIS_INVARIANTS: readonly string[] = [
   "Connection is a channel, never an authority grant.",
   "Swarm Home Hub owns operational residence/readiness; Atlas Model Commons remains a descriptive topology projection.",
   "Diamond retains the final local execution gate; an Atlas handoff can never manufacture an accepted Diamond target.",
+  "Skills Foundry owns reusable procedure, validation, packaging and release truth; connection to Metropolis grants no activation authority.",
   "Cross-boundary identities are opaque and pseudonymous.",
   "No repository shares mutable storage with another repository.",
   "Every state-changing product remains independently testable and independently versioned.",
@@ -90,7 +100,7 @@ export function metropolisViolations(
       out.push({ code: "COUNCIL_AUTHORITY", organId: organ.id, detail: "Council may never acquire runtime authority from topology." });
     }
     if (
-      (organ.id === "swarm-home-hub" || organ.id === "diamond-security-suite") &&
+      (organ.id === "swarm-home-hub" || organ.id === "diamond-security-suite" || organ.id === "skills-foundry") &&
       organ.canonicalTruthOwner !== "product"
     ) {
       out.push({ code: "PRODUCT_TRUTH_DRIFT", organId: organ.id, detail: "Standalone product truth must remain product-owned." });
