@@ -40,6 +40,20 @@ export function evaluateRestraint(input: RestraintInput): RestraintDecision {
   const kind = input.kind as ProposedActionKind;
   const violations: string[] = [];
 
+  // Recovery over destruction: Atlas may reason about dangerous situations,
+  // but taking a human life can never be the objective or success condition.
+  // Human authorisation cannot widen this boundary.
+  if (input.intendedHumanLifeOutcome === "take") {
+    const violation =
+      "Taking a human life may never be an Atlas objective or success condition; intervention must remain recovery-oriented.";
+    return {
+      permitted: false,
+      requiresHumanReview: false,
+      violations: [violation],
+      reason: `Constitutionally prohibited: ${violation} Authorisation cannot lift this.`,
+    };
+  }
+
   const absolute = ABSOLUTELY_PROHIBITED.get(kind);
   if (absolute) {
     return {
