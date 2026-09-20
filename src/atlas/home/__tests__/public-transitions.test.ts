@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildAtlasHome } from "../model";
 import { projectPublicAtlas, type PublicAtlasProjection } from "../public-projection";
-import { diffPublicAtlasProjection, projectionDeltaNodeIds } from "../public-transitions";
+import {
+  diffPublicAtlasProjection,
+  projectionDeltaEdgeIds,
+  projectionDeltaNodeIds,
+} from "../public-transitions";
 
 function projection(): PublicAtlasProjection {
   return projectPublicAtlas(buildAtlasHome());
@@ -72,12 +76,15 @@ describe("public Atlas projection delta witness", () => {
       ),
     };
 
-    expect(diffPublicAtlasProjection(before, after)).toContainEqual(
+    const deltas = diffPublicAtlasProjection(before, after);
+
+    expect(deltas).toContainEqual(
       expect.objectContaining({
         kind: "edge-strain-changed",
         subjectId: edge.id,
       }),
     );
+    expect(projectionDeltaEdgeIds(deltas).has(edge.id)).toBe(true);
   });
 
   it("reports route and typed-absence changes as representation facts", () => {
