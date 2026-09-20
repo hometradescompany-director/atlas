@@ -181,9 +181,9 @@ export const LIBRARY_BOUNDARY: readonly BoundaryEntry[] = [
   },
   {
     module: "contracts/witnessed-transition/v1",
-    classification: "public_workspace_contract",
+    classification: "candidate",
     rationale:
-      "Transport-neutral attributable transition envelope. Pure projection; no event store or authority.",
+      "The V1 envelope is versioned, but its Atlas/Witness adapters still import host types. Keep it internal until the portable wire shape is separated from host adapters.",
     kind: "versioned_contract",
   },
   {
