@@ -6,20 +6,16 @@
 
 export const TOPOLOGY_LENS_CONTRACT = "TopologyLensProjection/v1" as const;
 
-export type TopologyLensStanding =
-  | "live"
-  | "partial"
-  | "derived"
-  | "declared"
-  | "unknown";
-
 export interface TopologyLensNode {
   id: string;
   kind: string;
   label: string;
   blurb: string;
   source: string;
-  standing: TopologyLensStanding;
+  /** Native standing token from the source lens. Never cross-lens normalized. */
+  standing: string;
+  /** What the standing token means in this lens. */
+  standingBasis: string;
   parentId: string | null;
   to: string | null;
   /** Lens-relative depth, root = 0. */
