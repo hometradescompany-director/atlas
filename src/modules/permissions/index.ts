@@ -2,6 +2,7 @@
 export * from "./types";
 export {
   evaluateApprovalDecision,
+  evaluatePermissionExecution,
   APPROVAL_CONTROL_PLANE_INVARIANTS,
 } from "./lib/approval-boundary";
 export {
