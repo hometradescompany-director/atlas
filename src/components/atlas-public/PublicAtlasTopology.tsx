@@ -25,6 +25,7 @@ import {
 } from "@/atlas/home/public-projection";
 import {
   diffPublicAtlasProjection,
+  projectionDeltaEdgeIds,
   projectionDeltaNodeIds,
   type PublicAtlasProjectionDelta,
 } from "@/atlas/home/public-transitions";
@@ -294,6 +295,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
 
   const selected = publicAtlasNode(projection, selectedId);
   const deltaNodeIds = useMemo(() => projectionDeltaNodeIds(deltas), [deltas]);
+  const deltaEdgeIds = useMemo(() => projectionDeltaEdgeIds(deltas), [deltas]);
   const visibleIds = useMemo(
     () =>
       new Set(
@@ -571,6 +573,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                   !trace ||
                   selectedId === projection.root.id ||
                   (selectedPath.has(edge.fromId) && selectedPath.has(edge.toId));
+                const changedInProjection = deltaEdgeIds.has(edge.id);
                 return (
                   <line
                     key={edge.id}
@@ -585,10 +588,35 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                           ? "hsl(var(--primary))"
                           : "hsl(var(--border))"
                     }
-                    strokeWidth={active ? (edge.strained ? 2.2 : 1.5) : 0.8}
-                    strokeOpacity={active ? (edge.strained ? 0.62 : 0.32) : 0.08}
-                    strokeDasharray={edge.strained ? "5 7" : undefined}
-                  />
+                    strokeWidth={
+                      changedInProjection
+                        ? 3
+                        : active
+                          ? edge.strained
+                            ? 2.2
+                            : 1.5
+                          : 0.8
+                    }
+                    strokeOpacity={
+                      changedInProjection
+                        ? 0.9
+                        : active
+                          ? edge.strained
+                            ? 0.62
+                            : 0.32
+                          : 0.08
+                    }
+                    strokeDasharray={edge.strained || changedInProjection ? "5 7" : undefined}
+                  >
+                    {changedInProjection && !reducedMotion && (
+                      <animate
+                        attributeName="stroke-opacity"
+                        values="0.9;0.28;0.9"
+                        dur="1.8s"
+                        repeatCount="indefinite"
+                      />
+                    )}
+                  </line>
                 );
               })}
 
