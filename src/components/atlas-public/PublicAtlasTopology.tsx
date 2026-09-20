@@ -348,6 +348,13 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
   }, [deltaPulseActive, deltas]);
 
   const selected = publicAtlasNode(projection, selectedId);
+  const standingCounts = useMemo(() => {
+    const counts = new Map<AtlasStanding, number>();
+    for (const node of projection.nodes) {
+      counts.set(node.standing, (counts.get(node.standing) ?? 0) + 1);
+    }
+    return counts;
+  }, [projection]);
   const selectedContainmentPath = useMemo(
     () => (selectedId ? publicAtlasContainmentPath(projection, selectedId) : null),
     [projection, selectedId],
@@ -624,6 +631,40 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                 {item.label}
               </button>
             ))}
+          </div>
+
+          <div
+            className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[9px] text-muted-foreground"
+            aria-label="Topology visual grammar"
+          >
+            {(Object.keys(STANDING_LABEL) as AtlasStanding[]).map((standing) => {
+              const count = standingCounts.get(standing) ?? 0;
+              if (count === 0) return null;
+              return (
+                <span key={standing} className="inline-flex items-center gap-1">
+                  <span
+                    className={cn(
+                      "h-2 w-2 rounded-full border",
+                      STANDING_CLASS[standing],
+                    )}
+                    aria-hidden
+                  />
+                  {STANDING_LABEL[standing]} {count}
+                </span>
+              );
+            })}
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
+              signal
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-px w-4 border-t border-dashed border-warning" aria-hidden />
+              strained relation
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2.5 w-2.5 rounded-full border border-dashed border-primary" aria-hidden />
+              recent projection delta
+            </span>
           </div>
 
           <div className="relative mt-4 overflow-hidden rounded-3xl border border-border/70 bg-card/20">
