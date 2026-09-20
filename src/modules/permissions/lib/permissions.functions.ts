@@ -10,7 +10,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
-import { evaluateApprovalDecision } from "./approval-boundary";
+import { evaluateApprovalDecision, evaluatePermissionExecution } from "./approval-boundary";
 import type {
   AppRole, PermissionDecision, PermissionRow, RolePermissionRow,
   ApprovalRequestRow, PermissionCheckRow,
@@ -68,7 +68,7 @@ export const can = createServerFn({ method: "POST" })
     return d;
   });
 
-/** requirePermission — throws if denied. Use inside protected server fns. */
+/** requirePermission — fail-closed execution gate for protected server fns. */
 export const requirePermission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { permission_key: string; entity_type?: string; entity_id?: string }) => ({
@@ -78,12 +78,26 @@ export const requirePermission = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data, context }) => {
     const d = await checkDecision(context.supabase, context.userId, data.permission_key);
-    if (!d.allowed) {
+    const execution = evaluatePermissionExecution(d);
+
+    if (!execution.allowed) {
       await adminEmitEvents([{
-        name: "permission.denied", pillar: "steward",
-        cellKind: data.entity_type ?? undefined, cellId: data.entity_id ?? undefined,
-        payload: { key: data.permission_key, reason: d.reason },
+        name: execution.block === "permission-denied" ? "permission.denied" : "permission.checked",
+        pillar: "steward",
+        cellKind: data.entity_type ?? undefined,
+        cellId: data.entity_id ?? undefined,
+        payload: {
+          key: data.permission_key,
+          reason: execution.reason,
+          requires_approval: d.requires_approval,
+          execution_allowed: false,
+          execution_block: execution.block,
+        },
       }], { actorUserId: context.userId });
+
+      if (execution.block === "approval-required") {
+        throw new Error(`Approval required before execution: ${d.reason}`);
+      }
       throw new Error(`Denied: ${d.reason}`);
     }
     return d;
