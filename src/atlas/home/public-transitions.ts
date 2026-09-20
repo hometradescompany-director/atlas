@@ -4,7 +4,7 @@ import type {
   PublicAtlasProjection,
 } from "./public-projection";
 
-export type PublicAtlasTransitionKind =
+export type PublicAtlasProjectionDeltaKind =
   | "node-appeared"
   | "node-disappeared"
   | "standing-changed"
@@ -15,9 +15,9 @@ export type PublicAtlasTransitionKind =
   | "edge-disappeared"
   | "edge-strain-changed";
 
-export interface PublicAtlasTransition {
+export interface PublicAtlasProjectionDelta {
   id: string;
-  kind: PublicAtlasTransitionKind;
+  kind: PublicAtlasProjectionDeltaKind;
   subjectId: string;
   label: string;
   before: string | null;
@@ -47,12 +47,12 @@ function edgeMap(projection: PublicAtlasProjection) {
   return new Map(projection.edges.map((edge) => [edge.id, edge]));
 }
 
-function nodeTransition(
-  kind: PublicAtlasTransitionKind,
+function nodeDelta(
+  kind: PublicAtlasProjectionDeltaKind,
   node: PublicAtlasNode,
   before: string | null,
   after: string | null,
-): PublicAtlasTransition {
+): PublicAtlasProjectionDelta {
   return {
     id: `${kind}:${node.id}:${before ?? "-"}->${after ?? "-"}`,
     kind,
@@ -69,13 +69,13 @@ function edgeLabel(edge: PublicAtlasEdge, nodes: Map<string, PublicAtlasNode>) {
   return `${from} → ${to}`;
 }
 
-function edgeTransition(
-  kind: PublicAtlasTransitionKind,
+function edgeDelta(
+  kind: PublicAtlasProjectionDeltaKind,
   edge: PublicAtlasEdge,
   nodes: Map<string, PublicAtlasNode>,
   before: string | null,
   after: string | null,
-): PublicAtlasTransition {
+): PublicAtlasProjectionDelta {
   return {
     id: `${kind}:${edge.id}:${before ?? "-"}->${after ?? "-"}`,
     kind,
@@ -91,14 +91,17 @@ function edgeTransition(
  *
  * This function is deliberately view-only. It does not infer causality, assign
  * event identity, persist history, or emit anything onto the Atlas event
- * spine. It merely describes what changed between two observations of the
- * projection so a renderer can make the transition legible.
+ * spine. It describes only a projection delta between two observations.
+ *
+ * A delta is strictly weaker than WitnessedTransition/v1. Renderers may make a
+ * delta legible, but only an evidence-bearing source contract may establish an
+ * attributable transition.
  */
-export function diffPublicAtlas(
+export function diffPublicAtlasProjection(
   before: PublicAtlasProjection,
   after: PublicAtlasProjection,
-): PublicAtlasTransition[] {
-  const out: PublicAtlasTransition[] = [];
+): PublicAtlasProjectionDelta[] {
+  const out: PublicAtlasProjectionDelta[] = [];
   const beforeNodes = nodeMap(before);
   const afterNodes = nodeMap(after);
   const beforeEdges = edgeMap(before);
@@ -107,13 +110,13 @@ export function diffPublicAtlas(
   for (const node of after.nodes) {
     const prior = beforeNodes.get(node.id);
     if (!prior) {
-      out.push(nodeTransition("node-appeared", node, null, node.standing));
+      out.push(nodeDelta("node-appeared", node, null, node.standing));
       continue;
     }
 
     if (prior.standing !== node.standing) {
       out.push(
-        nodeTransition("standing-changed", node, prior.standing, node.standing),
+        nodeDelta("standing-changed", node, prior.standing, node.standing),
       );
     }
 
@@ -121,7 +124,7 @@ export function diffPublicAtlas(
     const afterSignal = signalDigest(node);
     if (beforeSignal !== afterSignal) {
       out.push(
-        nodeTransition(
+        nodeDelta(
           "signal-changed",
           node,
           prior.tone ?? (prior.signals.length ? "signals" : "none"),
@@ -132,7 +135,7 @@ export function diffPublicAtlas(
 
     if ((prior.to ?? null) !== (node.to ?? null)) {
       out.push(
-        nodeTransition(
+        nodeDelta(
           "surface-changed",
           node,
           prior.to ?? null,
@@ -143,7 +146,7 @@ export function diffPublicAtlas(
 
     if ((prior.absence ?? null) !== (node.absence ?? null)) {
       out.push(
-        nodeTransition(
+        nodeDelta(
           "absence-changed",
           node,
           prior.absence ?? null,
@@ -155,7 +158,7 @@ export function diffPublicAtlas(
 
   for (const node of before.nodes) {
     if (!afterNodes.has(node.id)) {
-      out.push(nodeTransition("node-disappeared", node, node.standing, null));
+      out.push(nodeDelta("node-disappeared", node, node.standing, null));
     }
   }
 
@@ -163,7 +166,7 @@ export function diffPublicAtlas(
     const prior = beforeEdges.get(edge.id);
     if (!prior) {
       out.push(
-        edgeTransition(
+        edgeDelta(
           "edge-appeared",
           edge,
           afterNodes,
@@ -176,7 +179,7 @@ export function diffPublicAtlas(
 
     if (prior.strained !== edge.strained) {
       out.push(
-        edgeTransition(
+        edgeDelta(
           "edge-strain-changed",
           edge,
           afterNodes,
@@ -190,7 +193,7 @@ export function diffPublicAtlas(
   for (const edge of before.edges) {
     if (!afterEdges.has(edge.id)) {
       out.push(
-        edgeTransition(
+        edgeDelta(
           "edge-disappeared",
           edge,
           beforeNodes,
@@ -209,12 +212,12 @@ export function diffPublicAtlas(
   );
 }
 
-export function transitionNodeIds(
-  transitions: readonly PublicAtlasTransition[],
+export function projectionDeltaNodeIds(
+  deltas: readonly PublicAtlasProjectionDelta[],
 ): Set<string> {
   return new Set(
-    transitions
-      .filter((transition) => !transition.kind.startsWith("edge-"))
-      .map((transition) => transition.subjectId),
+    deltas
+      .filter((delta) => !delta.kind.startsWith("edge-"))
+      .map((delta) => delta.subjectId),
   );
 }
