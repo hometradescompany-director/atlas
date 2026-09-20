@@ -134,10 +134,14 @@ function useReducedMotion(): boolean {
 
 function Liveness({
   observedAt,
+  changedAt,
   revision,
+  deltaCount,
 }: {
   observedAt: number;
+  changedAt: number | null;
   revision: number;
+  deltaCount: number;
 }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -152,6 +156,11 @@ function Liveness({
         re-observed {sinceLabel(observedAt, now)}
       </span>
       <span>revision {revision}</span>
+      <span className="normal-case tracking-normal">
+        {changedAt === null
+          ? "no projection change since mount"
+          : `last projection change ${sinceLabel(changedAt, now)} · ${deltaCount} delta${deltaCount === 1 ? "" : "s"}`}
+      </span>
       <span className="normal-case tracking-normal">
         runtime observations are event-driven; declarations are re-observed
       </span>
@@ -303,7 +312,7 @@ export interface PublicAtlasTopologyProps {
 }
 
 export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyProps) {
-  const { model, observedAt, revision } = useLiveAtlasHome();
+  const { model, observedAt, changedAt, revision } = useLiveAtlasHome();
   const projection = useMemo(() => projectPublicAtlas(model), [model]);
   const previousProjection = useRef<PublicAtlasProjection | null>(null);
   const [deltas, setDeltas] = useState<PublicAtlasProjectionDelta[]>([]);
@@ -579,7 +588,12 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
             </div>
           </div>
 
-          <Liveness observedAt={observedAt} revision={revision} />
+          <Liveness
+            observedAt={observedAt}
+            changedAt={changedAt}
+            revision={revision}
+            deltaCount={deltas.length}
+          />
 
           <div className="mt-4 flex flex-wrap gap-1.5" aria-label="Topology filters">
             {kinds.map((item) => (
