@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type WheelEvent as ReactWheelEvent,
+} from "react";
 import { Link } from "@tanstack/react-router";
 import {
   Activity,
@@ -20,7 +27,6 @@ import {
   projectPublicAtlas,
   publicAtlasNode,
   type PublicAtlasNode,
-  type PublicAtlasProjection,
 } from "@/atlas/home/public-projection";
 import { STANDING_LABEL, type AtlasObjectKind, type AtlasStanding } from "@/atlas/home/model";
 
@@ -258,6 +264,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
   const [trace, setTrace] = useState(true);
   const [kind, setKind] = useState<AtlasObjectKind | "all">("all");
   const drag = useRef<{ x: number; yaw: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
 
   const selected = publicAtlasNode(projection, selectedId);
   const visibleIds = useMemo(
@@ -288,28 +295,36 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
     [projection, visibleIds, points],
   );
 
-  const startDrag = (event: React.PointerEvent<SVGSVGElement>) => {
+  const startDrag = (event: ReactPointerEvent<SVGSVGElement>) => {
+    suppressClick.current = false;
     drag.current = { x: event.clientX, yaw, moved: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const moveDrag = (event: React.PointerEvent<SVGSVGElement>) => {
+  const moveDrag = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (!drag.current || event.buttons === 0) return;
     const dx = event.clientX - drag.current.x;
     if (Math.abs(dx) > 3) drag.current.moved = true;
     setYaw(drag.current.yaw + dx * 0.006);
   };
 
-  const endDrag = (event: React.PointerEvent<SVGSVGElement>) => {
+  const endDrag = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const moved = drag.current?.moved ?? false;
     try {
       event.currentTarget.releasePointerCapture(event.pointerId);
     } catch {
       // Pointer may already be released by the browser.
     }
     drag.current = null;
+    if (moved) {
+      suppressClick.current = true;
+      window.setTimeout(() => {
+        suppressClick.current = false;
+      }, 0);
+    }
   };
 
-  const onWheel = (event: React.WheelEvent<SVGSVGElement>) => {
+  const onWheel = (event: ReactWheelEvent<SVGSVGElement>) => {
     event.preventDefault();
     setZoom((value) =>
       Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value * Math.exp(-event.deltaY * 0.001))),
@@ -367,8 +382,8 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                 The homepage is now a projection of Atlas, not a picture of it.
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                Drag to rotate, scroll or pinch to zoom, then select any body to inspect its
-                identity, standing, source and current signals.
+                Drag to rotate, use a wheel or trackpad to zoom, then select any body to inspect
+                its identity, standing, source and current signals.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Button asChild size="sm" className="group">
@@ -423,7 +438,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
           <div className="relative mt-4 overflow-hidden rounded-3xl border border-border/70 bg-card/20">
             <svg
               viewBox={`0 0 ${VIEW} ${VIEW}`}
-              role="img"
+              role="group"
               aria-label="Interactive Atlas topology. Drag horizontally to rotate. Select a body to inspect it."
               className="aspect-[1.2/1] w-full touch-none select-none outline-none"
               onPointerDown={startDrag}
@@ -457,6 +472,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                 const active =
                   !selectedId ||
                   !trace ||
+                  selectedId === projection.root.id ||
                   (selectedPath.has(edge.fromId) && selectedPath.has(edge.toId));
                 return (
                   <line
@@ -494,7 +510,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
                     aria-label={`${node.label}, ${STANDING_LABEL[node.standing]}`}
                     onClick={(event) => {
                       event.stopPropagation();
-                      if (drag.current?.moved) return;
+                      if (suppressClick.current) return;
                       setSelectedId(node.id);
                     }}
                     onKeyDown={(event) => {
