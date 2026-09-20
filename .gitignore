@@ -44,3 +44,4 @@ coverage-cloud/
 credentials*.json
 .atlas/secrets-cache.json
 .atlas/secrets-cache/
+.atlas/proof/
