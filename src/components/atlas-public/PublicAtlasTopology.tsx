@@ -33,6 +33,10 @@ import {
   type PublicAtlasProjectionDelta,
 } from "@/atlas/home/public-transitions";
 import { STANDING_LABEL, type AtlasObjectKind, type AtlasStanding } from "@/atlas/home/model";
+import {
+  publicAtlasContainmentPath,
+  type PublicAtlasPath,
+} from "@/atlas/home/public-path";
 
 const VIEW = 1000;
 const CENTER = VIEW / 2;
@@ -157,9 +161,11 @@ function Liveness({
 
 function Inspector({
   node,
+  path,
   onReset,
 }: {
   node: PublicAtlasNode | null;
+  path: PublicAtlasPath | null;
   onReset: () => void;
 }) {
   if (!node) {
@@ -230,6 +236,29 @@ function Inspector({
         source: {node.source}
       </p>
 
+      {path && (
+        <div className="mt-3 border-t border-border/60 pt-3">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            Declared containment path
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px]">
+            {path.nodes.map((item, index) => (
+              <span key={item.id} className="inline-flex items-center gap-1">
+                {index > 0 && <span className="text-muted-foreground/50">→</span>}
+                <span className="rounded border border-border/60 px-1.5 py-0.5 text-foreground/80">
+                  {item.label}
+                </span>
+              </span>
+            ))}
+          </div>
+          {!path.complete && (
+            <p className="mt-1.5 text-[9px] leading-4 text-warning">
+              Path incomplete at {path.breakAt ?? node.id}. Atlas will not invent the missing parent.
+            </p>
+          )}
+        </div>
+      )}
+
       {topSignals.length > 0 && (
         <div className="mt-3 space-y-2 border-t border-border/60 pt-3">
           <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
@@ -298,6 +327,10 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
   }, [projection]);
 
   const selected = publicAtlasNode(projection, selectedId);
+  const selectedContainmentPath = useMemo(
+    () => (selectedId ? publicAtlasContainmentPath(projection, selectedId) : null),
+    [projection, selectedId],
+  );
   const deltaNodeIds = useMemo(() => projectionDeltaNodeIds(deltas), [deltas]);
   const deltaEdgeIds = useMemo(() => projectionDeltaEdgeIds(deltas), [deltas]);
   const visibleIds = useMemo(
@@ -478,18 +511,10 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
     setKind("all");
   };
 
-  const selectedPath = useMemo(() => {
-    if (!selectedId) return new Set<string>();
-    const active = new Set<string>();
-    let cursor: string | null = selectedId;
-    while (cursor) {
-      active.add(cursor);
-      if (cursor === projection.root.id) break;
-      const edge = projection.edges.find((candidate) => candidate.toId === cursor);
-      cursor = edge?.fromId ?? null;
-    }
-    return active;
-  }, [selectedId, projection]);
+  const selectedPath = useMemo(
+    () => new Set(selectedContainmentPath?.ids ?? []),
+    [selectedContainmentPath],
+  );
 
   const kinds: Array<{ id: AtlasObjectKind | "all"; label: string }> = [
     { id: "all", label: "All" },
@@ -803,6 +828,7 @@ export function PublicAtlasTopology({ primary, loading }: PublicAtlasTopologyPro
         <div className="space-y-3 lg:pt-28">
           <Inspector
             node={selected}
+            path={selectedContainmentPath}
             onReset={() => {
               setSelectedId(null);
               setFocusId(null);
