@@ -6,8 +6,9 @@ import {
 import { buildAtlasHome } from "../model";
 import { projectPublicAtlas } from "../public-projection";
 import { atlasHomeTopologyLens } from "../topology-lens";
-import { buildCosmos, cosmosTopologyLens } from "@/modules/cosmos";
+import { buildCosmos } from "@/modules/cosmos";
 import type { CosmosNode } from "@/modules/cosmos";
+import { cosmosTopologyLens } from "@/modules/cosmos/topology-lens";
 
 function countCosmos(node: CosmosNode): number {
   return 1 + node.children.reduce((sum, child) => sum + countCosmos(child), 0);
