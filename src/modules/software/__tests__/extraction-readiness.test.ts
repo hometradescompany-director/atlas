@@ -50,8 +50,12 @@ describe("extraction readiness", () => {
     expect(hf.deploymentEvidence).toContain("typed absence");
   });
 
-  it("keeps unproven repository evidence as a typed absence, not a denial", () => {
-    expect(EXTRACTION_READINESS.hubs.githubRepositoryEvidence).toBe(UNKNOWN);
+  it("records Trade Hubs repository evidence without promoting it to the HTC extraction destination", () => {
+    const hubs = EXTRACTION_READINESS.hubs;
+    expect(hubs.githubRepositoryEvidence).not.toBe(UNKNOWN);
+    expect(hubs.githubRepositoryEvidence).toContain("hometradescompany-director/trade-hubs");
+    expect(hubs.githubRepositoryEvidence).toContain("not yet declared");
+    expect(hubs.blockersToIndependentOperation.join(" ")).toContain("not been ratified");
   });
 
   it("records the directly observed Diamond repository as current evidence", () => {
@@ -76,6 +80,7 @@ describe("extraction readiness", () => {
 
   it("states plainly that readiness is not permission", () => {
     expect(EXTRACTION_NO_CLAIMS.join(" ")).toContain("never a permission");
-    expect(EXTRACTION_NO_CLAIMS.join(" ")).toContain("Canonical truth ownership is unchanged");
+    expect(EXTRACTION_NO_CLAIMS.join(" ")).toContain("No runtime truth transfer was performed");
+    expect(EXTRACTION_NO_CLAIMS.join(" ")).toContain("RC-HTC-002");
   });
 });
