@@ -221,3 +221,14 @@ export function projectionDeltaNodeIds(
       .map((delta) => delta.subjectId),
   );
 }
+
+
+export function projectionDeltaEdgeIds(
+  deltas: readonly PublicAtlasProjectionDelta[],
+): Set<string> {
+  return new Set(
+    deltas
+      .filter((delta) => delta.kind.startsWith("edge-"))
+      .map((delta) => delta.subjectId),
+  );
+}
