@@ -8,6 +8,7 @@ import {
   EDGE_STATES,
   EMBODIMENT_STATES,
   HUMAN_AGENCY_BOUNDARY_CONTRACT,
+  HUMAN_AGENCY_EVIDENCE_CONTRACT,
   PRODUCT_FEDERATION_CONTRACT,
   RELATED_CONTRACTS,
   validateFederationDeclaration,
@@ -46,6 +47,7 @@ function base(over: Partial<ProductFederationDeclaration> = {}): ProductFederati
       grantsAuthority: false,
       humanAgency: {
         contract: HUMAN_AGENCY_BOUNDARY_CONTRACT,
+        evidenceContract: HUMAN_AGENCY_EVIDENCE_CONTRACT,
         requiresPersonalDataControl: true,
         requiresPortableExit: true,
         requiresProviderChoice: true,
@@ -125,6 +127,22 @@ describe("invariants", () => {
 
   it("accepts the human-agency boundary when every guarantee is pinned", () => {
     expect(validateFederationDeclaration(base())).toEqual([]);
+  });
+
+  it("refuses a human-agency boundary that points at an unexpected evidence contract", () => {
+    const d = base();
+    const v = validateFederationDeclaration({
+      ...d,
+      authority: {
+        ...d.authority,
+        humanAgency: {
+          ...d.authority.humanAgency!,
+          // @ts-expect-error deliberately violating a structurally pinned invariant
+          evidenceContract: "OtherEvidence/v9",
+        },
+      },
+    });
+    expect(v.map((x) => x.rule)).toContain("human-agency");
   });
 
   it("refuses a federation edge that treats observed behaviour as authority", () => {
