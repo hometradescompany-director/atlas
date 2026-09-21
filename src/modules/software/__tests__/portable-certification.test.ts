@@ -22,7 +22,9 @@ const phase = (
 });
 
 const complete = (
-  over: Partial<Record<CertificationPhaseReceipt["id"], CertificationPhaseStatus>> = {},
+  over: Partial<
+    Record<CertificationPhaseReceipt["id"], CertificationPhaseStatus>
+  > = {},
 ) =>
   REQUIRED_CERTIFICATION_PHASES.map((id) =>
     phase(id, over[id] ?? "passed"),
@@ -34,6 +36,8 @@ describe("Atlas portable certification", () => {
     expect(result.contract).toBe(ATLAS_PORTABLE_CERTIFICATION_CONTRACT);
     expect(result.standing).toBe("passed");
     expect(result.executed).toBe(true);
+    expect(result.duplicatePhaseIds).toEqual([]);
+    expect(result.malformedPhaseIds).toEqual([]);
     expect(result.gaps).toEqual([]);
   });
 
@@ -63,9 +67,54 @@ describe("Atlas portable certification", () => {
   });
 
   it("fails closed when a required phase has no receipt at all", () => {
-    const phases = complete().filter((item) => item.id !== "metropolis_gate");
+    const phases = complete().filter(
+      (item) => item.id !== "metropolis_gate",
+    );
     const result = evaluatePortableCertification(phases);
     expect(result.standing).toBe("incomplete");
     expect(result.gaps.join(" ")).toContain("metropolis_gate");
+  });
+
+  it("does not let duplicate phase receipts masquerade as proof", () => {
+    const phases = [...complete(), phase("full_suite", "passed")];
+    const result = evaluatePortableCertification(phases);
+    expect(result.standing).toBe("incomplete");
+    expect(result.duplicatePhaseIds).toEqual(["full_suite"]);
+    expect(result.gaps.join(" ")).toContain("Duplicate phase receipts");
+  });
+
+  it("does not accept a declared pass without execution metadata", () => {
+    const phases = complete().map((item) =>
+      item.id === "production_build"
+        ? {
+            ...item,
+            startedAt: null,
+            completedAt: null,
+            durationMs: null,
+            exitCode: null,
+          }
+        : item,
+    );
+    const result = evaluatePortableCertification(phases);
+    expect(result.standing).toBe("incomplete");
+    expect(result.malformedPhaseIds).toEqual(["production_build"]);
+    expect(result.executed).toBe(true);
+  });
+
+  it("does not call a failed label code-failure evidence without an exit code", () => {
+    const phases = complete().map((item) =>
+      item.id === "diamond"
+        ? {
+            ...item,
+            status: "failed" as const,
+            exitCode: null,
+            reason: "runner disappeared",
+          }
+        : item,
+    );
+    const result = evaluatePortableCertification(phases);
+    expect(result.standing).toBe("incomplete");
+    expect(result.failedPhaseIds).toEqual([]);
+    expect(result.malformedPhaseIds).toEqual(["diamond"]);
   });
 });
