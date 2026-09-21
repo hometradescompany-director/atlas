@@ -44,12 +44,7 @@ export default defineTool({
 
       const occurredAt = receipt.dispatchedAt;
       const source = receipt.provider + "_outside_help";
-      const dedupHash = [
-        source,
-        receipt.channel,
-        receipt.sid,
-        occurredAt,
-      ].join(":");
+      const dedupHash = [source, receipt.channel, receipt.sid, occurredAt].join(":");
 
       const { data: communication, error: communicationError } = await supabase
         .from("communications")
@@ -80,9 +75,35 @@ export default defineTool({
         .select("id")
         .maybeSingle();
 
-      if (communicationError) {
-        return fail("Message dispatched but Atlas could not record the communication: " + communicationError.message);
+      if (communicationError || !communication) {
+        return fail(
+          "Message dispatched but Atlas could not record the communication: " +
+          (communicationError?.message ?? "communication receipt missing"),
+        );
       }
+
+      const { adminEmitEvents } = await import("../../../modules/steward/lib/admin-emit");
+      await adminEmitEvents({
+        name: receipt.channel === "voice"
+          ? "communication.call.logged"
+          : "communication.sms.sent",
+        pillar: "communications",
+        cellKind: "communication",
+        cellId: communication.id,
+        occurredAt,
+        dedupKey: `outside-help:${receipt.provider}:${receipt.sid}`,
+        payload: {
+          communication_id: communication.id,
+          source,
+          provider: receipt.provider,
+          provider_sid: receipt.sid,
+          provider_status: receipt.status,
+          purpose: receipt.purpose,
+          urgency: receipt.urgency,
+          authority_ref: receipt.authorityRef,
+          destination_kind: receipt.destinationKind,
+        },
+      }, { actorUserId: ctx.getUserId() ?? null });
 
       return ok({
         dispatched: true,
@@ -91,7 +112,7 @@ export default defineTool({
         provider_sid: receipt.sid,
         provider_status: receipt.status,
         dispatched_at: receipt.dispatchedAt,
-        communication_id: communication?.id ?? null,
+        communication_id: communication.id,
         destination_kind: receipt.destinationKind,
         urgency: receipt.urgency,
         purpose: receipt.purpose,
