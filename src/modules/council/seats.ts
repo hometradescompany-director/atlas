@@ -74,10 +74,17 @@ export const COUNCIL_SEATS: readonly CouncilSeat[] = [
   {
     id: "sol",
     label: "Sol",
-    character: "Named advisory identity declared by the steward; Atlas has no callable provider, model or transport binding for it yet.",
-    binding: { ...UNBOUND_PROVIDER },
+    character: "OpenAI Agents SDK advisory seat, bound to GPT-5.6 Sol through the official OpenAI provider.",
+    binding: {
+      provider: k("OpenAI", p("docs/integration/openai-agents-sdk-council-2026-09-22.md")),
+      model: k("gpt-5.6-sol", p("docs/integration/openai-agents-sdk-council-2026-09-22.md")),
+      transport: k(
+        "@openai/agents via the OpenAI Responses API",
+        p("src/modules/council/openai-agents.server.ts"),
+      ),
+    },
     capabilities: ["respond_text"],
-    requiredEnvNames: [],
+    requiredEnvNames: ["OPENAI_API_KEY"],
     evidence: [
       ev(
         "e.council.sol.steward",
@@ -85,10 +92,16 @@ export const COUNCIL_SEATS: readonly CouncilSeat[] = [
         "The steward declared Sol as a named Council-tier resident while explicitly leaving runtime binding unresolved.",
         "declared",
       ),
+      ev(
+        "e.council.sol.openai-agents-sdk",
+        "docs/integration/openai-agents-sdk-council-2026-09-22.md",
+        "The steward later bound the existing Sol identity to the official OpenAI Agents SDK while preserving Council authority invariants.",
+        "observed",
+      ),
     ],
     authority: NO_AUTHORITY,
     notes:
-      "Identity only. A future provider/model/transport binding requires separate evidence and does not follow from the name.",
+      "Connected only when OPENAI_API_KEY is present. The SDK seat has no tools, handoffs or action authority in Council/v0.",
   },
   {
     id: "astra",
