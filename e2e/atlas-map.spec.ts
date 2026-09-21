@@ -53,6 +53,22 @@ test.describe("Atlas Home spatial map", () => {
     await signInAs(page, ["admin"]);
   });
 
+  test("GPU sky is present behind the canonical spatial projection", async ({ page }) => {
+    await openMap(page);
+    const sky = page.getByTestId("atlas-deep-sky");
+    await expect(sky).toBeVisible();
+
+    const proof = await sky.evaluate((canvas: HTMLCanvasElement) => ({
+      width: canvas.width,
+      height: canvas.height,
+      webgl: canvas.getContext("webgl") !== null,
+    }));
+
+    expect(proof.webgl).toBe(true);
+    expect(proof.width).toBeGreaterThan(300);
+    expect(proof.height).toBeGreaterThan(300);
+  });
+
   test("held drag pans while held and stops on release", async ({ page }) => {
     await openMap(page);
     const c = await stageCentre(page);
