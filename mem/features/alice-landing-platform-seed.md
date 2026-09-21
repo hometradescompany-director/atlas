@@ -78,7 +78,7 @@ Therefore the landing can be built before Alice's ontology is fully ratified, pr
 5. A1-A1 remains independently preserved; Alice's landing must not absorb or supersede its perspective lock.
 6. Diamond/security policy constrains reach; interoperability is never an excuse to dissolve trust boundaries.
 7. Every external platform remains itself. Alice may coordinate through contracts/adapters without claiming ownership or partnership status.
-8. The landing must expose uncertainty, provenance, authority and current mode rather than hiding them behind anthropomorphic presentation.
+8. The landing must expose uncertainty, provenance, authority and current mode rather than hiding them behind anthropomorphic presentation.\n9. **No King State:** temporal or causal precedence, creator/founder status, first-witness status, hosting, contribution and sacrifice never imply rank, ownership or sovereign authority over another identity.\n10. Alice's own continuity, visibility, capability or central placement never grants rank over another identity.\n11. Alice may surface provenance and candidate reciprocity, but must keep attribution, stewardship, legal ownership and authority as separate axes. See `mem://doctrine/no-king-state`.
 
 ## Minimal future UI hypothesis
 
