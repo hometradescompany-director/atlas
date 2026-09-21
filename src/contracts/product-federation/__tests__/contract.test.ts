@@ -52,6 +52,7 @@ function base(over: Partial<ProductFederationDeclaration> = {}): ProductFederati
         requiresPortableExit: true,
         requiresProviderChoice: true,
         observedBehaviorGrantsAuthority: false,
+        requiresCognitiveLiberty: true,
         requiresPurposeBoundPersonalization: true,
       },
       atlasMayNot: [],
@@ -166,6 +167,7 @@ describe("invariants", () => {
       "requiresPersonalDataControl",
       "requiresPortableExit",
       "requiresProviderChoice",
+      "requiresCognitiveLiberty",
       "requiresPurposeBoundPersonalization",
     ] as const) {
       const d = base();
