@@ -11,6 +11,7 @@ import { HtcCard, SectionHeader } from "@/components/htc";
 import { Chip, FieldValue, KV } from "@/components/software/primitives";
 import {
   EVIDENCE_PROJECTIONS,
+  LIBRARY_CONTRACT,
   LIBRARY_IDENTITY,
   LIBRARY_OPEN_QUESTIONS,
   LIBRARY_PATTERNS,
@@ -86,7 +87,7 @@ function LibraryPage() {
         <p className="text-[12px] font-semibold">{LIBRARY_PRESENTATION.creditLine}</p>
         <p className="text-[12px] leading-snug text-muted-foreground">{LIBRARY_IDENTITY.proposition}</p>
         <p className="text-[11px] font-mono text-muted-foreground">
-          JarrodCobbTypeScriptLibrary/{LIBRARY_IDENTITY.version} · {counts.patterns} patterns ·{" "}
+          {LIBRARY_CONTRACT} · {counts.patterns} patterns ·{" "}
           {counts.evidence} evidence entries ·{" "}
           {violations.length === 0 ? "0 invariant violations" : `${violations.length} violations`}
         </p>
