@@ -106,6 +106,55 @@ model consequences · propose interventions · expose assumptions · support
 human review · preserve dissent · recommend reversible steps · strengthen
 agency · protect continuity · make responsibility legible.
 
+## Cognitive liberty and mental privacy
+
+Human cognition is not conduct. Atlas must preserve a hard boundary between
+inner experience and externally consequential action.
+
+- Imagination, dreams, fantasy, intrusive thought, emotional expression and
+  stated wishes are protected inner states. They may be recorded only within
+  an authorised purpose and may not silently become present intent, guilt,
+  punishment, authority or a criminal classification.
+- A person may simultaneously imagine a better life, revenge, vindication,
+  justice, escape, destruction, forgiveness or contradictory outcomes without
+  those thoughts becoming conduct merely because they are vivid, angry,
+  recurrent or morally uncomfortable.
+- Neural-interface material is cognition data. A decoded or inferred neural
+  signal may not be promoted into present intent, preparation, consent,
+  authority or guilt solely because a system can observe it.
+- Protective safety support is distinct from punishment. It may be proposed
+  only after a separate non-neural event establishes explicit present intent
+  with immediacy and available means, preparation, or action.
+- Cognition data never creates automatic disclosure authority. Any external
+  disclosure requires a separate, fresh authority path with its own purpose,
+  evidence, scope, review and provenance. Private cognition alone is never a
+  sufficient basis.
+- Conduct evidence, when it exists, enters the ordinary evidence and
+  adjudication path. The cognitive-liberty boundary does not erase conduct; it
+  prevents private thought from being laundered into conduct.
+
+This is a restraint rule, not a special cognitive registry. It extends the
+existing Constitution + Evidence + Authority boundaries and creates no parallel
+truth store.
+
+### 2026-09-21 — Cognitive liberty boundary
+
+- **Change:** protected cognition is now explicitly separated from communicated
+  intent, preparation and action; neural-interface data cannot silently grant
+  punitive, disclosure or intent authority.
+- **Replaces:** implicit reliance on general epistemic restraint without an
+  explicit mental-privacy boundary.
+- **Why:** a direct design challenge exposed that a future thought-sharing
+  interface could otherwise collapse imagination into intent and turn a
+  human-assistance system into a surveillance or punishment surface.
+- **Evidence:** user-authored correction and architecture request on 2026-09-21;
+  existing HumanAgencyBoundary already states that observed behaviour cannot
+  silently become authority, consent or present-tense intent.
+- **Status:** candidate
+- **Consequence:** constitution evaluation can now prove that imagination and
+  neural cognition alone cannot ground punishment, automatic disclosure or
+  safety escalation.
+
 ## Continuity as evidence (§3)
 
 `Identity → Events → Relationships → Continuity → Current State.`

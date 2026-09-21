@@ -155,6 +155,7 @@ export interface HumanAgencyBoundary {
   readonly requiresPortableExit: true;
   readonly requiresProviderChoice: true;
   readonly observedBehaviorGrantsAuthority: false;
+  readonly requiresCognitiveLiberty: true;
   readonly requiresPurposeBoundPersonalization: true;
 }
 
@@ -297,11 +298,12 @@ export function validateFederationDeclaration(
       a.requiresPersonalDataControl !== true ||
       a.requiresPortableExit !== true ||
       a.requiresProviderChoice !== true ||
+      a.requiresCognitiveLiberty !== true ||
       a.requiresPurposeBoundPersonalization !== true
     ) {
       fail(
         "human-agency",
-        "Federation must preserve personal-data control, portable exit, provider choice and purpose-bound personalisation.",
+        "Federation must preserve personal-data control, portable exit, provider choice, cognitive liberty and purpose-bound personalisation.",
       );
     }
     if (a.observedBehaviorGrantsAuthority !== false) {

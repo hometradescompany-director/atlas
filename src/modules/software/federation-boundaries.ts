@@ -17,6 +17,7 @@ export const DEFAULT_FEDERATION_AUTHORITY: AuthorityBoundary = {
     requiresPortableExit: true,
     requiresProviderChoice: true,
     observedBehaviorGrantsAuthority: false,
+    requiresCognitiveLiberty: true,
     requiresPurposeBoundPersonalization: true,
   },
   atlasMayNot: [
@@ -26,11 +27,13 @@ export const DEFAULT_FEDERATION_AUTHORITY: AuthorityBoundary = {
     "condition federation on surrendering a principal's control of personal data",
     "make continuity non-portable as a condition of connection",
     "treat observed behaviour or engagement as present-tense consent or authority",
+    "treat imagination, dreams, fantasy, intrusive thought or neural-interface cognition as present intent, guilt or authority",
   ],
   productMayNot: [
     "read Atlas registries beyond its declared narrow scopes",
     "treat a connection as a permission grant",
     "trap a principal's identity or continuity behind the product's continued availability",
     "turn Atlas event or provenance feeds into undeclared attention-maximisation profiles",
+    "turn cognitive or neural-interface data into punitive, disclosure or intent authority without a separate fresh authority path",
   ],
 };
