@@ -489,10 +489,10 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     lovableProjectId: u("never-existed", "No separate Lovable project exists; HTC runs inside Atlas."),
     classification: "domain_hub",
     embodimentState: "fused_pending_extraction",
-    canonicalTruthOwner: "atlas",
+    canonicalTruthOwner: "product",
     truthOwnerNote: k(
-      "HTC domain truth currently lives in the Atlas repository as an evolutionary state, not as a design endpoint.",
-      src("src/modules/ARCHITECTURE.md"),
+      "HTC owns its domain truth while its runtime remains physically fused inside Atlas; repository containment does not transfer product ownership.",
+      src("src/contracts/htc-boundary/v1/index.ts"),
     ),
     standalone: {
       state: "unavailable",
@@ -504,9 +504,11 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     atlasMount: {
       state: "implemented",
       entry: k("/_app/* HTC routes and src/modules/{jobs,quotes,customers,pricing}", src("src/modules/ARCHITECTURE.md")),
-      contract: k("in-repo module boundary (no federation contract yet)", src("src/modules/ARCHITECTURE.md")),
+      contract: k("htc-boundary/v1", src("src/contracts/htc-boundary/v1/index.ts")),
       evidence: [
         { source: "src/modules/ARCHITECTURE.md", kind: "doc" },
+        { source: "src/contracts/htc-boundary/v1/index.ts", kind: "code" },
+        { source: "src/contracts/htc-boundary/__tests__/contract.test.ts", kind: "test" },
         { source: "src/components/htc/index.ts", kind: "code" },
       ],
     },
@@ -521,10 +523,13 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("not-yet-declared") },
     health: k("Operating inside Atlas preview.", src("route tree")),
-    compatibility: u("not-yet-declared"),
+    compatibility: k("htc-boundary/v1", src("src/contracts/htc-boundary/v1/index.ts")),
     releaseStatus: "preview",
     lineage: ["onsite-hero-app CRM origin"],
-    uncertainty: ["Extraction boundary, timing and repository destination are undecided."],
+    uncertainty: [
+      "The ownership boundary is now explicit; extraction timing and standalone destination remain undecided.",
+      "No standalone HTC runtime, data split, auth split or deployment is claimed by the boundary contract.",
+    ],
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,

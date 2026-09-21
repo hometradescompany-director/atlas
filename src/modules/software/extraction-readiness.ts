@@ -63,26 +63,27 @@ export const HUBS_READINESS: ExtractionReadiness = {
     "permissions vocabulary",
     "provenance/evidence envelopes",
   ],
-  contractsExposedBackToAtlas: ["none declared as a versioned contract"],
+  contractsExposedBackToAtlas: ["htc-boundary/v1 — ownership boundary only; no transport or extraction authority"],
   eventProducers: ["job, quote and property workflow modules"],
   eventConsumers: ["dashboard, intelligence, auditability projections"],
   provenanceDependencies: ["document-intake", "provenance-intake", "auditability"],
   uiDependencies: ["shared Atlas UI primitives", "Mission Control visual language"],
   runtimeDependencies: ["Atlas server functions", "Atlas backend tables and RLS"],
   lovableProjectRelationship: "No separate Lovable project. Lives inside the Atlas project.",
-  githubRepositoryEvidence: UNKNOWN,
+  githubRepositoryEvidence:
+    "Observed 2026-09-20: hometradescompany-director/trade-hubs exists and main is initialised; PR #1 is an open mergeable Home Trades Hub property-opportunity spine. This is repository/candidate implementation evidence only; the repo is not yet declared as the canonical extraction destination for the fused HTC runtime.",
   deploymentEvidence: "No independent deployment; served by Atlas only.",
   blockersToIndependentOperation: [
     "no subsystem dependency separation between hub domain tables and Atlas substrate",
     "no independent auth or database",
-    "no versioned contract exposed back to Atlas",
-    "no repository and no Lovable project",
+    "trade-hubs exists, but has not been ratified as the standalone destination for the fused HTC runtime",
+    "no independent deployment evidence",
   ],
   candidateFutureRepoName: "home-trades-hub",
   extractionRiskScore: "high",
   rollbackStrategy: "Nothing to roll back: no extraction attempted. Any future attempt keeps Atlas canonical until a transfer judgement returns 'transferred'.",
   minimumConditionForSafeExtraction:
-    "A declared domain boundary with its own database and auth, a versioned Atlas-facing contract, and an evidenced truth-owner transfer.",
+    "The ownership boundary now exists. Remaining minimum conditions are an independent database/auth boundary, a ratified standalone destination, deployment evidence, and an evidenced transfer/cutover that preserves the Atlas substrate.",
 };
 
 export const HOMEFLOW_READINESS: ExtractionReadiness = {
@@ -168,6 +169,6 @@ export const EXTRACTION_READINESS: Readonly<Record<"hubs" | "homeflow" | "diamon
 export const EXTRACTION_NO_CLAIMS = [
   "No product was extracted; no repository was created; no GitHub state was mutated.",
   "Readiness is an assessment, never a permission.",
-  "Canonical truth ownership is unchanged for all three systems.",
+  "No runtime truth transfer was performed. HTC ownership was reconciled to the already-accepted RC-HTC-002 product-ownership claim while physical fusion remains.",
   "seed.diamond-runtime-expansion remains deferred and fail-closed.",
 ] as const;

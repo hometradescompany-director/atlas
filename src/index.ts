@@ -65,6 +65,7 @@ export type {
 } from "./contracts/atlas-snapshot-adapter/v1";
 export * from "./contracts/homeflow-boundary/v1";
 export * from "./contracts/product-federation/v0";
+export * from "./contracts/htc-boundary/v1";
 
 // --- the boundary itself is inspectable ---------------------------------------
 export {

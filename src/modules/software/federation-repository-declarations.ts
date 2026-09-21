@@ -31,7 +31,7 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
       state: "implemented",
       entry: k(
         "https://github.com/hometradescompany-director/skills-foundry",
-        observed("GitHub repository listing 2026-09-19"),
+        observed("GitHub repository inspection 2026-09-20"),
       ),
       contract: k(
         "PinataGenerativeMechanic/v0 + authored skill package contracts",
@@ -99,11 +99,14 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
       state: "unavailable",
       entry: k(
         "https://github.com/hometradescompany-director/trade-hubs",
-        observed("GitHub repository listing 2026-09-19"),
+        observed("GitHub repository inspection 2026-09-20"),
       ),
       contract: u("not-yet-declared"),
-      evidence: [{ source: "GitHub repository exists but is empty", kind: "runtime" }],
-      note: "Custody shell exists. No implementation, release or domain model is inferred.",
+      evidence: [
+        { source: "hometradescompany-director/trade-hubs main@623172d3e255d6e97f03173b622a6dedbf1a285e", kind: "runtime" },
+        { source: "hometradescompany-director/trade-hubs PR #1", kind: "runtime" },
+      ],
+      note: "Repository is initialised on main. PR #1 contains a mergeable property-opportunity spine, but unmerged branch work is not promoted into current product truth.",
     },
     atlasMount: {
       state: "unavailable",
@@ -117,16 +120,19 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     sharedServicesConsumed: [],
     authority: DEFAULT_FEDERATION_AUTHORITY,
     provenance: {
-      attribution: k("Repository custody observed; product shape remains a steward declaration.", observed("GitHub repository listing 2026-09-19")),
+      attribution: k("Repository custody and first implementation branch observed; unmerged work remains candidate state.", observed("GitHub repository inspection 2026-09-20")),
       pseudonymousOnly: true,
       supersedes: [],
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
-    health: u("status-unknown", "An empty repository has no runtime health."),
+    health: u("status-unknown", "Main is initialised, but no released runtime health has been observed."),
     compatibility: u("not-yet-declared"),
     releaseStatus: "not_released",
     lineage: ["Campaign I — ATLAS / virtual production"],
-    uncertainty: ["Repository is empty; implementation, contracts and release boundary remain unobserved."],
+    uncertainty: [
+      "PR #1 is open and mergeable; its branch content is not current mainline truth.",
+      "No released runtime, federation transport, compatibility contract or deployment health has been observed.",
+    ],
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
