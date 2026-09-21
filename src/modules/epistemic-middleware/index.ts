@@ -19,6 +19,12 @@ export {
   MIDDLEWARE_SELF_ENTRY_FRAMEWORK,
 } from "./lib/scoreboard";
 export { assessArtifactStewardship } from "./lib/museum";
+export {
+  assessEvidenceSourceBoundary,
+  type EvidenceSourceBoundaryAssessment,
+  type EvidenceSourceBoundaryInput,
+  type EvidenceSourceClaimKind,
+} from "./lib/source-boundary";
 export { compareScores, type ScoreComparison } from "./lib/replay";
 export {
   OUTCOME_KINDS,
