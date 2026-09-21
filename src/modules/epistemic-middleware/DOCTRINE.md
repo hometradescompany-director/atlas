@@ -63,3 +63,5 @@ returns a judgement about whether a proposition has *earned* its next step.
 `eligible_for_review`. Transports are thin: `src/lib/epistemic-middleware.functions.ts`
 (server fn) and `/api/public/v1/epistemic-score` (gateway-scoped). Neither
 stores, emits, nor mutates anything.
+
+9. **Model failure never becomes authority.** The Q Boundary preserves evidenced observations that do not fit the active model, but it never broadens scope, bypasses permissions, promotes causality, or grants an identity special authority. Irreversible or unauthorised action is held; only reversible observation may continue under already-existing authority. See `mem://doctrine/q-boundary`.
