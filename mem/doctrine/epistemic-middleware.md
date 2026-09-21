@@ -120,3 +120,35 @@ that decides what becomes knowledge must itself remain open to improvement.
 caution against mistaking a beautiful framework for a mature one. No existing
 gate, threshold or confidence formula was altered to accommodate it. Held as a
 candidate under C18, which is itself held.
+
+
+## Adversarial Evidence Boundary amendment (2026-09-21)
+
+Atlas must not require any single provider, institution, archive, platform, model,
+hospital, bank, repository host or state system to be globally trusted.
+
+This amendment extends the existing rule that origin and authority are not
+evidence. It adds a bounded authority rule:
+
+1. A source may be authoritative about **its own bounded system state**.
+2. That authority does not transfer to external reality, unrelated claims,
+   actors, permissions or downstream actions.
+3. Claims extending beyond a source's own state require independent
+   corroboration where consequence warrants it.
+4. Provider prestige, popularity, market power and institutional status carry
+   zero evidentiary weight by themselves.
+5. Important evidence should be content-addressed and independently preserved
+   when feasible, so later mutation or disappearance can be detected.
+6. Contradictions and typed absences are preserved as first-class evidence
+   state; they are never averaged away to manufacture consensus.
+7. A connection is a channel, not an authority grant. A receipt may carry an
+   authority reference without granting that authority to the receiving system.
+
+The implementation is a pure C18 evaluator at
+`src/modules/epistemic-middleware/lib/source-boundary.ts`. It creates no
+registry, storage layer, event stream or second source of truth.
+
+**Doctrine shorthand:** Never ask whether a system is trusted. Ask which bounded
+claim it is authoritative for, what evidence supports that claim, what can
+independently verify it, what contradictions remain, and what happens when the
+source fails.
