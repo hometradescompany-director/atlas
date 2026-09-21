@@ -3,7 +3,7 @@
  *
  * A generic global platform requests four derivatives. It supplies the source,
  * optionally its own detector output, and inspects integrity outcomes. It never
- * needs to know that Atlas exists.
+ * needs to know anything about the host application.
  */
 
 import { planMany, type UniversalPreservationPreview } from "../core/multi-target";

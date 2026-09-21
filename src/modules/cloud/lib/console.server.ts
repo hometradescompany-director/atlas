@@ -370,6 +370,8 @@ export interface GovernedModelInput {
   userContent: string;
   maxOutputTokens: number;
   responseSchema?: Record<string, unknown>;
+  /** Ephemeral multimodal evidence. Never persisted by this layer. */
+  inlineData?: { mimeType: string; dataBase64: string }[];
   attribution: CloudSpendAttribution;
   approvedByHuman?: boolean;
 }
@@ -442,6 +444,7 @@ export async function invokeGovernedModel(supabase: Sb, input: GovernedModelInpu
       temperature: 0.2,
       maxOutputTokens: input.maxOutputTokens,
       ...(input.responseSchema ? { responseSchema: input.responseSchema } : {}),
+      ...(input.inlineData ? { inlineData: input.inlineData } : {}),
       attribution: input.attribution,
       costCeilingAud: settings.vertex_per_request_ceiling_aud,
       ...(input.approvedByHuman !== undefined ? { approvedByHuman: input.approvedByHuman } : {}),

@@ -1,0 +1,33 @@
+name: CropZero evaluation gate
+
+on:
+  push:
+    branches:
+      - cropzero/eval-platform-pilot-2026-09-20
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/cropzero/**"
+      - "src/modules/integration/cropzero/**"
+      - "cropzero/**"
+      - "scripts/cropzero-pack.mjs"
+      - "package.json"
+      - ".github/workflows/cropzero-evaluation.yml"
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run cropzero:test
+      - run: bun run cropzero:pack:dry
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cropzero-evaluation-dry-run
+          path: dist/cropzero-evaluation
+          if-no-files-found: error

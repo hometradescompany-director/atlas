@@ -4,7 +4,7 @@
  *   const plan = cropZero.plan({ source, preservationMap, target, policy });
  *   const result = await renderer.render({ descriptor, image }, plan);
  *
- * No Atlas concepts, no framework, no network.
+ * No host-specific concepts, no framework, no network.
  */
 
 import { capabilities } from "./core/capabilities";

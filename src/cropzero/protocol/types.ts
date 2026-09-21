@@ -245,7 +245,7 @@ export interface TransformResult {
   readonly renderedAt: string;
 }
 
-/** Portable manifest. Contains no pixels, no base64, no Atlas structures. */
+/** Portable manifest. Contains no pixels, no base64, no host-specific structures. */
 export interface DerivativeManifest {
   readonly protocolVersion: ProtocolVersion;
   readonly derivativeId: string;

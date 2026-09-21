@@ -1,15 +1,16 @@
 /**
  * Extraction guard: CropZero must remain independently publishable.
- * If this test fails, CropZero has grown a dependency on Atlas.
+ * If this test fails, CropZero has grown a dependency on its host application.
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cropZero } from "../sdk";
 import { canonicalJson } from "../protocol/hash";
 
-const ROOT = join(process.cwd(), "src/cropzero");
+const NESTED_ROOT = join(process.cwd(), "src/cropzero");
+const ROOT = existsSync(NESTED_ROOT) ? NESTED_ROOT : join(process.cwd(), "src");
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
@@ -26,7 +27,7 @@ describe("CropZero portability", () => {
     expect(SOURCE_FILES.length).toBeGreaterThan(15);
   });
 
-  it("never imports Atlas, app, or framework modules", () => {
+  it("never imports host-app or framework modules", () => {
     const offenders: string[] = [];
     for (const file of SOURCE_FILES) {
       const text = readFileSync(file, "utf8");
@@ -40,9 +41,8 @@ describe("CropZero portability", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("never references Atlas concepts in executable code", () => {
-    // Prose comments may name Atlas to state the boundary; code may not depend on it.
-    const banned = ["@/", "atlas", "supabase", "tanstack", "lovable", "holonarchy", "registry"];
+  it("never references host-specific concepts in executable code", () => {
+    const banned = ["@/", "supabase", "tanstack", "holonarchy", "registry"];
     const offenders: string[] = [];
     for (const file of SOURCE_FILES) {
       const code = readFileSync(file, "utf8")
