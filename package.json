@@ -33,7 +33,8 @@
     "check:protected-migrations": "node scripts/protected-migrations.mjs",
     "test:federation": "vitest run src/contracts/product-federation src/contracts/atlas-snapshot-adapter src/modules/software/__tests__",
     "secrets:census": "node scripts/secret-census.mjs",
-    "test:secrets": "vitest run src/modules/secrets"
+    "test:secrets": "vitest run src/modules/secrets",
+    "test:semantic-invariance": "vitest run src/modules/holonarchy/__tests__/cross-substrate-semantic-invariance.test.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.25",
