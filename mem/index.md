@@ -120,3 +120,13 @@ These are navigation links. They do not rewrite or outrank the doctrine articles
 - [Saint Nick wisdom distribution](mem://doctrine/saint-nick-protocol) — recipient-directed knowledge routing to Holon templates (`src/modules/saint-nick/lib/wisdom.ts`); delivery never promotes a template.
 
 - [Diamond identity split](mem://features/diamond-identity-split) — bounded interface vs deferred runtime expansion; corrective receipt, withheld authorities, HUD/AR standing
+
+## 2026-09-22 doctrine convergence
+
+- [Doctrine convergence pass](mem://changes/DOCTRINE-CONVERGENCE-2026-09-22) -
+  repository/account reconciliation separating governing doctrine,
+  mined-but-unlanded PR work and genuinely missing doctrine. Recovers four
+  candidate amendments into existing owners: bounded initiative (IBA-0),
+  symbolic salience/metaphor decomposition (C18), governance before
+  operationalisation (C16), and transitionability/exit covenant (C14).
+  No new registry, primitive, event store or authority path.

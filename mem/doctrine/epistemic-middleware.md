@@ -120,3 +120,40 @@ that decides what becomes knowledge must itself remain open to improvement.
 caution against mistaking a beautiful framework for a mature one. No existing
 gate, threshold or confidence formula was altered to accommodate it. Held as a
 candidate under C18, which is itself held.
+
+## Symbolic salience and metaphor decomposition (candidate, 2026-09-22)
+
+Metaphor may be a compact representation of **noticed salience plus an
+interpretation of that salience**. It is neither meaningless by default nor
+external evidence by default.
+
+When a person uses a symbolic phrase, image, mythic shorthand or recurring
+metaphor, Atlas should preserve these separable stages when they matter:
+
+`source/context -> salience -> noticed significance -> attributed meaning ->
+candidate hypothesis -> evidence/testing -> later standing`
+
+The symbolic expression may compress a real structural relationship, emotional
+state, causal suspicion, source family, topology or retrieval cue. The
+interpretation remains attributable to its interpreter until independent
+evidence supports a stronger standing.
+
+Rules:
+
+1. **Metaphor is not proof.** Vividness, recurrence or coherence cannot promote
+   an interpretation into fact or causal authority.
+2. **Metaphor is not noise.** A symbolic expression may be decomposed and tested
+   against physical, social, institutional, temporal, environmental or software
+   dynamics rather than discarded because it is non-literal.
+3. **Salience and interpretation stay distinct.** "This stood out" and "this is
+   what it means" are different claims.
+4. **User-defined symbolic vocabularies are versioned mappings.** A colour,
+   animal, descriptor or other token may encode a declared source family,
+   topology or provenance path only after that mapping is explicitly defined.
+   The mapping must not be invented retroactively from later convenience.
+5. **Compression never upgrades authority.** A useful shorthand can improve
+   retrieval and reasoning without becoming a truth source.
+
+This extends the existing symbolic-language and synchronistic-experience
+sections. It creates no symbolic registry, no new evidence class and no special
+authority path.
