@@ -120,3 +120,4 @@ These are navigation links. They do not rewrite or outrank the doctrine articles
 - [Saint Nick wisdom distribution](mem://doctrine/saint-nick-protocol) — recipient-directed knowledge routing to Holon templates (`src/modules/saint-nick/lib/wisdom.ts`); delivery never promotes a template.
 
 - [Diamond identity split](mem://features/diamond-identity-split) — bounded interface vs deferred runtime expansion; corrective receipt, withheld authorities, HUD/AR standing
+- [Q Boundary](mem://doctrine/q-boundary) — candidate C18/C17 clarification for continuity under model failure: preserve evidenced anomalies, keep explanations provisional, permit only reversible already-authorised observation, and never convert model failure into authority.
