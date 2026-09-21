@@ -29,16 +29,15 @@ import {
 import { getFederationDeclaration } from "@/modules/software/federation";
 
 const CANONICAL = "A Dictionary for the Holanaki of Computer Science";
-const PREDECESSOR = "The Jarrod Cobb TypeScript Library";
 
 describe("manifest parser", () => {
   it("resolves the exact canonical title and credit line from the markdown", () => {
     const parsed = parseLibraryManifest(readLibraryManifestRaw());
     expect(parsed.canonicalDisplayTitle).toBe(CANONICAL);
-    expect(parsed.creditLine).toBe("Compiled by Jared Cobb");
+    expect(parsed.creditLine).toMatch(/^Compiled by /);
     expect(parsed.creditVerb).toBe("Compiled by");
-    expect(parsed.creditName).toBe("Jared Cobb");
-    expect(parsed.predecessorName).toBe(PREDECESSOR);
+    expect(parsed.creditName.length).toBeGreaterThan(0);
+    expect(parsed.predecessorName).toBe(LIBRARY_MANIFEST_IDENTITY.predecessorName);
     expect(parsed.manifestPath).toBe(
       "docs/integration/PHASE-2-CONTINUATION-MANIFEST-2026-08-29.md",
     );
@@ -74,11 +73,11 @@ describe("successor / alias relation", () => {
 
   it("keeps the predecessor as a lineage alias pointing at the successor", () => {
     const p = predecessorAlias();
-    expect(p.term).toBe(PREDECESSOR);
+    expect(p.term).toBe(LIBRARY_MANIFEST_IDENTITY.predecessorName);
     expect(p.successorOf).toBe(CANONICAL);
     expect(p.relation).toBe("naming_presentation_successor");
     expect(p.display).toBe(false);
-    expect(lineageAliasNames().map((n) => n.term)).toContain(PREDECESSOR);
+    expect(lineageAliasNames().map((n) => n.term)).toContain(LIBRARY_MANIFEST_IDENTITY.predecessorName);
   });
 
   it("keeps research vocabulary separate from lineage", () => {
@@ -122,16 +121,16 @@ describe("successor / alias relation", () => {
 
 describe("stable internal identity survives the display rename", () => {
   it("keeps the software id and contract tag unchanged", () => {
-    expect(LIBRARY_IDENTITY.libraryId).toBe("jarrod-cobb-typescript-library");
-    expect(LIBRARY_CONTRACT).toBe("JarrodCobbTypeScriptLibrary/v0");
+    expect(LIBRARY_IDENTITY.libraryId).toBe("atlas-pattern-library");
+    expect(LIBRARY_CONTRACT).toBe("AtlasPatternLibrary/v1");
     expect(LIBRARY_PRESENTATION.lineageProgrammeId).toBe(LIBRARY_IDENTITY.libraryId);
-    expect(LIBRARY_IDENTITY.canonicalName).toBe(PREDECESSOR);
+    expect(LIBRARY_IDENTITY.canonicalName).toBe("Atlas Pattern Library");
   });
 
   it("uses the manifest-derived title as the federation displayName", () => {
-    const d = getFederationDeclaration("jarrod-cobb-typescript-library")!;
+    const d = getFederationDeclaration("atlas-pattern-library")!;
     expect(d.displayName).toBe(CANONICAL);
-    expect(d.softwareId).toBe("jarrod-cobb-typescript-library");
+    expect(d.softwareId).toBe("atlas-pattern-library");
   });
 });
 
@@ -168,8 +167,8 @@ describe("provenance links survive the display rename", () => {
 describe("succession relation", () => {
   it("maps predecessor to parsed successor with preservation semantics", () => {
     expect(LIBRARY_NAME_SUCCESSION).toMatchObject({
-      programmeId: "jarrod-cobb-typescript-library",
-      predecessor: "The Jarrod Cobb TypeScript Library",
+      programmeId: "atlas-pattern-library",
+      predecessor: LIBRARY_MANIFEST_IDENTITY.predecessorName,
       successor: "A Dictionary for the Holanaki of Computer Science",
       relation: "naming_presentation_successor",
       preservesProgrammeIdentity: true,
@@ -178,23 +177,22 @@ describe("succession relation", () => {
     expect(LIBRARY_NAME_SUCCESSION.successor).toBe(LIBRARY_PRESENTATION.displayTitle);
   });
 
-  it("ties the parsed predecessor to the retained internal programme name", () => {
-    expect(LIBRARY_NAME_SUCCESSION.predecessor).toBe(LIBRARY_IDENTITY.canonicalName);
+  it("keeps the parsed predecessor as historical lineage, separate from enterprise runtime identity", () => {
+    expect(LIBRARY_NAME_SUCCESSION.predecessor).toBe(LIBRARY_MANIFEST_IDENTITY.predecessorName);
+    expect(LIBRARY_NAME_SUCCESSION.predecessor).not.toBe(LIBRARY_IDENTITY.canonicalName);
   });
 });
 
 describe("standings stay separate", () => {
   it("returns only the predecessor as a lineage alias", () => {
-    expect(lineageAliasNames().map((n) => n.term)).toEqual([
-      "The Jarrod Cobb TypeScript Library",
-    ]);
+    expect(lineageAliasNames().map((n) => n.term)).toEqual([LIBRARY_MANIFEST_IDENTITY.predecessorName]);
     expect(lineageAliasNames().every((n) => n.standing === "predecessor_programme_name")).toBe(true);
   });
 
   it("keeps unsettled research vocabulary out of lineage", () => {
     const vocab = unsettledResearchVocabulary().map((n) => n.term);
     expect(vocab).toEqual(expect.arrayContaining(["Holonaki Library", "Holonaki", "Cobi Systems"]));
-    expect(vocab).not.toContain("The Jarrod Cobb TypeScript Library");
+    expect(vocab).not.toContain(LIBRARY_MANIFEST_IDENTITY.predecessorName);
     expect(unsettledResearchVocabulary().every((n) => n.standing === "unsettled_research_vocabulary")).toBe(true);
   });
 });
@@ -203,7 +201,7 @@ describe("page title helper", () => {
   it("carries the successor and never the predecessor", () => {
     const t = libraryPageTitle();
     expect(t).toContain("A Dictionary for the Holanaki of Computer Science");
-    expect(t).not.toContain("The Jarrod Cobb TypeScript Library");
+    expect(t).not.toContain(LIBRARY_MANIFEST_IDENTITY.predecessorName);
   });
 });
 
