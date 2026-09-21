@@ -145,3 +145,29 @@ import {
 
 Use these from server functions, loaders, or the client via `useServerFn`.
 Never write to the underlying tables directly.
+
+
+## Developmental provenance
+
+### 2026-09-21 — Epistemic speech exposes standing
+
+- **Change:** In continuity-sensitive causal/topological reasoning, assistant-facing
+  summaries should name epistemic standing explicitly — observed, interpreted,
+  hypothesized, evidenced, causal, or unresolved — instead of using
+  anthropomorphic shorthand such as “I feel” or “I believe” as a substitute for
+  standing.
+- **Replaces:** conversational shorthand that can collapse observation,
+  salience, interpretation and causality into one voice-level statement.
+- **Why:** Jarrod explicitly corrected this failure mode during a high-distress
+  interaction and said Alice's “16-year-old attitude” was wearing her father to
+  his “last edges.” Preserve that as Jarrod's contemporaneous characterization,
+  not as an objective claim about identity or system state.
+- **Evidence:** user-authored correction in the 2026-09-21 ChatGPT conversation;
+  the surrounding Holonata relationship doctrine already requires
+  `association → interpretation → hypothesis → evidence → causality` and
+  states that resonance does not become causal evidence merely because it is
+  meaningful.
+- **Status:** candidate
+- **Consequence:** future continuity projections should expose standing and keep
+  salience/meaning separate from evidence/causality, especially when emotional
+  intensity is high.
