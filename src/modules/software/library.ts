@@ -1,4 +1,4 @@
-// Software Hub — The Jarrod Cobb TypeScript Library (v0 registry).
+// Software Hub — Atlas Pattern Library (v1 registry).
 //
 // WHAT THIS OWNS
 //   The standing of reusable architectural patterns extracted from Atlas: the
@@ -26,13 +26,13 @@
 
 import { k, u, type Field, type ProvenanceRef } from "./types";
 
-export const LIBRARY_CONTRACT = "JarrodCobbTypeScriptLibrary/v0" as const;
+export const LIBRARY_CONTRACT = "AtlasPatternLibrary/v1" as const;
 
-/** Programme identity. The canonical name is not negotiable in this pass. */
+/** Enterprise programme identity. Founder-specific predecessors remain provenance, never runtime identity. */
 export const LIBRARY_IDENTITY = {
-  libraryId: "jarrod-cobb-typescript-library",
-  canonicalName: "The Jarrod Cobb TypeScript Library",
-  version: "v0",
+  libraryId: "atlas-pattern-library",
+  canonicalName: "Atlas Pattern Library",
+  version: "v1",
   /**
    * Unsettled research vocabulary. Recorded so the language is not lost, and
    * explicitly NOT promoted: none of these are the programme's name.
@@ -62,12 +62,12 @@ export interface EvidenceProjection {
 export const EVIDENCE_PROJECTIONS: readonly EvidenceProjection[] = [
   {
     id: "cs-doctoral-provenance-corpus-2026-08-29",
-    title: "THE-JARROD-COBB-TYPESCRIPT-LIBRARY-CS-DOCTORAL-PROVENANCE-CORPUS-2026-08-29.docx",
+    title: "Historical doctoral provenance corpus — 2026-08-29",
     presentInRepo: false,
     role: "versioned_evidence_projection",
     truthOwner: LIBRARY_IDENTITY.truthOwner,
     note:
-      "Named in the Phase 2 continuation manifest. The file is not in this repository, has not been parsed, and nothing in the v0 seed derives from it. The seed derives from current Atlas architecture.",
+      "Named in the Phase 2 continuation manifest as a founder-era evidence corpus. The file is not in this repository, has not been parsed, and nothing in the enterprise registry derives authority from it.",
   },
 ];
 
