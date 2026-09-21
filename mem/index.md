@@ -30,6 +30,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Preserve developmental provenance during incubation:** record major transitions (rename/merge/split/remove, doctrine in/out, posture change) where the decision lives. Never exhaustive logging; documentation must never block development.
 
 **Stewarded Contribution (C19, approved Policy amendment; authority begins on human merge):** Contribute the learning. Retain the livelihood. Price is not permission; access is not ownership; contribution is not assignment. Every grant separates ownership, access, copying, modification, integration, redistribution, commercialisation, AI/data use, provenance, confidentiality and exit. No silent opt-in, opt-out or assignment. See mem://doctrine/stewarded-contribution.
+**Procedural Burden & Handoff Continuity (candidate, 2026-09-21):** Human time is not the default latency buffer; machine-compatible waiting/polling/retry/state carriage are separated from human identity/consent/judgement/legal gates. Sent != received != accepted != acted != outcome. Administrative categories are projections, and an empty task list does not close an expected external transition. See mem://doctrine/procedural-burden-handoff-continuity.
 
 **Atlas is compiled at Release 1 (2026-08-09).** C17 and C18 are ratified; the seven open contradictions are carried forward as declared `unresolved`, never as settled answers. Deferred seeds stay deferred — Hello, World was necessary, not sufficient. See mem://doctrine/compilation-release-1.
 

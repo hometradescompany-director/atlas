@@ -340,3 +340,74 @@ export interface RepresentationAssessment {
   missing: UncertaintyField[];
   reason: string;
 }
+
+
+// ------------------------------------------------ procedural continuity
+
+export interface ProceduralBurdenInput {
+  process: string;
+  machineCanWait?: boolean;
+  machineCanPoll?: boolean;
+  machineCanRetry?: boolean;
+  machineCanCarryState?: boolean;
+  requiresHumanIdentity?: boolean;
+  requiresHumanConsent?: boolean;
+  requiresHumanJudgement?: boolean;
+  legallyRequiresHumanPresence?: boolean;
+  humanWaitMinutes?: number;
+  repeatedHumanContacts?: number;
+  administrativeCategoryMatchesReality?: boolean;
+  expectedCallbackOverdue?: boolean;
+  nextOwnerKnown?: boolean;
+}
+
+export interface ProceduralBurdenAssessment {
+  process: string;
+  machineDelegable: boolean;
+  delegableOperations: Array<"wait" | "poll" | "retry" | "carry_state">;
+  humanPresenceRequired: boolean;
+  humanGates: Array<"identity_verification" | "consent" | "irreducible_judgement" | "legal_requirement">;
+  projectionMismatch: boolean;
+  orphanedExpectedEvent: boolean;
+  requiresFollowUp: boolean;
+  burdenFlags: string[];
+  humanTimeAtRiskMinutes: number;
+  reason: string;
+}
+
+export type HandoffDisposition = "accepted" | "declined" | "redirected" | "unknown";
+
+export interface HandoffContinuityInput {
+  handoff: string;
+  sent?: boolean;
+  senderMarkedComplete?: boolean;
+  received?: boolean;
+  acknowledged?: boolean;
+  disposition?: HandoffDisposition;
+  actionCompleted?: boolean;
+  outcomeObserved?: boolean;
+  expectedByPassed?: boolean;
+  nextOwnerKnown?: boolean;
+}
+
+export type HandoffContinuityStatus =
+  | "not_started"
+  | "in_transit"
+  | "unacknowledged"
+  | "accepted_pending_action"
+  | "redirected_pending_owner"
+  | "handoff_resolved_objective_open"
+  | "stalled"
+  | "closed";
+
+export interface HandoffContinuityAssessment {
+  handoff: string;
+  status: HandoffContinuityStatus;
+  responsibilityTransferred: boolean;
+  handoffClosed: boolean;
+  objectiveClosed: boolean;
+  localCompletionOnly: boolean;
+  requiresFollowUp: boolean;
+  flags: string[];
+  reason: string;
+}
