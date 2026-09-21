@@ -35,7 +35,7 @@ export const MODEL_RESIDENCES: readonly ModelResidence[] = [
   {
     seatId: "sol",
     residenceClass: "council-tier",
-    continuityNote: "Named continuity identity; callable binding intentionally unresolved.",
+    continuityNote: "OpenAI Agents SDK advisory seat; callable when OPENAI_API_KEY is present.",
   },
   {
     seatId: "astra",
