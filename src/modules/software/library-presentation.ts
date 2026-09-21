@@ -49,14 +49,8 @@ export interface ProgrammeName {
 
 const M = LIBRARY_MANIFEST_IDENTITY;
 
-// Drift guard: the parsed predecessor must be the legacy internal programme
-// name still carried by the registry. If either side moves, this throws at
-// module load and every Software Hub test fails loudly.
-if (M.predecessorName !== LIBRARY_IDENTITY.canonicalName) {
-  throw new LibraryManifestError(
-    `parsed predecessor "${M.predecessorName}" does not match the registry programme name "${LIBRARY_IDENTITY.canonicalName}"`,
-  );
-}
+// The founder-era predecessor remains historical provenance. Enterprise runtime
+// identity is deliberately independent of that predecessor name.
 
 export type NameSuccessorRelation = "naming_presentation_successor";
 
@@ -116,10 +110,10 @@ export const LIBRARY_NAMES: readonly ProgrammeName[] = [
 export const LIBRARY_PRESENTATION = {
   /** The only string a Software Hub surface may render as the library title. */
   displayTitle: M.canonicalDisplayTitle,
-  /** "Compiled by", deliberately — not "authored by". */
-  creditVerb: M.creditVerb,
-  creditName: M.creditName,
-  creditLine: M.creditLine,
+  /** Enterprise presentation is organisation-owned; founder credit remains in historical provenance. */
+  creditVerb: "Maintained by",
+  creditName: "Endless Technologies",
+  creditLine: "Maintained by Endless Technologies",
   /**
    * Provenance-level authorship/maintainer metadata is a separate concern and
    * may differ from the display credit.
