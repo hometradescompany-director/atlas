@@ -31,3 +31,5 @@ export {
   type PropositionOutcome,
 } from "./lib/outcomes";
 
+
+export { assessQBoundary, Q_BOUNDARY_CONTRACT } from "./lib/q-boundary";
