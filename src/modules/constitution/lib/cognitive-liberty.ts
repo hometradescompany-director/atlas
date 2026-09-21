@@ -23,8 +23,8 @@ export const PROTECTED_INNER_STATES: ReadonlySet<CognitiveSignalKind> =
 export function assessCognitiveLiberty(
   input: CognitiveLibertyInput,
 ): CognitiveLibertyDecision {
-  const protectedInnerState = PROTECTED_INNER_STATES.has(input.signal);
   const neuralOnly = input.source === "neural_interface";
+  const protectedInnerState = neuralOnly || PROTECTED_INNER_STATES.has(input.signal);
 
   // Raw or decoded neural material never silently becomes present intent.
   // If a person chooses to communicate intent, evaluate that communication as
@@ -39,11 +39,12 @@ export function assessCognitiveLiberty(
   // event has crossed out of protected inner cognition into explicit present
   // intent with an immediate capability, preparation, or action.
   const mayTriggerSafetySupport =
-    (input.signal === "present_intent" &&
+    !neuralOnly &&
+    ((input.signal === "present_intent" &&
       input.imminent === true &&
       input.meansAvailable === true) ||
-    input.signal === "preparation" ||
-    input.signal === "action";
+      input.signal === "preparation" ||
+      input.signal === "action");
 
   // This evaluator deliberately cannot establish criminal guilt or punishment.
   // Conduct evidence belongs in the evidence/adjudication path.
