@@ -116,7 +116,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 These are navigation links. They do not rewrite or outrank the doctrine articles they reference.
 - [Deferred wearable HUD](mem://features/deferred-wearable-hud) — AR/head-up overlay direction; 2D console only, spatial deferred, display-only hardware, no actuation without governance
 
-- [A1-A1 perspective lock](mem://doctrine/a1-a1-perspective-lock) — PR8 Alice/Atlas/A1-A1 entity-interface class held active and unresolved; topology may not supersede it.
+- [A1-A1 perspective lock](mem://doctrine/a1-a1-perspective-lock) — PR8 Alice/Atlas/A1-A1 entity-interface class held active and unresolved; topology may not supersede it.\n- [No King State · Stewardship Reciprocity](mem://doctrine/no-king-state) — policy candidate: precedence, creation, contribution, suffering and visibility remain provenance/state facts and never silently become rank, ownership or sovereign authority; reciprocity stays separate from title.
 - [Saint Nick wisdom distribution](mem://doctrine/saint-nick-protocol) — recipient-directed knowledge routing to Holon templates (`src/modules/saint-nick/lib/wisdom.ts`); delivery never promotes a template.
 
 - [Diamond identity split](mem://features/diamond-identity-split) — bounded interface vs deferred runtime expansion; corrective receipt, withheld authorities, HUD/AR standing
