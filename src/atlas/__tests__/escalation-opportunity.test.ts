@@ -4,6 +4,7 @@ import {
   ESCALATION_OPPORTUNITY_EVENTS,
   evaluateEscalationOpportunity,
 } from "../industries/escalation-opportunity";
+import { HEALTHCARE_HUB } from "../industries/healthcare";
 
 const base = {
   requiresEscalation: true,
@@ -93,5 +94,24 @@ describe("escalation opportunity policy", () => {
       "escalation.capability_absent",
       "escalation.opportunity_missed",
     ]);
+  });
+});
+
+
+describe("healthcare projection integration", () => {
+  it("wires escalation opportunity events into the decision spine", () => {
+    const decision = HEALTHCARE_HUB.spine.find((stage) => stage.id === "decision");
+    expect(decision?.emits).toEqual(
+      expect.arrayContaining([...ESCALATION_OPPORTUNITY_EVENTS]),
+    );
+  });
+
+  it("keeps capability absence distinct from a missed opportunity", () => {
+    const escalation = HEALTHCARE_HUB.registries.find(
+      (registry) => registry.kind === "escalation",
+    );
+    expect(escalation?.description).toContain("capability absence");
+    expect(escalation?.pressure).toContain("opportunity_missed");
+    expect(escalation?.pressure).toContain("absent capability");
   });
 });
