@@ -28,13 +28,9 @@ jobs:
           ref: ${{ env.TARGET_SHA }}
           fetch-depth: 1
 
-      - uses: actions/setup-node@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 22
-          cache: npm
-
-      - name: Install exact lockfile
-        run: npm ci
+          bun-version: latest
 
       - name: Record runner and source identity
         shell: bash
@@ -48,9 +44,19 @@ jobs:
             echo "runner_name=${RUNNER_NAME}"
             echo "runner_os=${RUNNER_OS}"
             echo "runner_arch=${RUNNER_ARCH}"
-            echo "node=$(node --version)"
-            echo "npm=$(npm --version)"
+            echo "bun=$(bun --version)"
           } | tee retained-evidence/run-metadata.txt
+
+      - name: Install exact Bun lockfile
+        shell: bash
+        run: |
+          set +e
+          printf '%s\n' 'bun install --frozen-lockfile' > retained-evidence/install.command.txt
+          bun install --frozen-lockfile > retained-evidence/install.log 2>&1
+          code=$?
+          printf '%s\n' "$code" > retained-evidence/install.exit-code.txt
+          cat retained-evidence/install.log
+          exit $code
 
       - name: Run retained verification commands
         shell: bash
@@ -67,16 +73,16 @@ jobs:
           }
 
           failed=0
-          run_cmd tenancy npx vitest run src/modules/tenancy/__tests__/tenancy.test.ts || failed=1
-          run_cmd fixture_ingestion npx vitest run src/modules/tenancy/__tests__/fixture-ingestion.test.ts || failed=1
-          run_cmd identity_integrity npx vitest run src/modules/tenancy/__tests__/identity-integrity.test.ts || failed=1
-          run_cmd fail_closed_scope npx vitest run src/modules/tenancy/__tests__/fail-closed-scope.test.ts || failed=1
-          run_cmd polymorphic_isolation npx vitest run src/modules/tenancy/__tests__/polymorphic-isolation.test.ts || failed=1
-          run_cmd tenant_isolation npx vitest run src/modules/tenancy/__tests__/tenant-isolation.test.ts || failed=1
-          run_cmd migrations npm run check:protected-migrations || failed=1
-          run_cmd typecheck npx tsc --noEmit || failed=1
-          run_cmd build npm run build || failed=1
-          run_cmd full_suite npm test || failed=1
+          run_cmd tenancy bunx vitest run src/modules/tenancy/__tests__/tenancy.test.ts || failed=1
+          run_cmd fixture_ingestion bunx vitest run src/modules/tenancy/__tests__/fixture-ingestion.test.ts || failed=1
+          run_cmd identity_integrity bunx vitest run src/modules/tenancy/__tests__/identity-integrity.test.ts || failed=1
+          run_cmd fail_closed_scope bunx vitest run src/modules/tenancy/__tests__/fail-closed-scope.test.ts || failed=1
+          run_cmd polymorphic_isolation bunx vitest run src/modules/tenancy/__tests__/polymorphic-isolation.test.ts || failed=1
+          run_cmd tenant_isolation bunx vitest run src/modules/tenancy/__tests__/tenant-isolation.test.ts || failed=1
+          run_cmd migrations bun run check:protected-migrations || failed=1
+          run_cmd typecheck bunx tsc --noEmit || failed=1
+          run_cmd build bun run build || failed=1
+          run_cmd full_suite bun run test || failed=1
           exit $failed
 
       - name: Upload retained evidence
