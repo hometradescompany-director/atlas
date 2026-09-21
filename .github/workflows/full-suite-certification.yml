@@ -27,8 +27,4 @@ jobs:
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
       - name: Run complete unit and contract suite
-        run: bun run test
-      - name: Build production application
-        env:
-          NODE_OPTIONS: --max-old-space-size=4096
-        run: bun run build
+        run: bun run ci
