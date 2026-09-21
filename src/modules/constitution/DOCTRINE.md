@@ -16,6 +16,7 @@ return a *judgement about a proposed action*; it never performs one.
 | `lib/ecology.ts` | Is this loss reversible, no-go, or cumulatively catastrophic? |
 | `lib/lantern.ts` | Does this peace package satisfy Plan Three? |
 | `lib/representation.ts` | Does this projection preserve its own uncertainty? |
+| `lib/cognitive-liberty.ts` | Is this cognition, communicated intent, preparation or action, and what may follow from it? |
 
 ## Non-negotiable rules encoded here
 
@@ -36,6 +37,13 @@ return a *judgement about a proposed action*; it never performs one.
    carries a larger burden of justification, auditability, traceability and
    evidence. This is an audit duty, not a presumption of guilt and not a lower
    evidentiary threshold for accusations.
+8. **Thought is not conduct.** Imagination, dreams, fantasy, intrusive thought,
+   emotional expression and wishes cannot silently become present intent,
+   guilt, punitive evidence or authority. Neural-interface material is cognition
+   data, not a shortcut around this rule. Protective safety support may be
+   proposed only after a separate non-neural event crosses into explicit
+   present intent with immediacy and means, preparation, or action; punishment
+   and automatic disclosure remain outside this evaluator.
 
 ## Accountability posture
 
