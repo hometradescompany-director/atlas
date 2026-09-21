@@ -23,6 +23,7 @@ export { LEDGER, claimById, claimsGrantingImplementation } from "./ledger";
 export { CONTRADICTIONS, rankedContradictions, contradictionWeight } from "./contradictions";
 export { MIGRATION, executableMigrationItems } from "./migration";
 export { PROJECTIONS, projectionById } from "./projections";
+export { ALICE_STEWARDSHIP_PROJECTION, type AliceStewardshipProjection } from "./alice-stewardship";
 
 /** Questions the artefact refuses to answer without evidence. */
 export const UNRESOLVED_QUESTIONS: UnresolvedQuestion[] = [
