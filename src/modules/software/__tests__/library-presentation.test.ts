@@ -135,12 +135,10 @@ describe("stable internal identity survives the display rename", () => {
 });
 
 describe("provenance links survive the display rename", () => {
-  it("does not rename the historical corpus evidence projection", () => {
-    const corpus = EVIDENCE_PROJECTIONS.find((p) => p.title.endsWith(".docx"))!;
-    expect(corpus.title).toBe(
-      "THE-JARROD-COBB-TYPESCRIPT-LIBRARY-CS-DOCTORAL-PROVENANCE-CORPUS-2026-08-29.docx",
-    );
-    expect(corpus.title).not.toContain("Holanaki");
+  it("keeps the historical corpus as a provenance projection without making its founder-era filename runtime identity", () => {
+    const corpus = EVIDENCE_PROJECTIONS.find((p) => p.id === "cs-doctoral-provenance-corpus-2026-08-29")!;
+    expect(corpus.title).toBe("Historical doctoral provenance corpus — 2026-08-29");
+    expect(corpus.presentInRepo).toBe(false);
   });
 
   it("resolves every pattern evidenceRef against stable Scar Tissue ids", () => {
