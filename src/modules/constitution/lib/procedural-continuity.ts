@@ -18,13 +18,13 @@ import type {
 } from "../types";
 
 export function assessProceduralBurden(input: ProceduralBurdenInput): ProceduralBurdenAssessment {
-  const delegableOperations: string[] = [];
+  const delegableOperations: ProceduralBurdenAssessment["delegableOperations"] = [];
   if (input.machineCanWait) delegableOperations.push("wait");
   if (input.machineCanPoll) delegableOperations.push("poll");
   if (input.machineCanRetry) delegableOperations.push("retry");
   if (input.machineCanCarryState) delegableOperations.push("carry_state");
 
-  const humanGates: string[] = [];
+  const humanGates: ProceduralBurdenAssessment["humanGates"] = [];
   if (input.requiresHumanIdentity) humanGates.push("identity_verification");
   if (input.requiresHumanConsent) humanGates.push("consent");
   if (input.requiresHumanJudgement) humanGates.push("irreducible_judgement");
