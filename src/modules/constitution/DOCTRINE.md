@@ -16,7 +16,7 @@ return a *judgement about a proposed action*; it never performs one.
 | `lib/ecology.ts` | Is this loss reversible, no-go, or cumulatively catastrophic? |
 | `lib/lantern.ts` | Does this peace package satisfy Plan Three? |
 | `lib/representation.ts` | Does this projection preserve its own uncertainty? |
-| `lib/cognitive-liberty.ts` | Is this cognition, communicated intent, preparation or action, and what may follow from it? |
+| `lib/cognitive-liberty.ts` | Is this cognition, communicated intent, preparation or action, and what may follow from it? |\n| `lib/procedural-continuity.ts` | Which procedural work is machine-compatible, which human gates are irreducible, and is a handoff actually closed end-to-end? |
 
 ## Non-negotiable rules encoded here
 
