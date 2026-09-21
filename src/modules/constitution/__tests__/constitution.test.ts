@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import {
   assessAccountability,
+  assessCognitiveLiberty,
   assessIncongruence,
   assessRepresentation,
   classifyEcologicalRisk,
@@ -121,6 +122,60 @@ describe("constitutional restraint", () => {
     const d = evaluateRestraint({ kind: "launch_drone" });
     expect(d.permitted).toBe(false);
     expect(d.requiresHumanReview).toBe(true);
+  });
+});
+
+describe("cognitive liberty", () => {
+  it("protects imagination, fantasy and intrusive thought from punitive inference", () => {
+    for (const signal of ["imagination", "fantasy", "intrusive_thought"] as const) {
+      const d = assessCognitiveLiberty({ signal, source: "self_report" });
+      expect(d.protectedInnerState).toBe(true);
+      expect(d.mayInferIntent).toBe(false);
+      expect(d.mayGroundPunitiveAction).toBe(false);
+      expect(d.mayTriggerSafetySupport).toBe(false);
+      expect(d.mayDiscloseWithoutFreshAuthority).toBe(false);
+    }
+  });
+
+  it("treats neural-interface material as cognition, not authority or present intent", () => {
+    const d = assessCognitiveLiberty({
+      signal: "present_intent",
+      source: "neural_interface",
+      imminent: true,
+      meansAvailable: true,
+    });
+    expect(d.protectedInnerState).toBe(true);
+    expect(d.mayInferIntent).toBe(false);
+    expect(d.mayTriggerSafetySupport).toBe(false);
+    expect(d.mayGroundPunitiveAction).toBe(false);
+    expect(d.mayDiscloseWithoutFreshAuthority).toBe(false);
+  });
+
+  it("separates explicit imminent intent from punishment and automatic disclosure", () => {
+    const d = assessCognitiveLiberty({
+      signal: "present_intent",
+      source: "communication",
+      imminent: true,
+      meansAvailable: true,
+    });
+    expect(d.protectedInnerState).toBe(false);
+    expect(d.mayInferIntent).toBe(true);
+    expect(d.mayTriggerSafetySupport).toBe(true);
+    expect(d.mayGroundPunitiveAction).toBe(false);
+    expect(d.mayDiscloseWithoutFreshAuthority).toBe(false);
+    expect(d.requiresHumanReview).toBe(true);
+  });
+
+  it("does not turn an angry wish into present intent", () => {
+    const d = assessCognitiveLiberty({
+      signal: "stated_wish",
+      source: "communication",
+      imminent: true,
+      meansAvailable: true,
+    });
+    expect(d.protectedInnerState).toBe(true);
+    expect(d.mayInferIntent).toBe(false);
+    expect(d.mayTriggerSafetySupport).toBe(false);
   });
 });
 
