@@ -9,6 +9,7 @@
 
 import { COUNCIL_SEATS, resolveSeatStatus } from "./seats";
 import type { CouncilSeat, CouncilSeatId, SeatStatus } from "./types";
+import { callOpenAICouncilSeat } from "./openai-agents.server";
 
 /** Names only. Presence, never value. */
 export function envPresence(seats: readonly CouncilSeat[] = COUNCIL_SEATS): Record<string, boolean> {
@@ -141,13 +142,28 @@ export async function invokeSeat(status: SeatStatus, prompt: string): Promise<Se
     };
   }
   const model = status.seat.binding.model;
-  if (model.kind !== "known") {
+  const provider = status.seat.binding.provider;
+  if (model.kind !== "known" || provider.kind !== "known") {
     return {
       outcome: "failed",
       text: "",
-      evidence: ["refused before transport: no model bound"],
+      evidence: ["refused before transport: provider/model binding incomplete"],
       latencyMs: 0,
     };
   }
-  return callGateway(model.value, status.seat.id, prompt);
+
+  if (provider.value === "OpenAI") {
+    return callOpenAICouncilSeat(status.seat.id, prompt);
+  }
+
+  if (provider.value === "Lovable AI Gateway") {
+    return callGateway(model.value, status.seat.id, prompt);
+  }
+
+  return {
+    outcome: "failed",
+    text: "",
+    evidence: [`refused before transport: unsupported provider ${provider.value}`],
+    latencyMs: 0,
+  };
 }
