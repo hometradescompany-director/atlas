@@ -15,6 +15,7 @@ export const HUMAN_AGENCY_GUARANTEES = [
   "portable-exit",
   "provider-choice",
   "observation-not-authority",
+  "cognitive-liberty",
   "purpose-bound-personalization",
 ] as const;
 
