@@ -44,7 +44,7 @@ Compatibility-only repositories may expose `test:bun` / `check:bun` until a comm
 | Skills Foundry | native | `bun.lock` committed | frozen install + Bun-first validators |
 | Diamond Security Suite | native | `bun.lock` committed | frozen install + repo-owned aggregate CI |
 | HomeFlow | native | `bun.lock` committed | frozen install + repo-owned aggregate CI |
-| Swarm Home Hub | compatibility | Bun lock not committed at sprint start | additive Bun lane; npm lane retained |
+| Swarm Home Hub | native | `bun.lock` generated from green run and committed | frozen Bun CI + Bun demo smoke + npm advisory witness |
 | Media Forge | compatibility | Bun lock not committed at sprint start | additive Bun core lane |
 | Trade Hubs | compatibility | Bun lock not committed at sprint start | Bun-native PR verification; reproducibility claim withheld |
 
@@ -86,3 +86,14 @@ fragmented runner dialects
 The target is not “Bun everywhere because Bun is fashionable.”
 
 The target is **one fast, legible verification language without collapsing repository boundaries**.
+
+
+## 2026-09-21 execution-gate observation
+
+During this sprint, pull-request workflows in the private repositories Atlas, Skills Foundry, Diamond Security Suite, HomeFlow, Media Forge, and Trade Hubs were created and then failed within roughly 3–4 seconds. The GitHub connector returned job objects with `steps: null` and `logs_url: null`.
+
+This standing is **runner/execution gate; repository code not exercised by those runs**.
+
+The exact account/platform cause is not established from the available GitHub surface. Do not relabel these runs as test failures, build failures, Bun failures, or product failures until workflow steps actually execute.
+
+By contrast, the public Swarm Home Hub repository executed its workflows normally. Its Bun compatibility proof, generated lockfile, frozen-lock Bun CI, legacy CI witness, and Bun-powered demo smoke all passed before merge.
