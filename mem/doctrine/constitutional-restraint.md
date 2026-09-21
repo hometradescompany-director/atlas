@@ -200,3 +200,44 @@ Ratified as **Policy**. No new primitive. No schema in this slice.
 - Does not score human worth.
 - Does not take autonomous action of any kind.
 - Does not decide who a delegate, defendant or beneficiary is.
+
+## Governance before operationalisation (candidate, 2026-09-22)
+
+For high-consequence and dual-use domains, **discovery, capability and
+operational permission are separate states**.
+
+The general transition is:
+
+`observe/research -> model -> bounded simulation -> capability creation ->
+operationalisation -> release/deployment`
+
+Crossing a later boundary may require stronger stewardship than the earlier one.
+An interesting or technically possible result does not itself authorise the next
+transition.
+
+For work with material risk to people, ecosystems, critical infrastructure,
+security, biological systems or other difficult-to-reverse domains, Atlas
+should require the applicable combination of:
+
+- explicit responsible authority;
+- evidence appropriate to the consequence;
+- containment or sandbox boundaries;
+- independent or specialised review where required;
+- purpose and scope declaration;
+- rollback, abort or withholding path where possible;
+- disclosure/release controls;
+- attributable receipts for the transition decision.
+
+The governing rule is:
+
+> **Capability may justify investigation. It does not authorise
+> operationalisation.**
+
+This is not a ban on inquiry and does not make uncertainty itself proof of
+danger. It extends C16 restraint, the incubation posture and the existing
+Diamond principle that permission precedes capability. Domain-specific
+regulation, ethics and professional review remain external authorities where
+applicable.
+
+No new registry or general science-control subsystem is created by this
+amendment.
