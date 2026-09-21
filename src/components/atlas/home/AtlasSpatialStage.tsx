@@ -55,6 +55,7 @@ import { STANDING_LABEL } from "@/atlas/home/model";
 import type { AtlasStanding } from "@/atlas/home/model";
 import { rememberAtlasReturnPath } from "@/atlas/shell/return-path";
 import { cn } from "@/lib/utils";
+import { AtlasDeepSky } from "./AtlasDeepSky";
 
 const STANDING_CLASS: Record<AtlasStanding, string> = {
   "live-registered": "text-success border-success/30 bg-success/10",
@@ -432,10 +433,16 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
         onPointerUp={endDrag}
         onPointerLeave={endDrag}
         onPointerCancel={endDrag}
-        className="relative w-full overflow-hidden rounded-3xl border border-border/60 bg-background touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="relative w-full overflow-hidden rounded-3xl border border-border/60 bg-[#02040a] touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         style={{ aspectRatio: "1 / 1" }}
       >
-        <svg viewBox={`0 0 ${SPACE} ${SPACE}`} className="h-full w-full" role="presentation">
+        <AtlasDeepSky
+          zoom={zoom}
+          offsetX={offset.x}
+          offsetY={offset.y}
+          reducedMotion={reducedMotion}
+        />
+        <svg viewBox={`0 0 ${SPACE} ${SPACE}`} className="relative z-[1] h-full w-full" role="presentation">
           <defs>
             <radialGradient id="atlas-core-glow">
               <stop offset="0%" stopColor="currentColor" stopOpacity="0.85" />
@@ -448,25 +455,7 @@ export function AtlasSpatialStage({ model }: { model: AtlasHomeModel }) {
             </radialGradient>
           </defs>
 
-          {/* depth: three parallax starfield layers behind everything */}
-          {[0, 1, 2].map((layer) => {
-            const p = 0.35 + layer * 0.25;
-            return (
-              <g
-                key={layer}
-                aria-hidden="true"
-                transform={`translate(${offset.x * p} ${offset.y * p}) scale(${1 + (zoom - 1) * p})`}
-                className="text-foreground"
-              >
-                {space.stars
-                  .filter((s) => s.layer === layer)
-                  .map((s, i) => (
-                    <circle key={i} cx={s.x} cy={s.y} r={s.r} className="fill-current" opacity={s.o} />
-                  ))}
-              </g>
-            );
-          })}
-
+          {/* GPU deep sky lives behind this SVG truth projection. */}
           <g
             data-testid="atlas-camera"
             data-camera={`${offset.x}|${offset.y}|${zoom}`}
