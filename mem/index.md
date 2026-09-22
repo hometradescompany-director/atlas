@@ -31,6 +31,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Preserve developmental provenance during incubation:** record major transitions (rename/merge/split/remove, doctrine in/out, posture change) where the decision lives. Never exhaustive logging; documentation must never block development.
 
 **Stewarded Contribution (C19, approved Policy amendment; authority begins on human merge):** Contribute the learning. Retain the livelihood. Price is not permission; access is not ownership; contribution is not assignment. Every grant separates ownership, access, copying, modification, integration, redistribution, commercialisation, AI/data use, provenance, confidentiality and exit. No silent opt-in, opt-out or assignment. See mem://doctrine/stewarded-contribution.
+**Economic Gradient Stewardship (C20, approved Policy amendment; authority begins on human merge):** Protect the floor. Preserve the ladder. Permit the sky. Premium must add height without digging a hole under entry. Price/margin remain permitted but attributable; paid status never grants authority; indexation claims require a declared benchmark and period rather than a hard-coded universal rate. See mem://doctrine/economic-gradient-stewardship.
 
 **Atlas is compiled at Release 1 (2026-08-09).** C17 and C18 are ratified; the seven open contradictions are carried forward as declared `unresolved`, never as settled answers. Deferred seeds stay deferred — Hello, World was necessary, not sufficient. See mem://doctrine/compilation-release-1.
 
@@ -109,6 +110,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 - [PR6 post-baseline hardening record](mem://changes/PR6-post-baseline-hardening-2026-08-18) — closes the four late PR5 P2 findings without promoting doctrine or changing the release boundary.
 - [Post-PR5 Google Cloud seed incubation directive](mem://changes/post-pr5-google-cloud-seed-incubation-2026-08-18) — accepted direction for a bounded, falsification-oriented research sprint; execution and spend remain gated.
 - [Stewarded Contribution and Retained Livelihood (C19)](mem://doctrine/stewarded-contribution) — approved Policy-layer boundary for contributing designated learning without implied ownership, assignment or unrelated commercial rights; authority begins on human merge.
+- [Economic Gradient Stewardship (C20)](mem://doctrine/economic-gradient-stewardship) — approved Policy-layer boundary preserving functional entry, real professional/premium added value, inspectable price basis, voluntary exit and separation of payment/tier from authority; authority begins on human merge.
 - [Stewarded contribution rights record](mem://changes/ACR-2026-0002-stewarded-contribution) — licensor, rights axes, Five-Gate result, founder-originated counterexample, platform-contract limitation and machine-enforced artifact boundary.
 
 - [Observer boundary — direct Lovable read access (2026-08-26)](mem://changes/OBSERVER-BOUNDARY-2026-08-26) — evidence-capability event, reconciled project-identity facts (project ID, creation timestamp `2026-05-08T21:13:28.995Z`, retained Home Trades CRM description as fossil evidence), and the unestablished `Home Trades → HomeFlow → Atlas` intermediate.
@@ -139,3 +141,5 @@ These are navigation links. They do not rewrite or outrank the doctrine articles
 - [Canonization provenance record](mem://changes/FUNNY-PAGES-BILLION-DOLLAR-AUTOBIOGRAPHY-2026-09-22) - dated event chain separating user interpretation, assistant artifact, cultural reference, commercial hypothesis, explicit user ratification, and repository preservation.
 
 These entries are timeline/navigation anchors. They do not create product claims, runtime authority, or commercial validation.
+
+- [Economic gradient governance convergence](mem://changes/ECONOMIC-GRADIENT-GOVERNANCE-2026-09-22) — cross-repository Atlas/Swarm governance lap establishing Atlas as the single owner and Swarm as local embodiment only.

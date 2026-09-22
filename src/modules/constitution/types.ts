@@ -340,3 +340,63 @@ export interface RepresentationAssessment {
   missing: UncertaintyField[];
   reason: string;
 }
+
+
+// ------------------------------------------------------ commercial gradients
+
+export type CommercialTier = "entry" | "professional" | "premium";
+
+export type PriceBasis =
+  | "input_cost"
+  | "scarcity"
+  | "capability"
+  | "reliability"
+  | "craft"
+  | "customisation"
+  | "convenience"
+  | "support"
+  | "risk"
+  | "capacity"
+  | "margin"
+  | "mixed";
+
+export interface CommercialGradientInput {
+  tier: CommercialTier;
+  /** Entry remains sufficient for its declared core purpose. */
+  entryFunctional: boolean;
+  /** Higher tier adds capability/value not produced solely by degrading entry. */
+  distinctAddedValue?: boolean;
+  /** Lower tier was intentionally worsened to increase upgrade pressure. */
+  lowerTierDeliberatelyDegraded?: boolean;
+  /** Upgrade is required merely to recover declared core function. */
+  upgradeRequiredToRestoreDeclaredCoreFunction?: boolean;
+  /** Internal basis for the price/value difference is recorded. */
+  priceBasisRecorded: boolean;
+  priceBases?: PriceBasis[];
+  /** Increase is described as inflation/indexation rather than discretionary pricing. */
+  indexationClaimed?: boolean;
+  indexationBenchmark?: string;
+  indexationPeriod?: string;
+  /** Commercial status is being treated as execution/governance authority. */
+  paidStatusGrantsAuthority?: boolean;
+  /** Known material externality is omitted from the value account. */
+  materialExternalityHidden?: boolean;
+  /** Exit has been made artificially catastrophic solely to prevent leaving. */
+  exitMadeArtificiallyCoercive?: boolean;
+}
+
+export interface CommercialGradientAssessment {
+  tier: CommercialTier;
+  aligned: boolean;
+  preservesFloor: boolean;
+  preservesLadder: boolean;
+  /** C20 does not prohibit high premium ceilings merely for being high. */
+  permitsSky: true;
+  /** C20 does not set a universal numeric price ceiling. */
+  priceMagnitudeCapped: false;
+  /** Paid or premium status never grants authority. */
+  paidStatusCreatesAuthority: false;
+  requiresHumanReview: boolean;
+  violations: string[];
+  reason: string;
+}

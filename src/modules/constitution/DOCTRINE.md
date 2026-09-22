@@ -17,6 +17,7 @@ return a *judgement about a proposed action*; it never performs one.
 | `lib/lantern.ts` | Does this peace package satisfy Plan Three? |
 | `lib/representation.ts` | Does this projection preserve its own uncertainty? |
 | `lib/cognitive-liberty.ts` | Is this cognition, communicated intent, preparation or action, and what may follow from it? |
+| `lib/commercial-gradient.ts` | Does a commercial tier preserve a functional floor, real added value, inspectable price basis and separate authority? |
 
 ## Non-negotiable rules encoded here
 
@@ -44,6 +45,10 @@ return a *judgement about a proposed action*; it never performs one.
    proposed only after a separate non-neural event crosses into explicit
    present intent with immediacy and means, preparation, or action; punishment
    and automatic disclosure remain outside this evaluator.
+9. **Protect the floor; preserve the ladder; permit the sky.** C20 permits real
+   entry/professional/premium differentiation while refusing manufactured
+   deprivation, hidden price basis, coercive exit and any conversion of paid
+   status into authority. It sets no universal price or inflation rate.
 
 ## Accountability posture
 
