@@ -25,6 +25,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **When loss is irreversible, uncertainty strengthens the case for protection.** Ecology is infrastructure, not inventory. A fine is not restoration.
 **Peace by conditions, not control:** do not overpower the board — change what every square rewards (LANTERN Plan Three).
 **Representation is not reality.** Every projection must declare facts, assumptions, boundaries, missing variables, data age, confidence, alternatives and falsifiers, or be withheld.
+**Metaphor is not evidence; metaphor may encode topology.** C18 Descent Protocol: surface → geometry → gravity → substrate → root. Altitude triggers descent, not dismissal; any root mechanism returns to the normal evidence pipeline before broader claims are promoted.
 **Restraint fails closed.** Unknown Atlas actions are denied. See mem://doctrine/constitutional-restraint.
 **Incubation is enforced, not remembered.** Any active trigger forces incubation posture; expansion work (new feature/module/table/route/registry) is blocked without an explicit human override. Evaluator: `src/modules/incubation`.
 **Preserve developmental provenance during incubation:** record major transitions (rename/merge/split/remove, doctrine in/out, posture change) where the decision lives. Never exhaustive logging; documentation must never block development.
