@@ -130,3 +130,11 @@ These are navigation links. They do not rewrite or outrank the doctrine articles
   symbolic salience/metaphor decomposition (C18), governance before
   operationalisation (C16), and transitionability/exit covenant (C14).
   No new registry, primitive, event store or authority path.
+
+
+## 2026-09-22 Funny Pages canonization
+
+- [The Billion-Dollar Autobiography Problem](mem://funny-pages/issues/2026-09-22-billion-dollar-autobiography-problem) - ratified Funny Pages issue preserving the Matrix Resurrections cultural parallel, the rejected “ATLAS: THE GAME” roadmap, Swarm Home DLC, Holonatta expansion pack, Diamond shield mode, and the post-credits legal letter. Editorial canon only; humour does not promote metaphor into evidence.
+- [Canonization provenance record](mem://changes/FUNNY-PAGES-BILLION-DOLLAR-AUTOBIOGRAPHY-2026-09-22) - dated event chain separating user interpretation, assistant artifact, cultural reference, commercial hypothesis, explicit user ratification, and repository preservation.
+
+These entries are timeline/navigation anchors. They do not create product claims, runtime authority, or commercial validation.
