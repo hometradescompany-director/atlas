@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   assessAccountability,
   assessCognitiveLiberty,
+  assessCommercialGradient,
   assessIncongruence,
   assessRepresentation,
   classifyEcologicalRisk,
@@ -346,5 +347,97 @@ describe("representation", () => {
     const a = assessRepresentation({ projection: "SEQ cascade model", declared });
     expect(a.publishable).toBe(true);
     expect(a.missing).toEqual([]);
+  });
+});
+
+
+describe("economic gradient stewardship", () => {
+  it("accepts a functional entry tier with an inspectable basis", () => {
+    const a = assessCommercialGradient({
+      tier: "entry",
+      entryFunctional: true,
+      priceBasisRecorded: true,
+      priceBases: ["input_cost", "margin"],
+    });
+    expect(a.aligned).toBe(true);
+    expect(a.preservesFloor).toBe(true);
+    expect(a.priceMagnitudeCapped).toBe(false);
+    expect(a.paidStatusCreatesAuthority).toBe(false);
+  });
+
+  it("requires professional and premium tiers to add real value", () => {
+    const a = assessCommercialGradient({
+      tier: "premium",
+      entryFunctional: true,
+      distinctAddedValue: false,
+      priceBasisRecorded: true,
+      priceBases: ["margin"],
+    });
+    expect(a.aligned).toBe(false);
+    expect(a.violations.join(" ")).toMatch(/distinct value/i);
+  });
+
+  it("rejects manufactured deprivation", () => {
+    const a = assessCommercialGradient({
+      tier: "professional",
+      entryFunctional: true,
+      distinctAddedValue: true,
+      lowerTierDeliberatelyDegraded: true,
+      upgradeRequiredToRestoreDeclaredCoreFunction: true,
+      priceBasisRecorded: true,
+      priceBases: ["capability"],
+    });
+    expect(a.aligned).toBe(false);
+    expect(a.preservesFloor).toBe(false);
+  });
+
+  it("keeps indexation claims auditable without hard-coding an inflation rate", () => {
+    const bad = assessCommercialGradient({
+      tier: "entry",
+      entryFunctional: true,
+      priceBasisRecorded: true,
+      priceBases: ["input_cost"],
+      indexationClaimed: true,
+    });
+    expect(bad.aligned).toBe(false);
+
+    const good = assessCommercialGradient({
+      tier: "entry",
+      entryFunctional: true,
+      priceBasisRecorded: true,
+      priceBases: ["input_cost"],
+      indexationClaimed: true,
+      indexationBenchmark: "declared-sector-index",
+      indexationPeriod: "annual",
+    });
+    expect(good.aligned).toBe(true);
+  });
+
+  it("never lets paid or premium status become authority", () => {
+    const a = assessCommercialGradient({
+      tier: "premium",
+      entryFunctional: true,
+      distinctAddedValue: true,
+      priceBasisRecorded: true,
+      priceBases: ["customisation", "support"],
+      paidStatusGrantsAuthority: true,
+    });
+    expect(a.aligned).toBe(false);
+    expect(a.paidStatusCreatesAuthority).toBe(false);
+    expect(a.violations.join(" ")).toMatch(/authority/i);
+  });
+
+  it("refuses hidden externality and coercive exit", () => {
+    const a = assessCommercialGradient({
+      tier: "professional",
+      entryFunctional: true,
+      distinctAddedValue: true,
+      priceBasisRecorded: true,
+      priceBases: ["reliability"],
+      materialExternalityHidden: true,
+      exitMadeArtificiallyCoercive: true,
+    });
+    expect(a.aligned).toBe(false);
+    expect(a.requiresHumanReview).toBe(true);
   });
 });
