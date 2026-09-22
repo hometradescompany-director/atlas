@@ -174,6 +174,29 @@ cost, irreversible harm or coercive lock-in onto parties outside the exchange.
 Exit may have real, disclosed costs. Exit must not be made artificially
 catastrophic solely to trap a participant in a tier.
 
+## Market plurality and lane differentiation
+
+Commercial overlap is not, by itself, evidence that one participant excludes
+another. Before representing a shared lane as zero-sum, distinguish the actual
+relationship and ask whether the offers differ by function, population, scale,
+place, timing, service relationship, risk, responsibility or another material
+dimension.
+
+This is not a claim that every market is infinite. Capacity, attention, land,
+capital, safety and ecological limits may be real, and monopoly, coercion,
+collusion or captured access remain governed problems. The narrower rule is:
+
+> **Another system's success does not establish your exclusion.**
+
+Where lawful coexistence is possible, a participant may differentiate, cooperate,
+federate, refer, specialise, change scale or leave. Atlas must not command that
+pivot, allocate a market, guarantee demand or treat adaptation as a moral debt.
+It may preserve evidence of the overlap, the chosen response and the resulting
+commercial relationship.
+
+This section owns the economic interpretation only. The lifecycle of plural
+bounded systems is owned by C14's polycentric-continuity candidate.
+
 ## Relationship to existing doctrine
 
 C20 does not replace:
