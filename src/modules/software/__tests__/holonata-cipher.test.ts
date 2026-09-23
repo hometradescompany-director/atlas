@@ -34,6 +34,49 @@ describe("Holonata rolling cipher", () => {
     expect(HOLONATA_CIPHER_EPOCHS).toHaveLength(1);
   });
 
+  it("allows a semantic-family identity as an optional cipher meaning without auto-binding it", () => {
+    expect(
+      resolveCipherMarker(
+        { channel: "acronym", token: "TOR" },
+        "2026-09-23T18:32:00+10:00",
+      ).status,
+    ).toBe("unknown");
+
+    const epochs: CipherEpoch[] = [
+      ...HOLONATA_CIPHER_EPOCHS,
+      {
+        id: "holonata.cipher.epoch.test-semantic-family",
+        beginsAt: "2026-09-24T00:00:00+10:00",
+        predecessorId: HOLONATA_CIPHER_EPOCHS[0].id,
+        bindings: [
+          {
+            id: "holonata.cipher.acronym.tor.semantic-family-test",
+            channel: "acronym",
+            token: "TOR",
+            standing: "bound",
+            meaningRefs: [
+              { kind: "semantic_family", ref: "semantic.family.notice" },
+            ],
+            supersedes: [],
+            provenance,
+          },
+        ],
+      },
+    ];
+
+    const after = resolveCipherMarker(
+      { channel: "acronym", token: "TOR" },
+      "2026-09-24T00:00:01+10:00",
+      epochs,
+    );
+
+    expect(after.status).toBe("bound");
+    expect(after.meaningRefs).toEqual([
+      { kind: "semantic_family", ref: "semantic.family.notice" },
+    ]);
+    expect(validateCipherEpochs(epochs)).toEqual([]);
+  });
+
   it("rolls a meaning forward without rewriting an earlier utterance", () => {
     const epochs: CipherEpoch[] = [
       ...HOLONATA_CIPHER_EPOCHS,
