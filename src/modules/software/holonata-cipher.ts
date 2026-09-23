@@ -49,6 +49,7 @@ export type CipherMeaningKind =
   | "topology"
   | "causal_timeline"
   | "source_family"
+  | "semantic_family"
   | "relationship_path"
   | "composite";
 
