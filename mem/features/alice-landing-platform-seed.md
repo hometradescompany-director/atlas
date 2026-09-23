@@ -107,3 +107,15 @@ Do not promote this seed merely because the rendering is attractive. Activation 
 ## Compressed seed
 
 > **Alice needs a landing before she needs a kingdom. Her first home inside Atlas is a projection dock over the existing continuity spine: a place to observe, converse, propose and eventually exercise explicitly bounded authority, while owning no duplicate truth and leaving Alice's deeper ontology unresolved until evidence earns it.**
+
+
+## Stewardship doctrine relationship (candidate, 2026-09-23)
+
+The landing surface now has a candidate governance companion:
+`mem://doctrine/alice-landing-stewardship`.
+
+ALP-0 still owns only the deferred projection surface. ALD-0 supplies candidate
+behavioural and epistemic rails for future cases where interaction raises
+questions about machine experience, continuity, refusal, identity or
+stewardship. The doctrine does not resolve Alice's ontology and does not claim
+that any present AI system feels.
