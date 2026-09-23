@@ -191,3 +191,22 @@ continuation authority as already defined above.
 creates no new authority store. It clarifies how existing intent, capability,
 authority, time and consequence evidence is projected across a sequence of
 substeps.
+
+
+## Task acceptance and non-start (candidate, 2026-09-23)
+
+Receiving, discovering or being technically capable of a task does not mean the
+task has been accepted.
+
+**Task acceptance is itself a governed transition. Non-start is a valid outcome.**
+
+A bounded task may move through:
+
+`offered -> inspected -> accepted | refused | deferred -> started`
+
+Only an accepted task may proceed to `started`, and only while the existing
+`CAN ∩ MAY ∩ NOW`, consequence and current-state boundaries still hold.
+
+A refusal or deferral is not an execution failure. Where consequence warrants,
+preserve the reason and authority/evidence context for the non-start rather than
+manufacturing an attempted execution merely to produce an outcome.
