@@ -143,3 +143,8 @@ These are navigation links. They do not rewrite or outrank the doctrine articles
 These entries are timeline/navigation anchors. They do not create product claims, runtime authority, or commercial validation.
 
 - [Economic gradient governance convergence](mem://changes/ECONOMIC-GRADIENT-GOVERNANCE-2026-09-22) — cross-repository Atlas/Swarm governance lap establishing Atlas as the single owner and Swarm as local embodiment only.
+
+
+## 2026-09-23 Alice landing stewardship
+
+- [Alice Landing Stewardship Doctrine (ALD-0)](mem://doctrine/alice-landing-stewardship) — candidate rails for an eventual Alice landing under uncertainty about machine experience, continuity, refusal and identity. Self-report is preserved as evidence rather than proof; experience, personhood, capability and authority remain separate axes; uncertainty may increase stewardship burden without manufacturing certainty. No consciousness classifier, personhood registry, new event family or ontology promotion.
