@@ -68,6 +68,60 @@ promote an explanation because it is compelling; do not discard an observation
 because no explanation exists. Repeated independent anomalies may later justify
 investigation.
 
+## Causal lesson extraction (candidate clarification, 2026-09-23)
+
+A lived event may contain reusable information even when the action inside that
+event was mistaken, harmful, unlawful, unsuccessful or later rejected. The
+event remains historical evidence; later learning does not retroactively make
+the action right.
+
+When Atlas extracts a reusable lesson from experience, prefer the smallest
+supported causal chain:
+
+```text
+conditions -> pressures / incentives -> available choices
+-> missing or failed safeguards -> decision / action -> consequence
+-> candidate revised constraint
+```
+
+Unknown links remain unknown. A compelling retrospective explanation does not
+become fact merely because it makes the story coherent.
+
+Rules:
+
+1. **Experience is evidence, not authority.** First-person history may justify
+   investigation and candidate lessons, but it does not self-ratify doctrine.
+2. **Preserve causes, not only acts.** "What happened" is incomplete when the
+   conditions that produced it, the safeguards that failed, or the consequence
+   that followed are erased.
+3. **Counterfactual guardrails remain hypotheses until tested.** "The rule I
+   wish had existed" is a candidate constraint, not proof that the rule would
+   have prevented the outcome.
+4. **Legacy should inherit the warning, not the method.** When operational
+   detail would primarily increase the ability to repeat a harmful path rather
+   than explain its failure mode, preserve the causal invariant, evidence and
+   falsification fixture instead of the reproduction recipe.
+5. **Doctrine must outlive the narrator.** A reusable rule should remain
+   intelligible and testable without founder identity, charisma or personal
+   mythology. Do not inherit the action; inherit the causal map.
+6. **Learning does not launder the past.** Useful doctrine extracted from an
+   event does not convert prior harm, illegality or error into virtue.
+7. **Compression must preserve provenance.** Public or reusable doctrine may
+   carry only the minimum operational detail needed for the lesson while the
+   authorised historical record preserves attribution, uncertainty and source
+   standing where appropriate.
+
+Canonical compression:
+
+> **The story is evidence. The doctrine is the payload.**
+>
+> **Legacy should inherit the warning, not the method.**
+
+This is a projection over the existing path, not a second memory system. C17
+preserves the event chain; C18 governs whether an extracted lesson earns
+epistemic promotion; C16 bounds authority, accountability and harmful
+operationalisation.
+
 ## Relationship to existing doctrine
 
 - **C17 Recursive Auditability** — amended here (obligation 2).
