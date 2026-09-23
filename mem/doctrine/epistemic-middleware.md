@@ -213,3 +213,53 @@ Canonical short form:
 Implementation: pure evaluator at
 `src/modules/epistemic-middleware/lib/descent.ts`; no storage, no events, no
 new registry and no authority path.
+
+
+## Compositional semantic topology (candidate, 2026-09-23)
+
+This amendment reconciles the existing symbolic-language, semantic-relationship
+and compression lines. It does not create a language engine inside Atlas.
+
+A token does not carry its full interpreted meaning in isolation. Interpretation
+may depend on declared relationships including:
+
+- neighbouring tokens;
+- ordering and syntax;
+- context;
+- namespace and version;
+- provenance;
+- speaker/author attribution;
+- prior definitions and explicit aliases;
+- contradiction, irony or opposition carried by the composition.
+
+Composition can therefore be non-additive: the interpreted meaning of a phrase
+need not equal the sum of independent dictionary glosses for its parts.
+
+Rules:
+
+1. **Adjacency is context, not causality.** A neighbouring token may change an
+   interpretation without proving an external causal relation.
+2. **Order may matter.** Reordering tokens can change a semantic projection even
+   when the same token identities remain present.
+3. **Conflict is information.** Contradiction, irony, ambiguity and semantic
+   tension must not be normalised away merely to obtain a cleaner representation.
+4. **Addresses are not meanings by themselves.** A stable semantic address,
+   symbol, alias, glyph or cipher marker identifies a versioned semantic object
+   or mapping; its use in a composition still depends on the declared grammar and
+   context.
+5. **Rolling mappings are historical mappings.** If a symbolic/cipher vocabulary
+   changes, decoding is pinned to the mapping/epoch in force when the expression
+   was made. Later convenience must not rewrite older utterances.
+6. **Compression must remain reconstructible.** Shared grammar, semantic blocks
+   or compact keys may reduce representation only when the declared fidelity,
+   provenance, uncertainty, authority and recovery path survive.
+7. **Meaning does not inherit authority.** A compact or resonant expression may
+   improve retrieval and reasoning without becoming evidence, permission or
+   causal proof.
+
+Atlas owns the epistemic boundaries above. Experimental encoding,
+serialization, grammar extraction and compression remain downstream research
+responsibilities of HOLNAANATA / Holoñata in Skills Foundry.
+
+This amendment creates no new semantic registry, truth store, serialization
+format, event stream or relationship graph.
