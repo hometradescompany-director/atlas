@@ -101,6 +101,43 @@ From there, the existing Holonata relationship/evidence machinery may advance a
 claim through its normal epistemic ladder only when separate provenance and
 evidence justify that move.
 
+## Semantic-family gate
+
+The rolling cipher may compress a semantic family, but it does not create family
+membership. Semantic grouping belongs to the existing Atlas relationship
+substrate.
+
+Canonical flow:
+
+`noticed relation -> typed semantic relation -> optional cipher binding`
+
+The typed relation for an adopted grouping is
+`shares_semantic_family_with` at **association** standing. By contract, this
+relation does not assert common etymology, morphology, historical derivation,
+evidence or causality.
+
+### 2026-09-23 declaration — Tor belongs with Notice
+
+Jarrod explicitly adopted the relation:
+
+> "Tor belongs with Notice."
+
+Preserve that as a user-declared semantic/topological grouping produced after a
+noticed saliency overlap. It is not a claim that Tor historically derives from
+`notice`, `notorious`, Latin `notus`, or any other member of that conceptual
+neighbourhood.
+
+The relation therefore sits below the cipher:
+
+1. a relation is noticed;
+2. the observer deliberately adopts it as semantic topology;
+3. Atlas records the typed, provenanced association;
+4. a later cipher epoch **may** bind an acronym, colour, number or codename to
+   that semantic-family identity.
+
+No `acronym:TOR` cipher binding is created merely because the family relation
+exists. Compression remains an explicit later choice.
+
 ## Security non-goal
 
 Despite the word "cipher", v0 is not encryption and must not be used to protect
