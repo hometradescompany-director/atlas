@@ -213,3 +213,64 @@ This composes with C17 Preserve the Path, HumanAgencyBoundary portable exit,
 HOLNAANATA transitionability/cost work and Swarm residence/departure policy. It
 does not duplicate those owners and emits no new event family in this doctrine
 slice.
+
+
+## Relational state topology and enumeration neutrality (candidate, 2026-09-23)
+
+This amendment deepens the transitionability covenant without creating a new
+primitive.
+
+A state model is a **projection of identity-in-context at a time**. It is not
+automatically a room an identity must pass through, a rung that must be completed,
+or an ontology made true by being numbered.
+
+The same observed change may be represented usefully as:
+
+- an identity moving through a declared state space;
+- a state/condition moving through a persistent identity;
+- context changing around an identity;
+- the identity and context changing together.
+
+No one directional metaphor is constitutionally privileged by default. The model
+should preserve the attributable events, relationships and time anchors that make
+the chosen projection reconstructible.
+
+### Enumeration neutrality
+
+A taxonomy with 1, 10, 36, 100000 or any other number of states has no special
+standing merely because it is enumerable.
+
+The count is a modelling discretisation until evidence establishes that a
+particular domain requires those distinctions. Merge/split/refine operations over
+state labels are therefore representational transformations unless they alter the
+underlying event, identity, relationship, authority or provenance truth.
+
+### Path shape
+
+A declared state model must not assume a conveyor belt unless the domain actually
+requires one.
+
+Valid transition topology may include:
+
+- skipping;
+- recurrence;
+- overlap;
+- branching;
+- convergence;
+- temporary coexistence of projections;
+- prohibited or irreversible edges.
+
+A sequence may be useful without being compulsory.
+
+The candidate invariant is:
+
+> **Preserve the transition topology; do not make the state list sovereign.**
+
+This is the same No-King-State responsibility viewed from state modelling rather
+than status/role governance. It composes with C17 Preserve the Path, C18
+epistemic standing, HOLNAANATA transitionability/state-transition work and Swarm
+residence/readiness projections.
+
+It creates no new state registry, event family, authority path or universal claim
+about psychology, grief, biology or metaphysics. Domain-specific state models
+still require domain-specific evidence.
