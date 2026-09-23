@@ -12,7 +12,7 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 **Four Layers govern doctrine eligibility:** Reality / Policy / Projection / Implementation. Only Reality and Policy may enter doctrine. See mem://doctrine/four-layers.
 **Constitutional standard:** a concept enters doctrine only if removing it makes the architecture fundamentally incapable of explaining reality. "Useful" is not enough.
 **Open contradictions are load-bearing, not to-dos.** Do not implement around Domain-vs-Console, Job/Quote/Invoice/Project identity, or AI Memory until resolved. See mem://doctrine/open-contradictions.
-**Nested sovereignty:** only sovereign identities get firmware + memory; dependent identities inherit doctrine from the sovereign above. One steward per industry to start. Held, not ratified.
+**Nested sovereignty:** only sovereign identities get firmware + memory; dependent identities inherit doctrine from the sovereign above. Firmware may evolve, but governing history is non-destructive: supersede/disable/rollback/replace rather than silently delete. One steward per industry to start. Held, not ratified.
 **The Steward's First Law (candidate):** the first responsibility of a steward is not to improve a system, but to understand it well enough that improvement does not become destruction. Never assume intervention helps.
 **Protocol debt is acceptable while doctrinal uncertainty is explicit.** Never write a procedure to conceal an unresolved decision. See mem://doctrine/protocol-debt.
 **Constitution ≠ Representation.** Atlas stores reality; interfaces represent it. Skins may change appearance/interaction, never identity, continuity, provenance or history. Held under C14.
