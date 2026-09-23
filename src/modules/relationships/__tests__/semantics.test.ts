@@ -25,6 +25,19 @@ describe("semantic relationship epistemics", () => {
     });
   });
 
+  it("keeps an adopted semantic-family grouping at association standing", () => {
+    const metadata = semanticRelationMetadata({
+      relation: "shares_semantic_family_with",
+      provenanceRefs: ["evt.holonata.2026-09-23.tor-notice"],
+    });
+
+    expect(metadata).toMatchObject({
+      semantic_family: "resonance",
+      semantic_standing: "association",
+      causal_claim: false,
+    });
+  });
+
   it("rejects direct resonance-to-causality promotion", () => {
     const result = validateSemanticEdge({
       relation: "echoes",
