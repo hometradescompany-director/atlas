@@ -53,6 +53,8 @@ The controlled semantic relations live in `semantics.ts`. Examples include:
 
 - `resembles`, `echoes`, `reminds_of`, `contrasts_with`
 - `symbolically_associated_with`
+- `shares_semantic_family_with` — an adopted semantic grouping, not a claim of
+  shared etymology, morphology or historical derivation
 - `triggered_reflection_on`, `felt_significant_to`
 - `hypothesizes_causal_link`
 - `evidence_for`, `evidence_against`
@@ -76,6 +78,12 @@ The ladder is epistemic discipline, not a truth machine:
 A resonance edge may matter deeply while remaining non-causal. Similarity,
 timing, symbolism, emotional salience or narrative echo do not become causal
 evidence merely because they are meaningful.
+
+A semantic-family edge can begin when an observer notices a relation and then
+deliberately adopts that grouping. The adoption makes the relationship durable
+semantic topology; it does **not** retroactively create an etymological or
+historical lineage. Compression symbols may later refer to that topology, but
+the symbol does not create the relationship.
 
 Every meaning-bearing edge requires provenance. Promotion preserves the earlier
 edge/state as historical provenance rather than silently rewriting it.
