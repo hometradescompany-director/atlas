@@ -46,6 +46,13 @@ export const SEMANTIC_RELATIONS = {
     defaultStanding: "association",
     causalClaim: false,
   },
+  // Declares an adopted semantic grouping only. It does not assert common
+  // etymology, morphology, derivation, evidence or causality.
+  shares_semantic_family_with: {
+    family: "resonance",
+    defaultStanding: "association",
+    causalClaim: false,
+  },
   triggered_reflection_on: {
     family: "interpretation",
     defaultStanding: "interpretation",
