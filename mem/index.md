@@ -143,3 +143,8 @@ These are navigation links. They do not rewrite or outrank the doctrine articles
 These entries are timeline/navigation anchors. They do not create product claims, runtime authority, or commercial validation.
 
 - [Economic gradient governance convergence](mem://changes/ECONOMIC-GRADIENT-GOVERNANCE-2026-09-22) — cross-repository Atlas/Swarm governance lap establishing Atlas as the single owner and Swarm as local embodiment only.
+
+
+## 2026-09-23 state / semantic topology reconciliation
+
+- [State and semantic topology reconciliation](mem://changes/DOCTRINE-STATE-SEMANTIC-TOPOLOGY-2026-09-23) — candidate amendments only. C14 gains enumeration-neutral relational state topology; C18 gains compositional semantic topology and historical rolling-mapping rules. HOLNAANATA / Holoñata remains the downstream executable semantic/compression research owner. Atlas PR #104 rolling cipher remains open and unmerged. No new registry, primitive, event stream, serialization format or authority path.
