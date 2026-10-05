@@ -122,6 +122,7 @@ import { Route as AppMoreSoftwareCausalityRouteImport } from './routes/_app.more
 import { Route as AppMoreSoftwareChangesRouteImport } from './routes/_app.more.software.changes'
 import { Route as AppMoreSoftwareConstraintsRouteImport } from './routes/_app.more.software.constraints'
 import { Route as AppMoreSoftwareContradictionsRouteImport } from './routes/_app.more.software.contradictions'
+import { Route as AppMoreSoftwareCoreRouteImport } from './routes/_app.more.software.core'
 import { Route as AppMoreSoftwareDecisionsRouteImport } from './routes/_app.more.software.decisions'
 import { Route as AppMoreSoftwareDependenciesRouteImport } from './routes/_app.more.software.dependencies'
 import { Route as AppMoreSoftwareDeploymentsRouteImport } from './routes/_app.more.software.deployments'
@@ -138,6 +139,7 @@ import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.
 import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
 import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
+import { Route as ApiPublicHooksChatgptProvenanceRouteImport } from './routes/api/public/hooks/chatgpt-provenance'
 import { Route as ApiPublicHooksGithubMirrorRouteImport } from './routes/api/public/hooks/github-mirror'
 import { Route as ApiPublicHooksHomeflowOutboxDrainRouteImport } from './routes/api/public/hooks/homeflow-outbox-drain'
 import { Route as ApiPublicHooksReleaseWavesRouteImport } from './routes/api/public/hooks/release-waves'
@@ -751,6 +753,11 @@ const AppMoreSoftwareContradictionsRoute =
     path: '/contradictions',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const AppMoreSoftwareCoreRoute = AppMoreSoftwareCoreRouteImport.update({
+  id: '/core',
+  path: '/core',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
 const AppMoreSoftwareDecisionsRoute =
   AppMoreSoftwareDecisionsRouteImport.update({
     id: '/decisions',
@@ -839,6 +846,12 @@ const AppMoreSoftwareRepositoriesRoute =
     id: '/repositories',
     path: '/repositories',
     getParentRoute: () => AppMoreSoftwareRoute,
+  } as any)
+const ApiPublicHooksChatgptProvenanceRoute =
+  ApiPublicHooksChatgptProvenanceRouteImport.update({
+    id: '/api/public/hooks/chatgpt-provenance',
+    path: '/api/public/hooks/chatgpt-provenance',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksGithubMirrorRoute =
   ApiPublicHooksGithubMirrorRouteImport.update({
@@ -1122,6 +1135,7 @@ export interface FileRoutesByFullPath {
   '/more/software/changes': typeof AppMoreSoftwareChangesRoute
   '/more/software/constraints': typeof AppMoreSoftwareConstraintsRoute
   '/more/software/contradictions': typeof AppMoreSoftwareContradictionsRoute
+  '/more/software/core': typeof AppMoreSoftwareCoreRoute
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
   '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
@@ -1138,6 +1152,7 @@ export interface FileRoutesByFullPath {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
@@ -1280,6 +1295,7 @@ export interface FileRoutesByTo {
   '/more/software/changes': typeof AppMoreSoftwareChangesRoute
   '/more/software/constraints': typeof AppMoreSoftwareConstraintsRoute
   '/more/software/contradictions': typeof AppMoreSoftwareContradictionsRoute
+  '/more/software/core': typeof AppMoreSoftwareCoreRoute
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
   '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
@@ -1296,6 +1312,7 @@ export interface FileRoutesByTo {
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
@@ -1444,6 +1461,7 @@ export interface FileRoutesById {
   '/_app/more/software/changes': typeof AppMoreSoftwareChangesRoute
   '/_app/more/software/constraints': typeof AppMoreSoftwareConstraintsRoute
   '/_app/more/software/contradictions': typeof AppMoreSoftwareContradictionsRoute
+  '/_app/more/software/core': typeof AppMoreSoftwareCoreRoute
   '/_app/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
   '/_app/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/_app/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
@@ -1460,6 +1478,7 @@ export interface FileRoutesById {
   '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
+  '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
   '/api/public/hooks/homeflow-outbox-drain': typeof ApiPublicHooksHomeflowOutboxDrainRoute
   '/api/public/hooks/release-waves': typeof ApiPublicHooksReleaseWavesRoute
@@ -1608,6 +1627,7 @@ export interface FileRouteTypes {
     | '/more/software/changes'
     | '/more/software/constraints'
     | '/more/software/contradictions'
+    | '/more/software/core'
     | '/more/software/decisions'
     | '/more/software/dependencies'
     | '/more/software/deployments'
@@ -1624,6 +1644,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
@@ -1766,6 +1787,7 @@ export interface FileRouteTypes {
     | '/more/software/changes'
     | '/more/software/constraints'
     | '/more/software/contradictions'
+    | '/more/software/core'
     | '/more/software/decisions'
     | '/more/software/dependencies'
     | '/more/software/deployments'
@@ -1782,6 +1804,7 @@ export interface FileRouteTypes {
     | '/more/software/provenance'
     | '/more/software/questions'
     | '/more/software/repositories'
+    | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
@@ -1929,6 +1952,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/changes'
     | '/_app/more/software/constraints'
     | '/_app/more/software/contradictions'
+    | '/_app/more/software/core'
     | '/_app/more/software/decisions'
     | '/_app/more/software/dependencies'
     | '/_app/more/software/deployments'
@@ -1945,6 +1969,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/provenance'
     | '/_app/more/software/questions'
     | '/_app/more/software/repositories'
+    | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
     | '/api/public/hooks/homeflow-outbox-drain'
     | '/api/public/hooks/release-waves'
@@ -2006,6 +2031,7 @@ export interface RootRouteChildren {
   PortalCTokenRoute: typeof PortalCTokenRouteWithChildren
   PortalQuotePublicTokenRoute: typeof PortalQuotePublicTokenRoute
   ResearchAcceptTokenRoute: typeof ResearchAcceptTokenRoute
+  ApiPublicHooksChatgptProvenanceRoute: typeof ApiPublicHooksChatgptProvenanceRoute
   ApiPublicHooksGithubMirrorRoute: typeof ApiPublicHooksGithubMirrorRoute
   ApiPublicHooksHomeflowOutboxDrainRoute: typeof ApiPublicHooksHomeflowOutboxDrainRoute
   ApiPublicHooksReleaseWavesRoute: typeof ApiPublicHooksReleaseWavesRoute
@@ -2820,6 +2846,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareContradictionsRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/core': {
+      id: '/_app/more/software/core'
+      path: '/core'
+      fullPath: '/more/software/core'
+      preLoaderRoute: typeof AppMoreSoftwareCoreRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/decisions': {
       id: '/_app/more/software/decisions'
       path: '/decisions'
@@ -2931,6 +2964,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/more/software/repositories'
       preLoaderRoute: typeof AppMoreSoftwareRepositoriesRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/api/public/hooks/chatgpt-provenance': {
+      id: '/api/public/hooks/chatgpt-provenance'
+      path: '/api/public/hooks/chatgpt-provenance'
+      fullPath: '/api/public/hooks/chatgpt-provenance'
+      preLoaderRoute: typeof ApiPublicHooksChatgptProvenanceRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/github-mirror': {
       id: '/api/public/hooks/github-mirror'
@@ -3204,6 +3244,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareChangesRoute: typeof AppMoreSoftwareChangesRoute
   AppMoreSoftwareConstraintsRoute: typeof AppMoreSoftwareConstraintsRoute
   AppMoreSoftwareContradictionsRoute: typeof AppMoreSoftwareContradictionsRoute
+  AppMoreSoftwareCoreRoute: typeof AppMoreSoftwareCoreRoute
   AppMoreSoftwareDecisionsRoute: typeof AppMoreSoftwareDecisionsRoute
   AppMoreSoftwareDependenciesRoute: typeof AppMoreSoftwareDependenciesRoute
   AppMoreSoftwareDeploymentsRoute: typeof AppMoreSoftwareDeploymentsRoute
@@ -3231,6 +3272,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareChangesRoute: AppMoreSoftwareChangesRoute,
   AppMoreSoftwareConstraintsRoute: AppMoreSoftwareConstraintsRoute,
   AppMoreSoftwareContradictionsRoute: AppMoreSoftwareContradictionsRoute,
+  AppMoreSoftwareCoreRoute: AppMoreSoftwareCoreRoute,
   AppMoreSoftwareDecisionsRoute: AppMoreSoftwareDecisionsRoute,
   AppMoreSoftwareDependenciesRoute: AppMoreSoftwareDependenciesRoute,
   AppMoreSoftwareDeploymentsRoute: AppMoreSoftwareDeploymentsRoute,
@@ -3484,6 +3526,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalCTokenRoute: PortalCTokenRouteWithChildren,
   PortalQuotePublicTokenRoute: PortalQuotePublicTokenRoute,
   ResearchAcceptTokenRoute: ResearchAcceptTokenRoute,
+  ApiPublicHooksChatgptProvenanceRoute: ApiPublicHooksChatgptProvenanceRoute,
   ApiPublicHooksGithubMirrorRoute: ApiPublicHooksGithubMirrorRoute,
   ApiPublicHooksHomeflowOutboxDrainRoute:
     ApiPublicHooksHomeflowOutboxDrainRoute,
@@ -3509,13 +3552,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

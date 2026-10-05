@@ -199,7 +199,7 @@ function AtlasHome() {
             <Link
               key={v.id}
               to="/atlas"
-              search={(prev) => ({ ...prev, view: v.id })}
+              search={{ view: v.id }}
               replace
               data-testid={`atlas-view-${v.id}`}
               aria-current={active ? "true" : undefined}
