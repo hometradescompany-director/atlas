@@ -77,6 +77,7 @@ export const SPINE_LAYER: Readonly<Record<string, SpineLayer>> = {
   // Strategy
   "src/modules/consoles": "strategy",
   "src/modules/software": "strategy",
+  "src/modules/federation-economy": "strategy",
   "src/modules/holonarchy": "strategy",
   "src/modules/incubation": "strategy",
   "src/modules/business-rules": "strategy",
