@@ -251,6 +251,10 @@ has no effect until signed by authorised representatives. Repository text does
 not retroactively replace an enforceable platform agreement already accepted
 by Home Trades Company Pty Ltd.
 
+## Architectural provenance
+
+For the dated public record of intended architectural developments, provenance, and rights reservation, see [Public Intellectual Property Reservation & Notice of Intended Architectural Developments](docs/legal/ARCHITECTURAL-DEVELOPMENTS-NOTICE-2026-10-05.md).
+
 ## Engineering doctrine
 
 For the shared **POS Systems / “Welcome to the Shit Show”** engineering posture and its application in this repository, see [README.POS.md](README.POS.md).
