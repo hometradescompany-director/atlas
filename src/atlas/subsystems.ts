@@ -187,6 +187,8 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
     rationale: "Diamond runtime expansion, Threshold Guardian, Ethical Review Panel, Traffic live control, AR HUD." },
   { path: "src/modules/companions", name: "Companions", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Reconciled into Holons; retained as a maturing surface, not a second truth." },
+  { path: "src/modules/federation-economy", name: "Federation capability economy v0.1 seed", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
+    rationale: "Explicitly provisional policy seed with runtime disabled; preserves deferred capability economy governance until a separately authorised ledger adapter exists." },
   { path: "src/modules/ip-archive", name: "IP archive", klass: "D", truthOwner: "atlas", interfaceMode: "read_only", rationale: "Preserved material awaiting a governing contract." },
 
   // ---------------- E · historical / superseded ----------------
