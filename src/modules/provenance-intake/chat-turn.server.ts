@@ -86,7 +86,7 @@ export async function captureChatTurn(
     occurredAt: turn.occurredAt ?? turn.observedAt,
     dedupKey,
     payload: {
-      capture_receipt: receipt,
+      capture_receipt: { ...receipt },
       predecessor: turn.source.previousMessageRef,
       interpretation: null,
       source_provider: turn.source.provider,

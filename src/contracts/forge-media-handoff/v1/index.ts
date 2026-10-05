@@ -178,6 +178,11 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
       if (!nonEmptyString(evidence.assessedAt) || Number.isNaN(Date.parse(evidence.assessedAt))) {
         violations.push("likenessRightsEvidence.assessedAt must be a timestamp.");
       }
+      const evidenceRefKind =
+        isRecord(evidence.evidenceRef) && typeof evidence.evidenceRef.kind === "string"
+          ? evidence.evidenceRef.kind
+          : undefined;
+
       if (!isRecord(evidence.evidenceRef)) {
         violations.push("likenessRightsEvidence.evidenceRef must be typed.");
       } else if (evidence.evidenceRef.kind === "known") {
@@ -195,10 +200,10 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
         violations.push("likenessRightsEvidence.evidenceRef.kind is unsupported.");
       }
 
-      if (evidence.standing === "verified" && evidence.evidenceRef?.kind !== "known") {
+      if (evidence.standing === "verified" && evidenceRefKind !== "known") {
         violations.push("verified likeness rights require known evidence.");
       }
-      if (evidence.standing === "unknown" && evidence.evidenceRef?.kind === "known") {
+      if (evidence.standing === "unknown" && evidenceRefKind === "known") {
         violations.push("unknown likeness rights may not carry evidence as verified fact.");
       }
     }
