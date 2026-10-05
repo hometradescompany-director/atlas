@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+// @ts-expect-error mjs helper is runtime-only and intentionally untyped
 import { loadMigrationInventory } from '../../../../scripts/cohesion/inventory.mjs'
 import { validateBaseline } from '../../../../scripts/cohesion/validate.mjs'
 

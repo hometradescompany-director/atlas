@@ -7,6 +7,7 @@
 import { digestBytes } from "@/witness/protocol/hash";
 import { uploadObject } from "@/modules/cloud/providers/google/storage.server";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
+import type { JsonValue } from "@/modules/steward/types";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   CHAT_TURN_CAPTURE_KIND,
@@ -86,7 +87,7 @@ export async function captureChatTurn(
     occurredAt: turn.occurredAt ?? turn.observedAt,
     dedupKey,
     payload: {
-      capture_receipt: receipt,
+      capture_receipt: receipt as unknown as JsonValue,
       predecessor: turn.source.previousMessageRef,
       interpretation: null,
       source_provider: turn.source.provider,

@@ -178,9 +178,11 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
       if (!nonEmptyString(evidence.assessedAt) || Number.isNaN(Date.parse(evidence.assessedAt))) {
         violations.push("likenessRightsEvidence.assessedAt must be a timestamp.");
       }
+      let evidenceRefKind: unknown;
       if (!isRecord(evidence.evidenceRef)) {
         violations.push("likenessRightsEvidence.evidenceRef must be typed.");
       } else if (evidence.evidenceRef.kind === "known") {
+        evidenceRefKind = evidence.evidenceRef.kind;
         if (!nonEmptyString(evidence.evidenceRef.ref)) {
           violations.push("likenessRightsEvidence.evidenceRef.ref must be non-empty when known.");
         }
@@ -188,17 +190,20 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
           violations.push("likenessRightsEvidence.evidenceRef.sourceType must be non-empty when known.");
         }
       } else if (evidence.evidenceRef.kind === "unknown") {
+        evidenceRefKind = evidence.evidenceRef.kind;
         if (!nonEmptyString(evidence.evidenceRef.reason)) {
           violations.push("likenessRightsEvidence.evidenceRef.reason must explain unknown evidence.");
         }
       } else if (evidence.evidenceRef.kind !== "not_applicable") {
         violations.push("likenessRightsEvidence.evidenceRef.kind is unsupported.");
+      } else {
+        evidenceRefKind = evidence.evidenceRef.kind;
       }
 
-      if (evidence.standing === "verified" && evidence.evidenceRef?.kind !== "known") {
+      if (evidence.standing === "verified" && evidenceRefKind !== "known") {
         violations.push("verified likeness rights require known evidence.");
       }
-      if (evidence.standing === "unknown" && evidence.evidenceRef?.kind === "known") {
+      if (evidence.standing === "unknown" && evidenceRefKind === "known") {
         violations.push("unknown likeness rights may not carry evidence as verified fact.");
       }
     }
