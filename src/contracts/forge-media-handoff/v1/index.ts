@@ -180,26 +180,29 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
       }
       if (!isRecord(evidence.evidenceRef)) {
         violations.push("likenessRightsEvidence.evidenceRef must be typed.");
-      } else if (evidence.evidenceRef.kind === "known") {
-        if (!nonEmptyString(evidence.evidenceRef.ref)) {
-          violations.push("likenessRightsEvidence.evidenceRef.ref must be non-empty when known.");
+      } else {
+        const evidenceRef = evidence.evidenceRef as ForgeRightsEvidenceRef;
+        if (evidenceRef.kind === "known") {
+          if (!nonEmptyString(evidenceRef.ref)) {
+            violations.push("likenessRightsEvidence.evidenceRef.ref must be non-empty when known.");
+          }
+          if (!nonEmptyString(evidenceRef.sourceType)) {
+            violations.push("likenessRightsEvidence.evidenceRef.sourceType must be non-empty when known.");
+          }
+        } else if (evidenceRef.kind === "unknown") {
+          if (!nonEmptyString(evidenceRef.reason)) {
+            violations.push("likenessRightsEvidence.evidenceRef.reason must explain unknown evidence.");
+          }
+        } else if (evidenceRef.kind !== "not_applicable") {
+          violations.push("likenessRightsEvidence.evidenceRef.kind is unsupported.");
         }
-        if (!nonEmptyString(evidence.evidenceRef.sourceType)) {
-          violations.push("likenessRightsEvidence.evidenceRef.sourceType must be non-empty when known.");
-        }
-      } else if (evidence.evidenceRef.kind === "unknown") {
-        if (!nonEmptyString(evidence.evidenceRef.reason)) {
-          violations.push("likenessRightsEvidence.evidenceRef.reason must explain unknown evidence.");
-        }
-      } else if (evidence.evidenceRef.kind !== "not_applicable") {
-        violations.push("likenessRightsEvidence.evidenceRef.kind is unsupported.");
-      }
 
-      if (evidence.standing === "verified" && evidence.evidenceRef?.kind !== "known") {
-        violations.push("verified likeness rights require known evidence.");
-      }
-      if (evidence.standing === "unknown" && evidence.evidenceRef?.kind === "known") {
-        violations.push("unknown likeness rights may not carry evidence as verified fact.");
+        if (evidence.standing === "verified" && evidenceRef.kind !== "known") {
+          violations.push("verified likeness rights require known evidence.");
+        }
+        if (evidence.standing === "unknown" && evidenceRef.kind === "known") {
+          violations.push("unknown likeness rights may not carry evidence as verified fact.");
+        }
       }
     }
   }
