@@ -79,4 +79,4 @@ authority boundary is not permitted merely because it is technically possible.
   `src/modules/ARCHITECTURE.md`.
 - **Status:** ratified
 - **Consequence:** Reusable policy for Atlas, Skills Foundry, Swarm, and future
-  environments; no new system is authorised.
+  Endless Entities environments; no new system is authorised.
