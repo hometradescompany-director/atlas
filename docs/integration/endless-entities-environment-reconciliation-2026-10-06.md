@@ -1,6 +1,7 @@
 # Endless Entities / A1-A1 — bounded environment reconciliation
 
-Date: 2026-10-06  
+Date: 2026-10-06
+
 Standing: repository reconciliation; inspection only. No runtime, authority,
 identity classification, or truth owner is created or changed here.
 
