@@ -157,6 +157,11 @@ export interface HumanAgencyBoundary {
   readonly observedBehaviorGrantsAuthority: false;
   readonly requiresCognitiveLiberty: true;
   readonly requiresPurposeBoundPersonalization: true;
+  /**
+   * Adaptation may change expression, never canonical identity, truth,
+   * provenance, safety, or history.
+   */
+  readonly personalizationPreservesCanonicalInvariants: true;
 }
 
 export interface AuthorityBoundary {
@@ -299,11 +304,12 @@ export function validateFederationDeclaration(
       a.requiresPortableExit !== true ||
       a.requiresProviderChoice !== true ||
       a.requiresCognitiveLiberty !== true ||
-      a.requiresPurposeBoundPersonalization !== true
+      a.requiresPurposeBoundPersonalization !== true ||
+      a.personalizationPreservesCanonicalInvariants !== true
     ) {
       fail(
         "human-agency",
-        "Federation must preserve personal-data control, portable exit, provider choice, cognitive liberty and purpose-bound personalisation.",
+        "Federation must preserve personal-data control, portable exit, provider choice, cognitive liberty, purpose-bound personalisation, and canonical invariants during adaptation.",
       );
     }
     if (a.observedBehaviorGrantsAuthority !== false) {
@@ -318,6 +324,15 @@ export function validateFederationDeclaration(
       fail("no-authority", `Capability verb "${cap.verb}" is outside the narrow federation vocabulary.`);
     }
     if (!cap.scope.trim()) fail("no-authority", "Capability scope must be explicit, never blanket.");
+    if (
+      cap.scope.includes("*") ||
+      ["all", "everything"].includes(cap.scope.trim().toLowerCase())
+    ) {
+      fail(
+        "no-authority",
+        "A wildcard or blanket capability scope cannot bypass a component's declared contract.",
+      );
+    }
   }
 
   // 3. Standalone absence validity.
