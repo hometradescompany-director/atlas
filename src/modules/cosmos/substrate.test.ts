@@ -12,7 +12,7 @@ test('substrate stays bounded on phone and desktop at every sampled phase',()=>{
 test('visible architecture expands the field without adding event identities',()=>{
  const small=substrateFrame({width:1000,height:800,seconds:30,bodyCount:1});
  const large=substrateFrame({width:1000,height:800,seconds:30,bodyCount:20});
- const radius=points=>Math.max(...points.map(p=>Math.hypot(p.x-500,p.y-400)));
+ const radius=(points:ReturnType<typeof substrateFrame>)=>Math.max(...points.map(p=>Math.hypot(p.x-500,p.y-400)));
  assert.ok(radius(large)>radius(small));assert.equal(large.length,small.length);
  assert.ok(large.every(p=>!('eventId' in p)));
 });
