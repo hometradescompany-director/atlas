@@ -84,6 +84,8 @@ function place(focus: CosmosNode): Placed[] {
 
 export interface CosmosViewProps {
   map: CosmosMap;
+  immersive?: boolean;
+  active?: boolean;
   path: CosmosNode[];
   /** Descent is an explicit inspector action, not a hidden gesture. */
   onDescend?: (node: CosmosNode) => void;
@@ -102,6 +104,8 @@ export interface CosmosViewProps {
 
 export function CosmosView({
   map,
+  immersive = false,
+  active = true,
   path,
   onSelect,
   selectedId,
@@ -289,6 +293,8 @@ export function CosmosView({
 
   return (
     <div
+      data-cosmos-viewport
+      style={immersive ? { height: "100%", minHeight: 0, aspectRatio: "auto" } : undefined}
       ref={wrapRef}
       className="relative w-full overflow-hidden rounded-3xl border border-border bg-background touch-none select-none h-[78dvh] min-h-[380px] md:h-auto md:min-h-0 md:aspect-square"
       onPointerDown={onPointerDown}
@@ -297,7 +303,7 @@ export function CosmosView({
       onPointerCancel={endGesture}
       onPointerLeave={endGesture}
     >
-      <CosmicSubstrate bodyCount={bodies.length + 1} />
+      <CosmicSubstrate active={active} bodyCount={bodies.length + 1} />
       <svg
         viewBox={`${view.minX} ${view.minY} ${view.vbW} ${view.vbH}`}
         className="relative w-full h-full"
@@ -521,4 +527,5 @@ export function CosmosView({
     </div>
   );
 }
+
 

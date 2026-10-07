@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {substrateFrame} from '../../modules/cosmos/substrate';
 
 /** Canvas beneath the existing map. No input interception, events or authority. */
-export function CosmicSubstrate({bodyCount}:{bodyCount:number}) {
+export function CosmicSubstrate({bodyCount,active=true}:{bodyCount:number;active?:boolean}) {
   const canvasRef=useRef<HTMLCanvasElement>(null);
   const countRef=useRef(bodyCount);countRef.current=bodyCount;
   const [paused,setPaused]=useState(true);
@@ -29,14 +29,14 @@ export function CosmicSubstrate({bodyCount}:{bodyCount:number}) {
       }
     }
     function tick(now:number){
-      if(paused||document.hidden)return;
+      if(!active||paused||document.hidden)return;
       if(last!==null)seconds+=Math.min((now-last)/1000,.1);last=now;paint();frame=requestAnimationFrame(tick);
     }
-    function sync(){cancelAnimationFrame(frame);last=null;paint();if(!paused&&!document.hidden)frame=requestAnimationFrame(tick);}
+    function sync(){cancelAnimationFrame(frame);last=null;paint();if(active&&!paused&&!document.hidden)frame=requestAnimationFrame(tick);}
     const resize=new ResizeObserver(sync);resize.observe(host);
     document.addEventListener('visibilitychange',sync);sync();
     return ()=>{cancelAnimationFrame(frame);resize.disconnect();document.removeEventListener('visibilitychange',sync);};
-  },[paused,bodyCount]);
+  },[paused,bodyCount,active]);
   return <>
     <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-60" />
     <button type="button" disabled={!available} aria-pressed={!paused} onPointerDown={e=>e.stopPropagation()} onPointerUp={e=>e.stopPropagation()} onClick={()=>setPaused(value=>!value)} className="absolute right-3 top-3 z-10 rounded-lg border border-border bg-background/90 px-3 py-2 text-xs">
