@@ -1,3 +1,4 @@
+import { CosmicSubstrate } from './CosmicSubstrate';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   CosmosLayer,
@@ -296,9 +297,10 @@ export function CosmosView({
       onPointerCancel={endGesture}
       onPointerLeave={endGesture}
     >
+      <CosmicSubstrate bodyCount={bodies.length + 1} />
       <svg
         viewBox={`${view.minX} ${view.minY} ${view.vbW} ${view.vbH}`}
-        className="w-full h-full"
+        className="relative w-full h-full"
       >
         <defs>
           <radialGradient id="cosmos-core">
@@ -519,3 +521,4 @@ export function CosmosView({
     </div>
   );
 }
+
