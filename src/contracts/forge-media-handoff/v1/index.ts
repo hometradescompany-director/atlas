@@ -195,10 +195,11 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
         violations.push("likenessRightsEvidence.evidenceRef.kind is unsupported.");
       }
 
-      if (evidence.standing === "verified" && evidence.evidenceRef?.kind !== "known") {
+      const evidenceKind = isRecord(evidence.evidenceRef) ? evidence.evidenceRef.kind : undefined;
+      if (evidence.standing === "verified" && evidenceKind !== "known") {
         violations.push("verified likeness rights require known evidence.");
       }
-      if (evidence.standing === "unknown" && evidence.evidenceRef?.kind === "known") {
+      if (evidence.standing === "unknown" && evidenceKind === "known") {
         violations.push("unknown likeness rights may not carry evidence as verified fact.");
       }
     }
