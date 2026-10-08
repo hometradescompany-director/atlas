@@ -175,7 +175,7 @@ describe("Redirects must not escape the declared origin", () => {
     expect(out.results[0]!.observation).toMatch(/attacker\.example\.net/);
   });
 
-  it("allows a same-origin redirect (path change on same host)", async () => {
+  it("rejects an injected transport's same-origin redirect (paths have independent scope)", async () => {
     const out = await executeRun(
       {
         target: target(),
@@ -192,7 +192,8 @@ describe("Redirects must not escape the declared origin", () => {
         finalUrl: "https://target.example.com/landing",
       }),
     );
-    expect(out.results[0]!.outcome).toBe("pass");
+    expect(out.results[0]!.outcome).toBe("inconclusive");
+    expect(out.results[0]!.absenceKind).toBe("rejected");
   });
 
   it("treats a redirect where finalUrl equals requestUrl as no redirect", async () => {
@@ -387,3 +388,4 @@ describe("Envelope exhaustion stops the run deterministically", () => {
   });
 
 });
+

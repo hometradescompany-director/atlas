@@ -9,7 +9,6 @@
 import { abortRun, checkEnvelope, clampEnvelope, newEnvelopeState, noteRequestFinished, noteRequestStarted } from "./envelope";
 import { evaluateDiamondAction } from "./guardian";
 import { PROBE_BY_ID, PROBES, totalRequestCost } from "./probes";
-import { sameOrigin } from "./scope";
 import type {
   DiamondActors,
   DiamondDecision,
@@ -26,17 +25,21 @@ export interface HttpProbeResponse {
   headers: Record<string, string>;
   /** Bytes reported by the server, when it reports any. */
   contentLength: number | null;
-  /** Final URL after redirects, when the fetcher followed any. */
+  /** Transport response URL; changes from the dispatched URL are rejected. */
   finalUrl: string;
 }
 
+/** Injected transports must honor manual mode: one GET, no redirect requests. */
 export type Fetcher = (url: string, init: { redirect: "follow" | "manual"; signal: AbortSignal }) => Promise<HttpProbeResponse>;
 
 /** Default fetcher: GET, no credentials, no body read, bounded by a timeout. */
 export const defaultFetcher: Fetcher = async (url, init) => {
   const res = await fetch(url, {
     method: "GET",
-    redirect: init.redirect,
+    // A redirect is another outbound effect, with its own scope and budget.
+    // This transport always issues exactly one request, including for legacy
+    // callers that ask to follow. Checking res.url afterwards is too late.
+    redirect: "manual",
     signal: init.signal,
     headers: { "user-agent": "Atlas-Diamond/1.0 (governed security validation; passive)" },
   });
@@ -76,14 +79,29 @@ export function interpret(probe: ProbeDefinition, res: HttpProbeResponse, reques
   const fail = (observation: string) => ({ ...base, outcome: "fail" as const, observation });
   const meh = (observation: string) => ({ ...base, outcome: "inconclusive" as const, observation });
 
+  if ([301, 302, 303, 307, 308].includes(res.status)) {
+    if (probe.id === "https.enforced" && requestedUrl.startsWith("http://")) {
+      const location = has(h, "location");
+      try {
+        const requested = new URL(requestedUrl);
+        const destination = new URL(location ?? "", requested);
+        if (destination.protocol === "https:" && destination.hostname === requested.hostname && !destination.port && !destination.username && !destination.password && !destination.hash) {
+          return pass(`Plain HTTP advertises an HTTPS upgrade on the same host (${res.status} → ${destination.origin}). The redirect was not followed and the destination was not evaluated.`);
+        }
+      } catch {
+        // Malformed Location is response evidence, not a transport failure.
+      }
+    }
+    return {
+      ...meh(`HTTP redirect (${res.status}) was not followed. Only the requested URL was contacted; the redirected resource was not evaluated.`),
+      absenceKind: "unknown",
+    };
+  }
+
   switch (probe.id) {
     case "https.enforced": {
       if (requestedUrl.startsWith("https://")) {
         return pass("Target origin is already HTTPS; no plain-HTTP entry point was tested.");
-      }
-      const loc = has(h, "location");
-      if (res.status >= 300 && res.status < 400 && loc?.startsWith("https://")) {
-        return pass(`Plain HTTP redirects to HTTPS (${res.status} → ${new URL(loc).origin}).`);
       }
       return fail(`Plain HTTP returned ${res.status} without redirecting to HTTPS.`);
     }
@@ -317,17 +335,17 @@ export async function executeRun(
     let settled: ProbeResult;
     try {
       const res = await fetcher(requestUrl, {
-        redirect: probe.id === "https.enforced" ? "manual" : "follow",
+        redirect: "manual",
         signal: controller.signal,
       });
-      // Redirect containment: if the fetcher followed a redirect, the final
-      // URL must remain within the same origin as the requested URL.
-      // Redirects must never silently widen scope to a different origin.
-      if (res.finalUrl && res.finalUrl !== requestUrl && !sameOrigin(res.finalUrl, requestUrl)) {
+      // Defense against a non-conforming injected transport. A path change
+      // can escape an exclusion even on the same origin. Reject its evidence,
+      // without claiming this check can undo requests it already issued.
+      if (res.finalUrl !== requestUrl) {
         settled = {
           probeId,
           outcome: "inconclusive",
-          observation: `Redirect escape detected: the request to '${requestUrl}' was redirected to '${res.finalUrl}', which is a different origin. Redirects do not grant scope. The probe was stopped before the cross-origin destination was evaluated.`,
+          observation: `Redirect escape detected: the transport returned '${res.finalUrl}' for '${requestUrl}'. Redirects do not grant scope, and this response was rejected. The transport may already have contacted the destination; this check cannot undo that effect.`,
           absenceKind: "rejected",
           durationMs: Date.now() - started,
         };
@@ -354,3 +372,4 @@ export async function executeRun(
 
 
 export { PROBES };
+
