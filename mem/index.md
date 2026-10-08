@@ -145,3 +145,9 @@ These are navigation links. They do not rewrite or outrank the doctrine articles
 These entries are timeline/navigation anchors. They do not create product claims, runtime authority, or commercial validation.
 
 - [Economic gradient governance convergence](mem://changes/ECONOMIC-GRADIENT-GOVERNANCE-2026-09-22) — cross-repository Atlas/Swarm governance lap establishing Atlas as the single owner and Swarm as local embodiment only.
+
+
+## 2026-10-05 Spine / Holonarchy / Federation convergence
+
+- [Spine, Holonarchy and Federation v0.1](mem://doctrine/spine-holonarchy-federation-v01) — reunifies the Event → Context → Identity → Entity/Agent → Relationship/Interaction → Event recurrence, contextual Holonarchies, cross-substrate relationships, Holonata as semantic representation, and Federation as governed exchange across bounded wholes.
+- [Spine + Holonarchy + Federation implementation receipt](mem://changes/SPINE-HOLONARCHY-FEDERATION-2026-10-05) — additive implementation seed. Provisional capability baseline: User 5%, Atlas 5%. No billing, provider spending or earned-credit conversion is activated.
