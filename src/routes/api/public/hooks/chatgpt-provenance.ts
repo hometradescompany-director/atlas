@@ -17,7 +17,7 @@ function suppliedSecret(request: Request): string {
   );
 }
 
-export const Route = createFileRoute("/api/public/hooks/chatgpt-provenance")({
+export const Route = createFileRoute("/api/public/hooks/chatgpt-provenance" as any)({
   server: {
     handlers: {
       POST: async ({ request }) => {
