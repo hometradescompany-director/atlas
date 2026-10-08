@@ -12,7 +12,7 @@ import {
 } from "@/modules/software/core-constellation";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/_app/more/software/core" as any)({
+export const Route = createFileRoute("/_app/more/software/core")({
   head: () => ({
     meta: [
       { title: "Core Constellation — Atlas" },
