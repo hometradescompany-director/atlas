@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+// @ts-expect-error no declaration file is shipped for cohesion inventory script imports
 import { loadMigrationInventory } from '../../../../scripts/cohesion/inventory.mjs'
 import { validateBaseline } from '../../../../scripts/cohesion/validate.mjs'
 
