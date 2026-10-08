@@ -109,7 +109,7 @@ function SoftwareOverview() {
         <MetricCard label="Open questions" value={QUESTIONS.length} icon={HelpCircle} tone="muted" hint="Unknown with an identity" />
       </div>
 
-      <Link to="/more/software/core">
+      <Link to={"/more/software/core" as any}>
         <HtcCard variant="glass" interactive className="p-4 flex items-center gap-3 border-primary/30">
           <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl gradient-primary text-primary-foreground shadow-glow">
             <Orbit className="h-5 w-5" />
