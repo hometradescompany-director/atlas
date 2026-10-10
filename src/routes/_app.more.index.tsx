@@ -20,6 +20,7 @@ import {
   Heart,
   GitMerge,
   Award,
+  Clock3,
 } from "lucide-react";
 import { Cloud, Users } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
@@ -48,21 +49,96 @@ const PILLARS: Pillar[] = [
     name: "Operations",
     tagline: "Execution · money · materials",
     items: [
-      { to: "/more/document-intake", label: "Document Intake", desc: "Upload quotes, invoices & receipts — auto-extract & route", icon: Inbox },
-      { to: "/more/properties", label: "Properties", desc: "Sites · timelines · health · long-term memory", icon: Building2 },
-      { to: "/more/property-os", label: "Property OS", desc: "Assets · condition · warranty · linked work", icon: Building2 },
-      { to: "/more/job-timeline", label: "Job Timeline", desc: "All job events across the Hub · virtualized", icon: Activity },
-      { to: "/more/live-quotes", label: "Interactive quotes", desc: "SOP-driven, customer-facing quotes", icon: Layers },
-      { to: "/more/services", label: "Service Library", desc: "Pricebook engine · master service catalogue", icon: Sparkles },
-      { to: "/more/materials", label: "Materials", desc: "Library · live-priced · virtualized", icon: Layers },
-      { to: "/more/assemblies", label: "Assemblies", desc: "SOP-backed build blocks · live-priced", icon: Layers },
-      { to: "/more/quote-modules", label: "Quote Modules", desc: "Reusable priced bundles · live-priced", icon: Layers },
-      { to: "/more/module-builder", label: "Module Builder", desc: "Configure Construction Modules · live tree · nested options", icon: Layers },
-      { to: "/more/invoices", label: "Invoices", desc: "Generate & track payments", icon: FileText },
-      { to: "/more/supplier-hub", label: "Supplier Hub", desc: "Suppliers · wishlists · procurement · comms", icon: Zap },
-      { to: "/more/task-library", label: "Task Library", desc: "Unified SOPs + templates · one record per task", icon: BookOpen },
-      { to: "/more/templates", label: "Pricing templates", desc: "Flat rates, included, conditions, warranty", icon: Sparkles },
-      { to: "/more/template-library", label: "Template library (legacy)", desc: "Source records — see Task Library for unified view", icon: BookOpen },
+      {
+        to: "/more/document-intake",
+        label: "Document Intake",
+        desc: "Upload quotes, invoices & receipts — auto-extract & route",
+        icon: Inbox,
+      },
+      {
+        to: "/more/properties",
+        label: "Properties",
+        desc: "Sites · timelines · health · long-term memory",
+        icon: Building2,
+      },
+      {
+        to: "/more/property-os",
+        label: "Property OS",
+        desc: "Assets · condition · warranty · linked work",
+        icon: Building2,
+      },
+      {
+        to: "/more/job-timeline",
+        label: "Job Timeline",
+        desc: "All job events across the Hub · virtualized",
+        icon: Activity,
+      },
+      {
+        to: "/more/live-quotes",
+        label: "Interactive quotes",
+        desc: "SOP-driven, customer-facing quotes",
+        icon: Layers,
+      },
+      {
+        to: "/more/services",
+        label: "Service Library",
+        desc: "Pricebook engine · master service catalogue",
+        icon: Sparkles,
+      },
+      {
+        to: "/more/materials",
+        label: "Materials",
+        desc: "Library · live-priced · virtualized",
+        icon: Layers,
+      },
+      {
+        to: "/more/assemblies",
+        label: "Assemblies",
+        desc: "SOP-backed build blocks · live-priced",
+        icon: Layers,
+      },
+      {
+        to: "/more/quote-modules",
+        label: "Quote Modules",
+        desc: "Reusable priced bundles · live-priced",
+        icon: Layers,
+      },
+      {
+        to: "/more/module-builder",
+        label: "Module Builder",
+        desc: "Configure Construction Modules · live tree · nested options",
+        icon: Layers,
+      },
+      {
+        to: "/more/invoices",
+        label: "Invoices",
+        desc: "Generate & track payments",
+        icon: FileText,
+      },
+      {
+        to: "/more/supplier-hub",
+        label: "Supplier Hub",
+        desc: "Suppliers · wishlists · procurement · comms",
+        icon: Zap,
+      },
+      {
+        to: "/more/task-library",
+        label: "Task Library",
+        desc: "Unified SOPs + templates · one record per task",
+        icon: BookOpen,
+      },
+      {
+        to: "/more/templates",
+        label: "Pricing templates",
+        desc: "Flat rates, included, conditions, warranty",
+        icon: Sparkles,
+      },
+      {
+        to: "/more/template-library",
+        label: "Template library (legacy)",
+        desc: "Source records — see Task Library for unified view",
+        icon: BookOpen,
+      },
     ],
   },
   {
@@ -70,14 +146,54 @@ const PILLARS: Pillar[] = [
     name: "Intelligence",
     tagline: "Observe · measure · forecast",
     items: [
-      { to: "/more/intelligence", label: "Intelligence", desc: "System pulse · pillar KPIs · event feed", icon: Activity },
-      { to: "/more/cost-review", label: "Cost Review", desc: "Price history · impact · draft-quote hygiene", icon: TrendingUp },
-      { to: "/more/legacy-import", label: "Legacy Import", desc: "Migrate mock customers to canonical DB · dedup", icon: Inbox },
-      { to: "/more/merge-customers", label: "Merge Customers", desc: "Admin · resolve duplicates · archive source", icon: GitMerge },
-      { to: "/more/knowledge-graph", label: "Knowledge Graph", desc: "Every relationship the Hub knows about", icon: Network },
-      { to: "/more/system-events", label: "System Events", desc: "Steward spine · live stream", icon: Activity },
-      { to: "/more/finance", label: "Finance hub", desc: "ANNA Business · CSV / manual import", icon: Banknote },
-
+      {
+        to: "/more/intelligence",
+        label: "Intelligence",
+        desc: "System pulse · pillar KPIs · event feed",
+        icon: Activity,
+      },
+      {
+        to: "/more/cost-review",
+        label: "Cost Review",
+        desc: "Price history · impact · draft-quote hygiene",
+        icon: TrendingUp,
+      },
+      {
+        to: "/more/legacy-import",
+        label: "Legacy Import",
+        desc: "Migrate mock customers to canonical DB · dedup",
+        icon: Inbox,
+      },
+      {
+        to: "/more/merge-customers",
+        label: "Merge Customers",
+        desc: "Admin · resolve duplicates · archive source",
+        icon: GitMerge,
+      },
+      {
+        to: "/more/knowledge-graph",
+        label: "Knowledge Graph",
+        desc: "Every relationship the Hub knows about",
+        icon: Network,
+      },
+      {
+        to: "/more/system-events",
+        label: "System Events",
+        desc: "Steward spine · live stream",
+        icon: Activity,
+      },
+      {
+        to: "/more/finance",
+        label: "Finance hub",
+        desc: "ANNA Business · CSV / manual import",
+        icon: Banknote,
+      },
+      {
+        to: "/more/world-clock",
+        label: "World Clock",
+        desc: "Live time and date across selected IANA time zones",
+        icon: Clock3,
+      },
     ],
   },
   {
@@ -85,9 +201,24 @@ const PILLARS: Pillar[] = [
     name: "Communications",
     tagline: "Identities · conversations · relationships",
     items: [
-      { to: "/more/communications", label: "Communication Intake", desc: "Import SMS history · live Twilio · auto-link evidence", icon: Phone },
-      { to: "/more/relationships", label: "Customer Relationships", desc: "LTV · health · last contact · open balances", icon: Heart },
-      { to: "/more/messages", label: "Quick messages", desc: "Deposit, reschedule, delays, thanks", icon: MessageSquareText },
+      {
+        to: "/more/communications",
+        label: "Communication Intake",
+        desc: "Import SMS history · live Twilio · auto-link evidence",
+        icon: Phone,
+      },
+      {
+        to: "/more/relationships",
+        label: "Customer Relationships",
+        desc: "LTV · health · last contact · open balances",
+        icon: Heart,
+      },
+      {
+        to: "/more/messages",
+        label: "Quick messages",
+        desc: "Deposit, reschedule, delays, thanks",
+        icon: MessageSquareText,
+      },
     ],
   },
   {
@@ -95,9 +226,24 @@ const PILLARS: Pillar[] = [
     name: "Strategy",
     tagline: "Future systems · pipeline · IP",
     items: [
-      { to: "/more/leads", label: "Lead pipeline", desc: "Track prospects from new to won", icon: TrendingUp },
-      { to: "/more/library", label: "Smart Quote Library (legacy)", desc: "SOP source — merged into Task Library", icon: BookOpen },
-      { to: "/more/ip-archive", label: "IP Archive", desc: "Future systems, inventions & strategic IP vault", icon: Shield },
+      {
+        to: "/more/leads",
+        label: "Lead pipeline",
+        desc: "Track prospects from new to won",
+        icon: TrendingUp,
+      },
+      {
+        to: "/more/library",
+        label: "Smart Quote Library (legacy)",
+        desc: "SOP source — merged into Task Library",
+        icon: BookOpen,
+      },
+      {
+        to: "/more/ip-archive",
+        label: "IP Archive",
+        desc: "Future systems, inventions & strategic IP vault",
+        icon: Shield,
+      },
     ],
   },
   {
@@ -105,38 +251,164 @@ const PILLARS: Pillar[] = [
     name: "Steward",
     tagline: "Rules · architecture · system events",
     items: [
-      { to: "/more/software", label: "Software Hub", desc: "Products · repositories · decisions · constraints · unknowns", icon: Layers },
-      { to: "/more/architecture/reconciliation", label: "Architecture Reconciliation", desc: "Observed holon & capability graph · ledger · contradiction queue · inspection only", icon: Network },
-      { to: "/more/logic", label: "Logic layer", desc: "Business rules · statuses · Trade Assistant", icon: Cog },
-      { to: "/more/cosmos", label: "Cosmos", desc: "Spatial projection · galaxies, systems, planets, moons", icon: Network },
-      { to: "/more/system-map", label: "System Map", desc: "Cellular DBMS · architecture overview", icon: Network },
-      { to: "/more/permissions", label: "Mr Permissions", desc: "Roles · matrix · approvals · audit · AI gates", icon: Shield },
-      { to: "/more/researchers", label: "Researcher Access", desc: "Invite-only · read-only · revocable · audited", icon: Shield },
-      { to: "/more/diamond", label: "Diamond", desc: "Actionable security console · attested targets · passive by default · authorised 2026-09-08", icon: Shield },
-      { to: "/more/witness", label: "Witness", desc: "Offline-first field evidence · immutable originals · signed hash chain · typed absence", icon: Shield },
-      { to: "/more/eyes-hud", label: "Eyes HUD", desc: "Heads-up overlay · desktop & mobile views · AR glasses coming soon", icon: Activity },
-      { to: "/more/homeflow-sync", label: "HomeFlow Sync", desc: "Atlas v1 boundary · conformance-gated remote sync · adapter negotiation · drift alerts", icon: Activity },
-      { to: "/more/homeflow-integration", label: "HomeFlow Bridge", desc: "Signed webhook bridge · inbound ledger · durable outbox · authorised replay", icon: Activity },
-      { to: "/more/github-mirror", label: "GitHub Redundancy", desc: "Private mirror status · pinned source commit · scheduled backup · typed blockers", icon: Shield },
-      { to: "/more/cropzero", label: "CropZero", desc: "Semantic reframing protocol · portable subsystem · meaning over rectangles", icon: Layers },
-      { to: "/more/consoles", label: "Domain Consoles", desc: "Five domains · living docks that reorder on real events", icon: Layers },
-      { to: "/more/hubs", label: "Industry Hubs", desc: "Healthcare · Property Stewardship · comparison report", icon: Network },
-      { to: "/more/registry", label: "Registry Console", desc: "Universal Registry Framework · doctrine · seven duties", icon: Layers },
-      { to: "/more/hall", label: "Hall Manager", desc: "Companion register · continuity numbers · held identities · culture waves", icon: Users },
-      { to: "/more/steward-research", label: "Steward Research", desc: "Missions · boundaries · evidence · promotion candidates", icon: Network },
-      { to: "/more/steward-induction", label: "Steward Indoctrination", desc: "Threshold ritual · readiness · oath · standing", icon: Award },
-      { to: "/more/devices", label: "Devices Console", desc: "Heartbeat freshness · capability · human approval", icon: Activity },
-      { to: "/more/device-events", label: "Device Events", desc: "Liveness transitions per device · filter by freshness edge", icon: Activity },
-      { to: "/more/gateway", label: "Atlas Gateway", desc: "Capability grants · tokens · context capsules · proposal queue", icon: Network },
-      { to: "/more/cloud", label: "Cloud Console", desc: "Google Cloud adapters · budgets · health · test interfaces", icon: Cloud },
-      { to: "/more/skill-diagnostics", label: "Skill Diagnostics", desc: "Which skills fire for a request · flagged invariants · ownership questions", icon: Shield },
-      { to: "/more/epistemic-maturity", label: "Epistemic Maturity", desc: "Fruit maturity bands · predictions · failure modes · revisions · confidence", icon: Activity },
-
-
-
+      {
+        to: "/more/software",
+        label: "Software Hub",
+        desc: "Products · repositories · decisions · constraints · unknowns",
+        icon: Layers,
+      },
+      {
+        to: "/more/architecture/reconciliation",
+        label: "Architecture Reconciliation",
+        desc: "Observed holon & capability graph · ledger · contradiction queue · inspection only",
+        icon: Network,
+      },
+      {
+        to: "/more/logic",
+        label: "Logic layer",
+        desc: "Business rules · statuses · Trade Assistant",
+        icon: Cog,
+      },
+      {
+        to: "/more/cosmos",
+        label: "Cosmos",
+        desc: "Spatial projection · galaxies, systems, planets, moons",
+        icon: Network,
+      },
+      {
+        to: "/more/system-map",
+        label: "System Map",
+        desc: "Cellular DBMS · architecture overview",
+        icon: Network,
+      },
+      {
+        to: "/more/permissions",
+        label: "Mr Permissions",
+        desc: "Roles · matrix · approvals · audit · AI gates",
+        icon: Shield,
+      },
+      {
+        to: "/more/researchers",
+        label: "Researcher Access",
+        desc: "Invite-only · read-only · revocable · audited",
+        icon: Shield,
+      },
+      {
+        to: "/more/diamond",
+        label: "Diamond",
+        desc: "Actionable security console · attested targets · passive by default · authorised 2026-09-08",
+        icon: Shield,
+      },
+      {
+        to: "/more/witness",
+        label: "Witness",
+        desc: "Offline-first field evidence · immutable originals · signed hash chain · typed absence",
+        icon: Shield,
+      },
+      {
+        to: "/more/eyes-hud",
+        label: "Eyes HUD",
+        desc: "Heads-up overlay · desktop & mobile views · AR glasses coming soon",
+        icon: Activity,
+      },
+      {
+        to: "/more/homeflow-sync",
+        label: "HomeFlow Sync",
+        desc: "Atlas v1 boundary · conformance-gated remote sync · adapter negotiation · drift alerts",
+        icon: Activity,
+      },
+      {
+        to: "/more/homeflow-integration",
+        label: "HomeFlow Bridge",
+        desc: "Signed webhook bridge · inbound ledger · durable outbox · authorised replay",
+        icon: Activity,
+      },
+      {
+        to: "/more/github-mirror",
+        label: "GitHub Redundancy",
+        desc: "Private mirror status · pinned source commit · scheduled backup · typed blockers",
+        icon: Shield,
+      },
+      {
+        to: "/more/cropzero",
+        label: "CropZero",
+        desc: "Semantic reframing protocol · portable subsystem · meaning over rectangles",
+        icon: Layers,
+      },
+      {
+        to: "/more/consoles",
+        label: "Domain Consoles",
+        desc: "Five domains · living docks that reorder on real events",
+        icon: Layers,
+      },
+      {
+        to: "/more/hubs",
+        label: "Industry Hubs",
+        desc: "Healthcare · Property Stewardship · comparison report",
+        icon: Network,
+      },
+      {
+        to: "/more/registry",
+        label: "Registry Console",
+        desc: "Universal Registry Framework · doctrine · seven duties",
+        icon: Layers,
+      },
+      {
+        to: "/more/hall",
+        label: "Hall Manager",
+        desc: "Companion register · continuity numbers · held identities · culture waves",
+        icon: Users,
+      },
+      {
+        to: "/more/steward-research",
+        label: "Steward Research",
+        desc: "Missions · boundaries · evidence · promotion candidates",
+        icon: Network,
+      },
+      {
+        to: "/more/steward-induction",
+        label: "Steward Indoctrination",
+        desc: "Threshold ritual · readiness · oath · standing",
+        icon: Award,
+      },
+      {
+        to: "/more/devices",
+        label: "Devices Console",
+        desc: "Heartbeat freshness · capability · human approval",
+        icon: Activity,
+      },
+      {
+        to: "/more/device-events",
+        label: "Device Events",
+        desc: "Liveness transitions per device · filter by freshness edge",
+        icon: Activity,
+      },
+      {
+        to: "/more/gateway",
+        label: "Atlas Gateway",
+        desc: "Capability grants · tokens · context capsules · proposal queue",
+        icon: Network,
+      },
+      {
+        to: "/more/cloud",
+        label: "Cloud Console",
+        desc: "Google Cloud adapters · budgets · health · test interfaces",
+        icon: Cloud,
+      },
+      {
+        to: "/more/skill-diagnostics",
+        label: "Skill Diagnostics",
+        desc: "Which skills fire for a request · flagged invariants · ownership questions",
+        icon: Shield,
+      },
+      {
+        to: "/more/epistemic-maturity",
+        label: "Epistemic Maturity",
+        desc: "Fruit maturity bands · predictions · failure modes · revisions · confidence",
+        icon: Activity,
+      },
     ],
   },
-
 ];
 
 function MorePage() {
@@ -185,7 +457,9 @@ function MorePage() {
       </div>
 
       <div className="px-4 pt-8 pb-4">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-2">Account</p>
+        <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-2">
+          Account
+        </p>
         <div className="surface rounded-2xl border border-border shadow-card p-4 space-y-3">
           {user?.email && (
             <div>
