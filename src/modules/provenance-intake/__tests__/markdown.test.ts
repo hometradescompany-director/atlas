@@ -47,6 +47,21 @@ describe("offline Markdown custody manifest", () => {
     expect(manifest.heading).toBe("Historical record");
   });
 
+  it("does not retain mutable source bytes or metadata references", async () => {
+    const source = input();
+    const manifest = await parseMarkdownCustodyManifest(source);
+
+    manifest.originalBytes[0] = 0;
+    manifest.source.path = "changed.md";
+    manifest.times.importedAt = "2026-12-01T00:00:00.000Z";
+    manifest.authorisation.authorisationRef = "changed";
+
+    expect(new TextDecoder().decode(source.originalBytes)).toContain("# Historical record");
+    expect(source.source.path).toBe("docs/history.md");
+    expect(source.times.importedAt).toBe("2026-10-10T09:00:00.000Z");
+    expect(source.authorisation.authorisationRef).toBe("issue:170");
+  });
+
   it("refuses Drive-native Docs instead of pretending they contain raw Markdown", async () => {
     await expect(
       parseMarkdownCustodyManifest({
@@ -58,6 +73,41 @@ describe("offline Markdown custody manifest", () => {
         },
       }),
     ).rejects.toThrow("not raw Markdown");
+  });
+
+  it.each([
+    [
+      "missing authorisation",
+      { authorisation: { ...input().authorisation, explicitlyAuthorised: undefined } },
+    ],
+    [
+      "false authorisation",
+      { authorisation: { ...input().authorisation, explicitlyAuthorised: false } },
+    ],
+    ["blank container ref", { source: { ...input().source, containerRef: " " } }],
+    ["blank source path", { source: { ...input().source, path: "" } }],
+    ["blank version ref", { source: { ...input().source, versionRef: "\t" } }],
+    ["null importedAt", { times: { ...input().times, importedAt: null } }],
+    ["malformed importedAt", { times: { ...input().times, importedAt: "not-a-time" } }],
+    ["null authorisedAt", { authorisation: { ...input().authorisation, authorisedAt: null } }],
+    [
+      "malformed authorisedAt",
+      { authorisation: { ...input().authorisation, authorisedAt: "not-a-time" } },
+    ],
+    ["unsupported provider", { source: { ...input().source, provider: "dropbox" } }],
+  ])("rejects %s at the untyped boundary", async (_case, override) => {
+    await expect(
+      parseMarkdownCustodyManifest({ ...input(), ...override } as MarkdownManifestInput),
+    ).rejects.toThrow();
+  });
+
+  it("rejects invalid UTF-8 instead of normalising the source bytes", async () => {
+    await expect(
+      parseMarkdownCustodyManifest({
+        ...input(),
+        originalBytes: new Uint8Array([0xc3, 0x28]),
+      }),
+    ).rejects.toThrow();
   });
 });
 

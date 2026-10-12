@@ -63,14 +63,24 @@ export interface MarkdownCustodyManifest {
 
 const GOOGLE_NATIVE_MIME = "application/vnd.google-apps.";
 const MARKDOWN_MIME_TYPES = new Set(["text/markdown", "text/x-markdown", "text/plain"]);
+const MARKDOWN_SOURCE_PROVIDERS = new Set<MarkdownSourceProvider>(["github", "google_drive"]);
 
-function requireValue(value: string, field: string): void {
-  if (value.trim().length === 0) throw new Error(`${field} is required`);
+function requireValue(value: unknown, field: string): asserts value is string {
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new Error(`${field} is required`);
+  }
 }
 
-function requireTime(value: string | null, field: string): void {
-  if (value !== null && !Number.isFinite(Date.parse(value)))
+function requireOptionalTime(value: unknown, field: string): void {
+  if (value !== null && (typeof value !== "string" || !Number.isFinite(Date.parse(value)))) {
     throw new Error(`${field} must be ISO-8601 or null`);
+  }
+}
+
+function requireTime(value: unknown, field: string): void {
+  if (typeof value !== "string" || !Number.isFinite(Date.parse(value))) {
+    throw new Error(`${field} must be ISO-8601`);
+  }
 }
 
 function isMarkdownSource(source: MarkdownSourceIdentity): boolean {
@@ -89,7 +99,7 @@ function headingFrom(bytes: Uint8Array): string | null {
 export async function parseMarkdownCustodyManifest(
   input: MarkdownManifestInput,
 ): Promise<MarkdownCustodyManifest> {
-  if (!input.authorisation.explicitlyAuthorised) {
+  if (input.authorisation.explicitlyAuthorised !== true) {
     throw new Error("Markdown source must be explicitly authorised");
   }
   for (const [value, field] of [
@@ -100,6 +110,9 @@ export async function parseMarkdownCustodyManifest(
     [input.authorisation.authorisationRef, "authorisation.authorisationRef"],
   ] as const)
     requireValue(value, field);
+  if (!MARKDOWN_SOURCE_PROVIDERS.has(input.source.provider)) {
+    throw new Error("source.provider must be github or google_drive");
+  }
   if (input.source.mimeType.startsWith(GOOGLE_NATIVE_MIME)) {
     throw new Error("Drive-native Google Docs are not raw Markdown sources");
   }
@@ -108,10 +121,13 @@ export async function parseMarkdownCustodyManifest(
     [input.times.authoredAt, "times.authoredAt"],
     [input.times.modifiedAt, "times.modifiedAt"],
     [input.times.capturedAt, "times.capturedAt"],
-    [input.times.importedAt, "times.importedAt"],
-    [input.authorisation.authorisedAt, "authorisation.authorisedAt"],
   ] as const)
-    requireTime(value, field);
+    requireOptionalTime(value, field);
+  requireTime(input.times.importedAt, "times.importedAt");
+  requireTime(input.authorisation.authorisedAt, "authorisation.authorisedAt");
+  if (!(input.originalBytes instanceof Uint8Array)) {
+    throw new Error("originalBytes must be a Uint8Array");
+  }
 
   const originalBytes = input.originalBytes.slice();
   return {
