@@ -183,6 +183,15 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
   { path: "src/cropzero", name: "CropZero SDK", klass: "C", product: "cropzero", truthOwner: "product", interfaceMode: "read_only", rationale: "Bounded media SDK. Release lifecycle undeclared; not extracted in this pass." },
 
   // ---------------- D · incubation seed ----------------
+  {
+    path: "src/modules/triadic-registry",
+    name: "Experimental triadic lineage registry",
+    klass: "D",
+    truthOwner: "atlas",
+    interfaceMode: "internal_only",
+    rationale:
+      "Pure lineage candidate allocation and validation experiment. No persistence, authority or runtime activation.",
+  },
   { path: "src/modules/holonarchy/seeds", name: "Deferred-seed register", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Diamond runtime expansion, Threshold Guardian, Ethical Review Panel, Traffic live control, AR HUD." },
   { path: "src/modules/companions", name: "Companions", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
