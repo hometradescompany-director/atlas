@@ -79,7 +79,7 @@ export const INVENTORY_NODES: readonly InventoryNode[] = [
   { path: "src/modules/supplier-hub", fileCount: 14 },
   { path: "src/modules/tenancy", fileCount: 14 },
   { path: "src/modules/trade-assistant", fileCount: 8 },
-  { path: "src/modules/triadic-registry", fileCount: 2 },
+  { path: "src/modules/triadic-registry", fileCount: 7 },
   { path: "src/shared", fileCount: 6 },
   { path: "src/witness", fileCount: 24 },
 ] as const;

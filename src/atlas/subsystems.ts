@@ -190,7 +190,7 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
     truthOwner: "atlas",
     interfaceMode: "internal_only",
     rationale:
-      "Pure lineage candidate allocation and validation experiment. No persistence, authority or runtime activation.",
+      "Pure lineage candidate experiment with explicit opt-in event history. No public surface, governing authority or automatic runtime activation.",
   },
   { path: "src/modules/holonarchy/seeds", name: "Deferred-seed register", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Diamond runtime expansion, Threshold Guardian, Ethical Review Panel, Traffic live control, AR HUD." },

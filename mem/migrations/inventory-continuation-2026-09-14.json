@@ -3,7 +3,7 @@
   "generated_from": {
     "branch": "fix/cohesion-migration-inventory",
     "corpus": "supabase/migrations/*.sql",
-    "migration_count": 5,
+    "migration_count": 6,
     "generated_at": "2026-09-15T01:02:00Z",
     "continuation_of": "mem/migrations/inventory.json"
   },
@@ -176,6 +176,37 @@
       "evidence": [
         "Observed SQL: supabase/migrations/20260914210342_a09cb6f1-90a5-415f-910b-6a54b83830ed.sql",
         "Git blob: 3550d42d76a2d38745f4932fdeb5548d664c2ece",
+        "Objects and purpose derived from direct migration SQL; no causal doctrine claim added."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0082",
+      "path": "supabase/migrations/20261012201500_triadic_registry_history.sql",
+      "git_blob_sha": "8aed175212468f920e13e8ca29968679360bdd3a",
+      "timestamp": "2026-10-12T20:15:00Z",
+      "purpose": "add explicit service-role-only initialization, atomic allocation and complete validated history replay for the class D triadic lineage experiment using only existing system_events; serialize writes, check staff attribution and enforce request idempotency without automatic seeding",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "triadic_registry_history",
+          "triadic_registry_write"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20261012201500_triadic_registry_history.sql",
+        "Git blob: 8aed175212468f920e13e8ca29968679360bdd3a",
         "Objects and purpose derived from direct migration SQL; no causal doctrine claim added."
       ],
       "absence_kind": "none",
