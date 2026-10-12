@@ -170,6 +170,7 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
     } else {
       const evidence = input.likenessRightsEvidence;
       const evidenceRef = evidence.evidenceRef;
+      let evidenceRefKind: ForgeRightsEvidenceRef["kind"] | undefined;
       if (!LIKENESS_RIGHTS.has(evidence.standing as ForgeLikenessRightsStanding)) {
         violations.push("likenessRightsEvidence.standing is unsupported.");
       }
@@ -182,6 +183,7 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
       if (!isRecord(evidenceRef)) {
         violations.push("likenessRightsEvidence.evidenceRef must be typed.");
       } else if (evidenceRef.kind === "known") {
+        evidenceRefKind = "known";
         if (!nonEmptyString(evidenceRef.ref)) {
           violations.push("likenessRightsEvidence.evidenceRef.ref must be non-empty when known.");
         }
@@ -189,18 +191,20 @@ export function validateForgeMediaHandoff(input: unknown): string[] {
           violations.push("likenessRightsEvidence.evidenceRef.sourceType must be non-empty when known.");
         }
       } else if (evidenceRef.kind === "unknown") {
+        evidenceRefKind = "unknown";
         if (!nonEmptyString(evidenceRef.reason)) {
           violations.push("likenessRightsEvidence.evidenceRef.reason must explain unknown evidence.");
         }
       } else if (evidenceRef.kind !== "not_applicable") {
         violations.push("likenessRightsEvidence.evidenceRef.kind is unsupported.");
+      } else if (isRecord(evidenceRef)) {
+        evidenceRefKind = "not_applicable";
       }
 
-      const hasKnownEvidence = isRecord(evidenceRef) && evidenceRef.kind === "known";
-      if (evidence.standing === "verified" && !hasKnownEvidence) {
+      if (evidence.standing === "verified" && evidenceRefKind !== "known") {
         violations.push("verified likeness rights require known evidence.");
       }
-      if (evidence.standing === "unknown" && hasKnownEvidence) {
+      if (evidence.standing === "unknown" && evidenceRefKind === "known") {
         violations.push("unknown likeness rights may not carry evidence as verified fact.");
       }
     }
