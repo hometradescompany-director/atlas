@@ -116,7 +116,7 @@ production path.
 | `ATL-SCA-001` | Critical advisory; runtime reachability unverified | Production dependency tree contains vulnerable `proxy-addr@2.0.7` (GHSA-jqcg-44mw-7w3h). | Dependency maintainers; prioritize separate update/override review and test the deployed proxy chain. |
 | `ATL-SCA-002` | Critical advisory; dev-only | Development tree contains `shell-quote@1.10.0` (GHSA-pqg4-j6r4-53mv), via `launch-editor`. | Build-tool maintainers; update the transitive package and confirm untrusted strings cannot reach command construction. |
 | `ATL-SCA-003` | High advisory; reachability unverified | MCP dependency tree includes `@modelcontextprotocol/sdk@1.28.0` (GHSA-6qxp-vccf-f47h) and npm reports `@lovable.dev/mcp-js@0.26.1` affected with no fix available. | MCP/dependency maintainers; confirm affected path versus Atlas's resource-server use and coordinate upstream remediation. |
-| `ATL-SCA-004` | High/moderate/low advisories; triage open | npm audit reports the remaining 21 advisories across transitive and direct dependencies; package names/counts are in the JSON register. | Dependency maintainers; rank by runtime reachability and updateability; do not bulk-upgrade on this audit branch. |
+| `ATL-SCA-004` | High/moderate/low advisories; triage open | npm audit reports the remaining 20 advisories across transitive and direct dependencies; package names/counts are in the JSON register. | Dependency maintainers; rank by runtime reachability and updateability; do not bulk-upgrade on this audit branch. |
 
 ### Selected evidence and safe reproduction
 

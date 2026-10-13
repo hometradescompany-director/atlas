@@ -106,7 +106,12 @@ function liveMigrationPaths(rootDir, errors) {
       );
       continue;
     }
-    if (ignoredPaths.has(repositoryPath)) continue;
+    if (ignoredPaths.has(repositoryPath)) {
+      errors.push(
+        issue("migration.ignored", "Migration files cannot be ignored.", repositoryPath),
+      );
+      continue;
+    }
     const stat = lstatSync(join(directory, name));
     if (stat.isSymbolicLink()) {
       errors.push(
