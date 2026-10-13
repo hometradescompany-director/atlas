@@ -22,6 +22,8 @@ export type HistoryEvent = Readonly<{
   }>;
 }>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const MAX_EVIDENCE_REFS = 32;
+const MAX_HISTORY_EVENTS = 1024;
 export function validateRequest(
   requestId: string,
   actorUserId: string,
@@ -36,6 +38,7 @@ export function validateRequest(
     throw new Error("Invalid request or actor UUID");
   if (
     !Array.isArray(evidenceRefs) ||
+    evidenceRefs.length > MAX_EVIDENCE_REFS ||
     Array.from(evidenceRefs).some(
       (ref) =>
         typeof ref !== "string" ||
@@ -100,6 +103,7 @@ export function replayHistory(input: unknown): Readonly<{
   events: readonly HistoryEvent[];
 }> {
   if (!Array.isArray(input)) throw new Error("Invalid history");
+  if (input.length > MAX_HISTORY_EVENTS) throw new Error("History exceeds replay limit");
   const nodes: RegistryNode[] = [];
   const nodesById = new Map<string, RegistryNode>();
   const paths = new Set<string>();

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { execFileSync } from "node:child_process";
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { loadMigrationInventory } from './inventory.mjs'
@@ -39,21 +40,135 @@ function entriesOf(value, key = 'entries') {
   return Array.isArray(value?.[key]) ? value[key] : []
 }
 
-function liveMigrationPaths(rootDir) {
-  const directory = join(rootDir, 'supabase', 'migrations')
-  if (!existsSync(directory)) return []
-  return readdirSync(directory)
-    .filter((name) => name.endsWith('.sql'))
-    .sort()
-    .map((name) => `supabase/migrations/${name}`)
+function lstatIfPresent(path) {
+  try {
+    return lstatSync(path);
+  } catch (error) {
+    if (error.code === "ENOENT") return undefined;
+    throw error;
+  }
 }
 
-function gitBlobSha(rootDir, repositoryPath) {
-  const content = readFileSync(join(rootDir, repositoryPath))
-  return createHash('sha1')
-    .update(`blob ${content.length}\0`)
-    .update(content)
-    .digest('hex')
+function ignoredMigrationPaths(rootDir, paths) {
+  if (!paths.length || !existsSync(join(rootDir, ".git"))) return new Set();
+  const input = `${paths.join("\0")}\0`;
+  try {
+    const output = execFileSync("git", ["check-ignore", "-z", "--stdin"], {
+      cwd: rootDir,
+      encoding: "utf8",
+      input,
+      stdio: ["pipe", "pipe", "ignore"],
+    });
+    return new Set(output.split("\0").filter(Boolean));
+  } catch (error) {
+    if (error.status === 1) return new Set();
+    throw error;
+  }
+}
+
+function liveMigrationPaths(rootDir, errors) {
+  const supabaseDir = join(rootDir, "supabase");
+  const supabaseStat = lstatIfPresent(supabaseDir);
+  if (!supabaseStat) return [];
+  if (supabaseStat.isSymbolicLink() || !supabaseStat.isDirectory()) {
+    errors.push(
+      issue("migration.unsafe_directory", "Supabase migration parent must be a directory."),
+    );
+    return [];
+  }
+
+  const directory = join(supabaseDir, "migrations");
+  const directoryStat = lstatIfPresent(directory);
+  if (!directoryStat) return [];
+  if (directoryStat.isSymbolicLink() || !directoryStat.isDirectory()) {
+    errors.push(
+      issue("migration.unsafe_directory", "Migration directory must be a regular directory."),
+    );
+    return [];
+  }
+
+  const names = readdirSync(directory)
+    .filter((item) => item.endsWith(".sql"))
+    .sort();
+  const canonicalPaths = names.filter((name) =>
+    /^\d{14}_[A-Za-z0-9][A-Za-z0-9._-]*\.sql$/.test(name),
+  );
+  const ignoredPaths = ignoredMigrationPaths(
+    rootDir,
+    canonicalPaths.map((name) => `supabase/migrations/${name}`),
+  );
+  const paths = [];
+  for (const name of names) {
+    const repositoryPath = `supabase/migrations/${name}`;
+    if (!/^\d{14}_[A-Za-z0-9][A-Za-z0-9._-]*\.sql$/.test(name)) {
+      errors.push(
+        issue("migration.invalid_filename", "Migration filename is not canonical.", repositoryPath),
+      );
+      continue;
+    }
+    if (ignoredPaths.has(repositoryPath)) continue;
+    const stat = lstatSync(join(directory, name));
+    if (stat.isSymbolicLink()) {
+      errors.push(
+        issue(
+          "migration.symlink_detected",
+          "Migration files cannot be symbolic links.",
+          repositoryPath,
+        ),
+      );
+      continue;
+    }
+    if (!stat.isFile()) {
+      errors.push(
+        issue(
+          "migration.not_regular_file",
+          "Migration path must be a regular file.",
+          repositoryPath,
+        ),
+      );
+      continue;
+    }
+    paths.push(repositoryPath);
+  }
+  return paths;
+}
+
+function migrationDigests(rootDir, repositoryPath) {
+  const match = /^supabase\/migrations\/([^/\\]+\.sql)$/.exec(repositoryPath);
+  if (!match || !/^\d{14}_[A-Za-z0-9][A-Za-z0-9._-]*\.sql$/.test(match[1])) {
+    throw new Error(`Migration path is not canonical: ${repositoryPath}`);
+  }
+
+  const root = resolve(rootDir);
+  const supabaseDir = join(root, "supabase");
+  const directory = join(supabaseDir, "migrations");
+  const filePath = resolve(root, repositoryPath);
+  const relativeFilePath = relative(directory, filePath);
+  if (
+    !relativeFilePath ||
+    relativeFilePath !== match[1] ||
+    isAbsolute(relativeFilePath) ||
+    relativeFilePath.startsWith("..")
+  ) {
+    throw new Error(`Migration path escapes its directory: ${repositoryPath}`);
+  }
+
+  for (const path of [supabaseDir, directory]) {
+    const stat = lstatSync(path);
+    if (stat.isSymbolicLink() || !stat.isDirectory()) {
+      throw new Error(`Migration path traverses an unsafe directory: ${repositoryPath}`);
+    }
+  }
+  const fileStat = lstatSync(filePath);
+  if (fileStat.isSymbolicLink() || !fileStat.isFile()) {
+    throw new Error(`Migration path is not a regular file: ${repositoryPath}`);
+  }
+
+  const content = readFileSync(filePath);
+  return {
+    gitBlobSha: createHash("sha1").update(`blob ${content.length}\0`).update(content).digest("hex"),
+    contentSha256: createHash("sha256").update(content).digest("hex"),
+  };
 }
 
 function duplicateIds(collections) {
@@ -182,7 +297,7 @@ export function validateBaseline({
   records,
 }) {
   const errors = []
-  const livePaths = liveMigrationPaths(rootDir)
+  const livePaths = liveMigrationPaths(rootDir, errors)
   const inventoryEntries = entriesOf(inventory)
   const contradictionEntries = entriesOf(contradictions)
   const findingEntries = entriesOf(findings)
@@ -248,27 +363,51 @@ export function validateBaseline({
       errors.push(issue('migration.missing_id', 'Migration entry requires an ID.'))
       continue
     }
-    const hasValidBlobSha = /^[0-9a-f]{40}$/.test(entry.git_blob_sha ?? '')
+    const hasValidBlobSha = /^[0-9a-f]{40}$/.test(entry.git_blob_sha ?? "");
+    const hasContentSha256 = entry.content_sha256 !== undefined;
+    const hasValidContentSha256 = /^[0-9a-f]{64}$/.test(entry.content_sha256 ?? "");
     if (!hasValidBlobSha) {
       errors.push(
         issue(
-          'migration.invalid_git_blob_sha',
-          'Migration entry requires a 40-character Git blob SHA.',
+          "migration.invalid_git_blob_sha",
+          "Migration entry requires a 40-character Git blob SHA.",
           entry.id,
         ),
-      )
-    } else if (
-      typeof entry.path === 'string' &&
-      livePathSet.has(entry.path) &&
-      gitBlobSha(rootDir, entry.path) !== entry.git_blob_sha
-    ) {
+      );
+    }
+    if (hasContentSha256 && !hasValidContentSha256) {
       errors.push(
         issue(
-          'migration.git_blob_sha_mismatch',
-          'Recorded Git blob SHA does not match the live migration content.',
-          entry.path,
+          "migration.invalid_content_sha256",
+          "Migration content digest must be a 64-character SHA-256.",
+          entry.id,
         ),
-      )
+      );
+    }
+    if (
+      (hasValidBlobSha || hasValidContentSha256) &&
+      typeof entry.path === "string" &&
+      livePathSet.has(entry.path)
+    ) {
+      const digests = migrationDigests(rootDir, entry.path);
+      if (hasValidBlobSha && digests.gitBlobSha !== entry.git_blob_sha) {
+        errors.push(
+          issue(
+            "migration.git_blob_sha_mismatch",
+            "Recorded Git blob SHA does not match the live migration content.",
+            entry.path,
+          ),
+        );
+      }
+      if (hasValidContentSha256 && digests.contentSha256 !== entry.content_sha256) {
+        errors.push(
+          issue(
+            "migration.content_sha256_mismatch",
+            "Recorded SHA-256 does not match the live migration content.",
+            entry.path,
+          ),
+        );
+      }
     }
     if (!EVIDENCE_STANDINGS.has(entry.evidence_standing)) {
       errors.push(
