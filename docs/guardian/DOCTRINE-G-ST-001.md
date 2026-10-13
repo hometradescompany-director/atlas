@@ -29,10 +29,29 @@ Introduce one narrow adjudication contract — and no new registry — to answer
   `has_permission` / `approval_requests` spine) corroborates; it never
   substitutes for approval. A `denied` decision always refuses.
 - **Fail closed.** Unknown state, unknown kind, unnamed subject, missing
-  witness provenance, ungoverned domain: all typed refusals, never inferences.
-- **Replay-safe.** A `clientRequestRef` retry must be byte-identical in intent;
-  exact retries are acknowledged without new effect, divergence is a
-  `replay-conflict` refusal.
+  witness provenance, ungoverned domain, a malformed evaluation clock
+  (`invalid-evaluation-time`, checked before any approval is weighed), a blank
+  or missing `approverId`, and any unrecognised permission decision (including
+  untyped JSON): all typed refusals, never inferences.
+- **Replay-safe.** A `clientRequestRef` retry must match the recorded
+  reference and the canonical `replayFingerprint` of the complete
+  security-relevant intent — proposal id, revision, from/to status, kind,
+  subject, organisation, requested availability, supersession, proposer,
+  approvals, permission and witness evidence (the caller's clock excluded).
+  Exact retries are acknowledged without new effect; any divergence, or a
+  missing/mismatched reference, is a `replay-conflict` refusal.
+
+## Trust boundary
+
+This is a pure evaluator over caller-supplied input. Approval records,
+permission evidence, witness refs and the clock are **untrusted evidence**:
+nothing here authenticates an approver or proves they held authority. Before
+any evaluation is relied on, an authenticated server adapter must verify the
+approver's identity and authority and the approval's provenance against the
+existing permission and `approval_requests` spine. `permitted: true` means only
+that the step is consistent with this contract on the evidence supplied; it is
+**not** executable permission, grants no capability, and must never be used as
+an authorisation check on its own.
 - **No irreversible autonomy.** Supersession is append-only by reference; no
   record is ever edited or deleted.
 

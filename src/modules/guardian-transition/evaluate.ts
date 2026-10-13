@@ -23,6 +23,14 @@
 //     proposal. Nothing here is ever deleted.
 //   - Elysium stays proposed. Kinds touching ungoverned domains may be
 //     recorded and held; they can never be approved or applied.
+//
+// Trust boundary: every input here — approvals, permission evidence, witness
+// refs, the clock — is caller-supplied and untrusted. An approval record is
+// evidence of a claimed decision, not proof that the approver held authority;
+// an authenticated server adapter must verify the approver and the approval's
+// provenance before this judgement is relied on. `permitted: true` means
+// "consistent with the contract given this evidence"; it is not executable
+// permission and must never be used as a capability or authorisation check.
 
 import {
   DOMAIN_GOVERNANCE,
@@ -98,6 +106,22 @@ export function approvalRefusals(
   nowMs: number,
 ): GuardianRefusal[] {
   const refusals: GuardianRefusal[] = [];
+  if (typeof approval.approverId !== "string" || !approval.approverId.trim()) {
+    refusals.push(
+      refusal(
+        "approval-malformed",
+        "Approval names no approver. An anonymous approval cannot be distinguished from self-approval and fails closed.",
+      ),
+    );
+  }
+  if (!Number.isFinite(nowMs)) {
+    refusals.push(
+      refusal(
+        "approval-malformed",
+        `Approval by '${approval.approverId}' cannot be checked for issue or expiry time: the evaluation clock is invalid.`,
+      ),
+    );
+  }
   if (approval.proposalId !== proposal.proposalId) {
     refusals.push(
       refusal(
@@ -182,9 +206,32 @@ export function evaluateGuardianTransition(
   request: GuardianTransitionRequest,
 ): GuardianTransitionEvaluation {
   const { proposal, toStatus } = request;
-  const nowMs = Date.parse(request.now ?? new Date().toISOString());
   const refusals: GuardianRefusal[] = [];
   const satisfied: string[] = [];
+
+  // ---- the clock must be valid before any temporal evidence is weighed -----
+  const nowMs =
+    request.now === undefined
+      ? Date.now()
+      : typeof request.now === "string"
+        ? Date.parse(request.now)
+        : Number.NaN;
+  if (!Number.isFinite(nowMs)) {
+    return evaluation(
+      false,
+      "unknown",
+      KNOWN_STATUSES.has(proposal.status) ? proposal.status : "unknown",
+      toStatus,
+      [
+        refusal(
+          "invalid-evaluation-time",
+          `Evaluation time '${String(request.now)}' is malformed. Issue and expiry of approvals cannot be judged against an invalid clock; nothing was adjudicated.`,
+        ),
+      ],
+      satisfied,
+      FAIL_CLOSED,
+    );
+  }
 
   // ---- fail closed on anything unrecognised ------------------------------
   if (!KNOWN_STATUSES.has(toStatus)) {
@@ -307,9 +354,13 @@ export function evaluateGuardianTransition(
   }
 
   // ---- no self-approval ---------------------------------------------------------
+  const proposer = typeof proposal.proposedBy === "string" ? proposal.proposedBy.trim() : "";
   if (
     proposal.approvals.some(
-      (a) => a.proposalId === proposal.proposalId && a.approverId === proposal.proposedBy,
+      (a) =>
+        a.proposalId === proposal.proposalId &&
+        typeof a.approverId === "string" &&
+        a.approverId.trim() === proposer,
     )
   ) {
     refusals.push(
@@ -378,6 +429,13 @@ export function evaluateGuardianTransition(
           ),
         );
         break;
+      default:
+        refusals.push(
+          refusal(
+            "permission-unknown",
+            `Permission evidence carries an unrecognised decision '${String((proposal.permission as { decision?: unknown }).decision)}'. Decisions are declared (allowed, denied, requires_approval, unknown); anything else fails closed.`,
+          ),
+        );
     }
   } else {
     satisfied.push(
@@ -415,19 +473,81 @@ export function evaluateGuardianTransition(
 }
 
 /**
+ * Canonical replay fingerprint of a request: every security-relevant field of
+ * the intent, in a fixed order, with absent values typed as null. The caller's
+ * clock (`now`) is excluded — a retry happens later by definition. Approvals
+ * are order-insensitive; everything else is compared exactly, never trimmed or
+ * normalised, so any material change is a different intent.
+ */
+export function replayFingerprint(request: GuardianTransitionRequest): string {
+  const p = request.proposal;
+  const approvals = (Array.isArray(p.approvals) ? p.approvals : [])
+    .map((a) =>
+      JSON.stringify([
+        a.approverId ?? null,
+        a.proposalId ?? null,
+        a.toStatus ?? null,
+        a.proposalRevision ?? null,
+        a.organisationId ?? null,
+        a.provenanceRef ?? null,
+        a.approvedAt ?? null,
+        a.expiresAt ?? null,
+      ]),
+    )
+    .sort();
+  return JSON.stringify([
+    "guardian-transition/replay/v1",
+    p.clientRequestRef ?? null,
+    p.proposalId ?? null,
+    p.revision ?? null,
+    p.status ?? null,
+    request.toStatus ?? null,
+    p.kind ?? null,
+    [p.subject?.entityId ?? null, p.subject?.entityCode ?? null, p.subject?.slug ?? null],
+    p.organisationId ?? null,
+    p.requestedAvailability ?? null,
+    p.supersedes ?? null,
+    p.proposedBy ?? null,
+    approvals,
+    p.permission
+      ? [
+          p.permission.decision ?? null,
+          p.permission.permissionKey ?? null,
+          p.permission.approvalRequestId ?? null,
+        ]
+      : null,
+    [p.witness?.provenanceRef ?? null, p.witness?.eventRef ?? null],
+  ]);
+}
+
+/** What the ledger keeps for replay comparison. */
+export interface GuardianReplayRecord {
+  clientRequestRef: string;
+  fingerprint: string;
+}
+
+/**
  * Replay check for the ledger. A retried step carrying the same
- * clientRequestRef must be byte-identical in intent (same proposal, revision,
- * target); an exact retry is acknowledged with no new effect, and any
- * divergence under the same ref is a replay conflict, refused outright.
+ * clientRequestRef must be identical in its complete security-relevant intent
+ * (see `replayFingerprint`); an exact retry is acknowledged with no new
+ * effect, and any divergence — or a reference that is missing or does not
+ * match — is a replay conflict, refused outright.
  */
 export function classifyReplay(
   request: GuardianTransitionRequest,
-  recorded: { proposalId: string; revision: number; toStatus: GuardianTransitionStatus } | null,
+  recorded: GuardianReplayRecord | null,
 ): "fresh" | "idempotent-replay" | "replay-conflict" {
   if (!recorded) return "fresh";
-  const same =
-    recorded.proposalId === request.proposal.proposalId &&
-    recorded.revision === request.proposal.revision &&
-    recorded.toStatus === request.toStatus;
-  return same ? "idempotent-replay" : "replay-conflict";
+  const ref = request.proposal.clientRequestRef;
+  if (
+    typeof ref !== "string" ||
+    !ref.trim() ||
+    typeof recorded.clientRequestRef !== "string" ||
+    recorded.clientRequestRef !== ref
+  ) {
+    return "replay-conflict";
+  }
+  return recorded.fingerprint === replayFingerprint(request)
+    ? "idempotent-replay"
+    : "replay-conflict";
 }
