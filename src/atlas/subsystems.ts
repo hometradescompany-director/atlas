@@ -196,6 +196,8 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
     rationale: "Diamond runtime expansion, Threshold Guardian, Ethical Review Panel, Traffic live control, AR HUD." },
   { path: "src/modules/companions", name: "Companions", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Reconciled into Holons; retained as a maturing surface, not a second truth." },
+  { path: "src/modules/guardian-transition", name: "Guardian transition contract (G-ST-001)", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
+    rationale: "Pure adjudication contract for identity/domain transition proposals. No storage, no promotion, no authority; Elysium stays a proposed domain." },
   { path: "src/modules/ip-archive", name: "IP archive", klass: "D", truthOwner: "atlas", interfaceMode: "read_only", rationale: "Preserved material awaiting a governing contract." },
 
   // ---------------- E · historical / superseded ----------------
