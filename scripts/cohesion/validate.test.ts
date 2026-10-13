@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -22,6 +23,10 @@ function gitBlobSha(content: string) {
     .update(`blob ${bytes.length}\0`)
     .update(bytes)
     .digest('hex')
+}
+
+function contentSha256(content: string) {
+  return createHash("sha256").update(content).digest("hex");
 }
 
 function baseline(overrides: Record<string, unknown> = {}) {
@@ -138,6 +143,125 @@ describe('validateBaseline migration coverage', () => {
     )
     expect(result.ok).toBe(true)
   })
+
+  it("checks an optional SHA-256 content receipt independently of Git blob identity", () => {
+    const name = "20260817000000_sha256.sql";
+    const path = `supabase/migrations/${name}`;
+    const rootDir = fixtureRoot([name]);
+    const inventory = {
+      schema: "atlas-migration-inventory/v1",
+      entries: [
+        {
+          id: "MIG-0002",
+          path,
+          git_blob_sha: gitBlobSha("-- fixture\n"),
+          content_sha256: "a".repeat(64),
+          evidence_standing: "confirmed",
+          open_debt: false,
+        },
+      ],
+    };
+
+    const result = validateBaseline({ rootDir, ...baseline({ inventory }) });
+
+    expect(result.errors.map((error) => error.code)).toContain("migration.content_sha256_mismatch");
+  });
+
+  it("preserves the Git blob identity format and raw SHA-256 golden vector", () => {
+    expect(gitBlobSha("-- fixture\n")).toBe("66e50cf40b9597f9e6e3eb1458852ca4fbb3dbef");
+    expect(contentSha256("-- fixture\n")).toBe(
+      "f115bc3b63f314a0f6e776e5e32a52a330aac9f9dd5646dca320559879de913b",
+    );
+  });
+
+  it("rejects migration symlinks rather than hashing their targets", () => {
+    const name = "20260817000000_symlink.sql";
+    const rootDir = fixtureRoot([]);
+    const path = `supabase/migrations/${name}`;
+    writeFileSync(join(rootDir, "outside.sql"), "-- outside\n");
+    symlinkSync(join(rootDir, "outside.sql"), join(rootDir, path));
+
+    const result = validateBaseline({ rootDir, ...baseline() });
+
+    expect(result.errors.map((error) => error.code)).toContain("migration.symlink_detected");
+  });
+
+  it("rejects symlinked migration directories", () => {
+    const rootDir = mkdtempSync(join(tmpdir(), "atlas-cohesion-"));
+    const outsideDir = mkdtempSync(join(tmpdir(), "atlas-migrations-"));
+    mkdirSync(join(outsideDir, "migrations"));
+    symlinkSync(outsideDir, join(rootDir, "supabase"), "dir");
+
+    const result = validateBaseline({ rootDir, ...baseline() });
+
+    expect(result.errors.map((error) => error.code)).toContain("migration.unsafe_directory");
+  });
+
+  it("excludes ignored migration files from the live corpus", () => {
+    const name = "20260817000000_ignored.sql";
+    const rootDir = fixtureRoot([name]);
+    writeFileSync(join(rootDir, ".gitignore"), `supabase/migrations/${name}\n`);
+    execFileSync("git", ["init", "--quiet"], { cwd: rootDir, stdio: "ignore" });
+
+    const result = validateBaseline({ rootDir, ...baseline() });
+
+    expect(result.metrics.live_migrations).toBe(0);
+    expect(result.errors.map((error) => error.code)).not.toContain("migration.uninventoried");
+  });
+
+  it("rejects hostile migration filenames", () => {
+    const rootDir = fixtureRoot(["20260817000000_bad\nname.sql"]);
+
+    const result = validateBaseline({ rootDir, ...baseline() });
+
+    expect(result.errors.map((error) => error.code)).toContain("migration.invalid_filename");
+  });
+
+  it("does not resolve inventory paths containing traversal segments", () => {
+    const rootDir = fixtureRoot([]);
+    const inventory = {
+      schema: "atlas-migration-inventory/v1",
+      entries: [
+        {
+          id: "MIG-TRAVERSAL",
+          path: "supabase/migrations/../../outside.sql",
+          git_blob_sha: "a".repeat(40),
+          evidence_standing: "confirmed",
+          open_debt: false,
+        },
+      ],
+    };
+
+    const result = validateBaseline({ rootDir, ...baseline({ inventory }) });
+
+    expect(result.errors.map((error) => error.code)).toContain(
+      "migration.orphaned_inventory_entry",
+    );
+    expect(result.errors.map((error) => error.code)).not.toContain(
+      "migration.git_blob_sha_mismatch",
+    );
+  });
+
+  it("rejects colliding inventory paths", () => {
+    const name = "20260817000000_collision.sql";
+    const path = `supabase/migrations/${name}`;
+    const rootDir = fixtureRoot([name]);
+    const entry = {
+      id: "MIG-COLLISION",
+      path,
+      git_blob_sha: gitBlobSha("-- fixture\n"),
+      evidence_standing: "confirmed",
+      open_debt: false,
+    };
+    const inventory = {
+      schema: "atlas-migration-inventory/v1",
+      entries: [entry, { ...entry, id: "MIG-COLLISION-2" }],
+    };
+
+    const result = validateBaseline({ rootDir, ...baseline({ inventory }) });
+
+    expect(result.errors.map((error) => error.code)).toContain("migration.duplicate_path");
+  });
 
   it('fails duplicate stable IDs', () => {
     const rootDir = fixtureRoot([])
