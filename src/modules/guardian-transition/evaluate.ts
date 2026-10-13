@@ -448,10 +448,9 @@ export function evaluateGuardianTransition(
 }
 
 /**
- * Replay check for the ledger. A retried step carrying the same
- * clientRequestRef must be byte-identical in intent (same proposal, revision,
- * target); an exact retry is acknowledged with no new effect, and any
- * divergence under the same ref is a replay conflict, refused outright.
+ * Replay check for the ledger. A retried step needs the same nonblank
+ * clientRequestRef and proposal payload; only the evaluation clock may differ.
+ * Any other divergence under the same reference is a replay conflict.
  */
 function stableReplayPayload(request: GuardianTransitionRequest): string {
   const { now: _now, ...payload } = request;

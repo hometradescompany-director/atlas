@@ -477,6 +477,15 @@ describe("replay and idempotence", () => {
     const req = request({ clientRequestRef: " " }, "held");
     expect(classifyReplay(req, req)).toBe("replay-conflict");
   });
+
+  it("refuses a retry when its approval evidence changes", () => {
+    const recorded = request({ approvals: [approval()] }, "approved");
+    const changed = request(
+      { approvals: [approval({ provenanceRef: "approval_requests:changed" })] },
+      "approved",
+    );
+    expect(classifyReplay(changed, recorded)).toBe("replay-conflict");
+  });
 });
 
 describe("supersession is append-only", () => {
