@@ -23,6 +23,31 @@ describe("triadic registry pure lineage", () => {
     expect(() => allocateChild(nodes, "missing", 4)).toThrow();
     expect(() => allocateChild(nodes, "atlas:0", 1)).toThrow();
   });
+  it("rejects additional children of the synthetic root", () => {
+    const nodes = initialNodes();
+    expect(() => allocateChild(nodes, "atlas:0", 4)).toThrow();
+    const extraRoot = {
+      id: "atlas:4",
+      parentId: "atlas:0",
+      path: [4],
+      root: null,
+      schemaVersion: 1,
+    } as const;
+    expect(() => validateRegistry([...nodes, extraRoot])).toThrow();
+    expect(() =>
+      validateRegistry([
+        ...nodes,
+        extraRoot,
+        {
+          id: "atlas:4.1",
+          parentId: "atlas:4",
+          path: [4, 1],
+          root: null,
+          schemaVersion: 1,
+        },
+      ]),
+    ).toThrow();
+  });
   it("rejects duplicate identity, missing parents, mismatched lineage and hypothesis", () => {
     const nodes = initialNodes();
     expect(() => validateRegistry([...nodes, nodes[1]])).toThrow();
