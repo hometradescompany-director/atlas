@@ -35,6 +35,7 @@ const proposal = (over: Partial<GuardianTransitionProposal> = {}): GuardianTrans
   proposedAt: NOW,
   organisationId: "org-htc",
   requestedAvailability: "active",
+  clientRequestRef: "request-0001",
   approvals: [],
   witness: { ...WITNESS },
   ...over,
@@ -235,6 +236,17 @@ describe("approval boundaries", () => {
     expect(out.permitted).toBe(false);
   });
 
+  it("refuses a blank approver identity", () => {
+    const blankApprover = approval({ approverId: "   " });
+    const out = evaluateGuardianTransition(request({ approvals: [blankApprover] }, "approved"));
+    expect(out.permitted).toBe(false);
+    expect(
+      approvalRefusals(blankApprover, proposal(), "approved", nowMs).some(
+        (r) => r.code === "approval-malformed",
+      ),
+    ).toBe(true);
+  });
+
   it("approvalRefusals reports each defect precisely", () => {
     const problems = approvalRefusals(
       approval({ proposalId: "other", toStatus: "applied", provenanceRef: "" }),
@@ -343,6 +355,31 @@ describe("permission evidence: corroboration, never authority", () => {
     );
     expect(out.permitted).toBe(false);
   });
+
+  it("an unrecognised runtime permission decision fails closed", () => {
+    const out = evaluateGuardianTransition(
+      request(
+        {
+          approvals: [approval()],
+          permission: { decision: "allow_all" as never },
+        },
+        "approved",
+      ),
+    );
+    expect(out.permitted).toBe(false);
+    expect(out.refusals.some((r) => r.code === "permission-unknown")).toBe(true);
+  });
+});
+
+describe("evaluation clock", () => {
+  it("refuses a malformed evaluation clock instead of skipping approval time checks", () => {
+    const out = evaluateGuardianTransition({
+      ...request({ approvals: [approval()] }, "approved"),
+      now: "not-a-clock",
+    });
+    expect(out.permitted).toBe(false);
+    expect(out.refusals.some((r) => r.code === "invalid-clock")).toBe(true);
+  });
 });
 
 describe("witness provenance", () => {
@@ -405,7 +442,7 @@ describe("domain governance: Elysium and Mythic Halls stay proposed", () => {
 describe("replay and idempotence", () => {
   it("acknowledges an exact retry with no new effect", () => {
     const req = request({ approvals: [approval()] }, "approved");
-    expect(classifyReplay(req, { proposalId: "gt-0001", revision: 1, toStatus: "approved" })).toBe(
+    expect(classifyReplay(req, { ...req, now: "2026-10-13T00:01:00.000Z" })).toBe(
       "idempotent-replay",
     );
   });
@@ -416,12 +453,29 @@ describe("replay and idempotence", () => {
 
   it("refuses a conflicting retry under the same request ref", () => {
     const req = request({ approvals: [approval()] }, "approved");
-    expect(classifyReplay(req, { proposalId: "gt-0001", revision: 1, toStatus: "applied" })).toBe(
+    expect(classifyReplay(req, { ...req, toStatus: "applied" })).toBe("replay-conflict");
+    expect(classifyReplay(req, { ...req, proposal: { ...req.proposal, revision: 2 } })).toBe(
       "replay-conflict",
     );
-    expect(classifyReplay(req, { proposalId: "gt-0001", revision: 2, toStatus: "approved" })).toBe(
-      "replay-conflict",
-    );
+  });
+
+  it.each([
+    { kind: "identity_correction" as const },
+    { subject: { ...SUBJECT, entityId: "different-entity" } },
+    { organisationId: "org-other" },
+    { requestedAvailability: "dormant" as const },
+    { clientRequestRef: "request-0002" },
+    { reason: "different stated intent" },
+    { supersedes: "gt-previous" },
+  ])("refuses a retry with changed intent fields: %o", (change) => {
+    const recorded = request({ approvals: [approval()], reason: "original intent" }, "approved");
+    const changed = request({ ...recorded.proposal, ...change }, "approved");
+    expect(classifyReplay(changed, recorded)).toBe("replay-conflict");
+  });
+
+  it("does not acknowledge an idempotent replay without a nonblank request ref", () => {
+    const req = request({ clientRequestRef: " " }, "held");
+    expect(classifyReplay(req, req)).toBe("replay-conflict");
   });
 });
 
