@@ -119,7 +119,12 @@ export interface GuardianIdentityRef {
   slug?: string;
 }
 
-/** A recorded approval. Approvals are bound, scoped and expiring. */
+/**
+ * A recorded approval. Approvals are bound, scoped and expiring. In this pure
+ * evaluator an approval is untrusted, caller-supplied evidence: nothing here
+ * authenticates the approver or proves they held authority. An authenticated
+ * server adapter must verify that before relying on any evaluation.
+ */
 export interface GuardianApprovalRecord {
   approverId: string;
   /** Proposal this approval belongs to. An approval for another proposal is void here. */
@@ -196,6 +201,7 @@ export type GuardianRefusalCode =
   | "permission-denied"
   | "permission-unknown"
   | "missing-provenance"
+  | "invalid-evaluation-time"
   | "replay-conflict";
 
 export interface GuardianRefusal {
@@ -211,6 +217,11 @@ export type GuardianEvaluationOutcome =
   | "idempotent-replay"; // exact replay of a recorded step; no new effect
 
 export interface GuardianTransitionEvaluation {
+  /**
+   * The step is consistent with the contract on the evidence supplied. This
+   * is a judgement, not executable permission: it grants no capability and
+   * must not be used as an authorisation check on its own.
+   */
   permitted: boolean;
   outcome: GuardianEvaluationOutcome;
   from: GuardianTransitionStatus | "unknown";
@@ -233,6 +244,7 @@ export interface GuardianTransitionRequest {
   proposal: GuardianTransitionProposal;
   /** The status this step moves to. `applied` means witness the approved change. */
   toStatus: GuardianTransitionStatus;
+  /** ISO-8601 evaluation time. Defaults to the current clock; a malformed value fails closed. */
   now?: string;
 }
 

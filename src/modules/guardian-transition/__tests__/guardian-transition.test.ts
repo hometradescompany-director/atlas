@@ -8,6 +8,7 @@ import {
   classifyReplay,
   domainForKind,
   evaluateGuardianTransition,
+  replayFingerprint,
   type GuardianApprovalRecord,
   type GuardianTransitionProposal,
   type GuardianTransitionRequest,
@@ -403,25 +404,248 @@ describe("domain governance: Elysium and Mythic Halls stay proposed", () => {
 });
 
 describe("replay and idempotence", () => {
-  it("acknowledges an exact retry with no new effect", () => {
-    const req = request({ approvals: [approval()] }, "approved");
-    expect(classifyReplay(req, { proposalId: "gt-0001", revision: 1, toStatus: "approved" })).toBe(
-      "idempotent-replay",
-    );
+  const REF = "client-req-0001";
+  const replayReq = (
+    over: Partial<GuardianTransitionProposal> = {},
+    toStatus: GuardianTransitionStatus = "approved",
+  ) => request({ approvals: [approval()], clientRequestRef: REF, ...over }, toStatus);
+  const recordedFor = (req: GuardianTransitionRequest) => ({
+    clientRequestRef: req.proposal.clientRequestRef as string,
+    fingerprint: replayFingerprint(req),
   });
 
   it("treats a first sighting as fresh", () => {
-    expect(classifyReplay(request({}, "held"), null)).toBe("fresh");
+    expect(classifyReplay(replayReq(), null)).toBe("fresh");
   });
 
-  it("refuses a conflicting retry under the same request ref", () => {
-    const req = request({ approvals: [approval()] }, "approved");
-    expect(classifyReplay(req, { proposalId: "gt-0001", revision: 1, toStatus: "applied" })).toBe(
+  it("acknowledges an exact retry with no new effect, even at a later clock", () => {
+    const recorded = recordedFor(replayReq());
+    const retry = { ...replayReq(), now: "2026-10-13T00:05:00.000Z" };
+    expect(classifyReplay(retry, recorded)).toBe("idempotent-replay");
+  });
+
+  it("treats approval order as immaterial", () => {
+    const a1 = approval();
+    const a2 = approval({ approverId: "steward-second", provenanceRef: "approval_requests:7f2e" });
+    const recorded = recordedFor(replayReq({ approvals: [a1, a2] }));
+    expect(classifyReplay(replayReq({ approvals: [a2, a1] }), recorded)).toBe("idempotent-replay");
+  });
+
+  it("refuses a retry that changes the target status or revision", () => {
+    const recorded = recordedFor(replayReq());
+    expect(classifyReplay(replayReq({}, "held"), recorded)).toBe("replay-conflict");
+    expect(classifyReplay(replayReq({ revision: 2 }), recorded)).toBe("replay-conflict");
+  });
+
+  it("refuses a retry that changes the subject", () => {
+    const recorded = recordedFor(replayReq());
+    for (const subject of [
+      { ...SUBJECT, entityId: "4f4d2a60-0000-4000-8000-000000000002" },
+      { ...SUBJECT, entityCode: "HEL-HIS-000002" },
+      { ...SUBJECT, slug: "sappho" },
+    ]) {
+      expect(classifyReplay(replayReq({ subject }), recorded)).toBe("replay-conflict");
+    }
+  });
+
+  it("refuses a retry that changes the kind", () => {
+    const recorded = recordedFor(replayReq());
+    expect(classifyReplay(replayReq({ kind: "identity_correction" }), recorded)).toBe(
       "replay-conflict",
     );
-    expect(classifyReplay(req, { proposalId: "gt-0001", revision: 2, toStatus: "approved" })).toBe(
+  });
+
+  it("refuses a retry that changes the organisation", () => {
+    const recorded = recordedFor(replayReq());
+    expect(classifyReplay(replayReq({ organisationId: "org-other" }), recorded)).toBe(
       "replay-conflict",
     );
+    expect(classifyReplay(replayReq({ organisationId: null }), recorded)).toBe("replay-conflict");
+  });
+
+  it("refuses a retry that changes the requested availability", () => {
+    const recorded = recordedFor(replayReq());
+    expect(classifyReplay(replayReq({ requestedAvailability: "dormant" }), recorded)).toBe(
+      "replay-conflict",
+    );
+  });
+
+  it("refuses a retry that changes approval, permission or witness evidence", () => {
+    const recorded = recordedFor(replayReq());
+    expect(
+      classifyReplay(
+        replayReq({ approvals: [approval({ approverId: "steward-other" })] }),
+        recorded,
+      ),
+    ).toBe("replay-conflict");
+    expect(classifyReplay(replayReq({ permission: { decision: "allowed" } }), recorded)).toBe(
+      "replay-conflict",
+    );
+    expect(classifyReplay(replayReq({ witness: { provenanceRef: "elsewhere" } }), recorded)).toBe(
+      "replay-conflict",
+    );
+  });
+
+  it("refuses a reused request reference carrying a different intent", () => {
+    const recorded = recordedFor(replayReq({ proposalId: "gt-0001" }));
+    const reused = replayReq({
+      proposalId: "gt-0042",
+      approvals: [approval({ proposalId: "gt-0042" })],
+    });
+    expect(reused.proposal.clientRequestRef).toBe(recorded.clientRequestRef);
+    expect(classifyReplay(reused, recorded)).toBe("replay-conflict");
+  });
+
+  it("refuses when the request reference is missing, blank or does not match the record", () => {
+    const recorded = recordedFor(replayReq());
+    expect(classifyReplay(replayReq({ clientRequestRef: undefined }), recorded)).toBe(
+      "replay-conflict",
+    );
+    expect(classifyReplay(replayReq({ clientRequestRef: "   " }), recorded)).toBe(
+      "replay-conflict",
+    );
+    expect(classifyReplay(replayReq({ clientRequestRef: "client-req-9999" }), recorded)).toBe(
+      "replay-conflict",
+    );
+  });
+});
+
+describe("evaluation clock fails closed", () => {
+  it.each(["not-a-date", "", "2026-13-45T99:99:99Z"])(
+    "refuses a malformed request.now (%j) before weighing approvals",
+    (now) => {
+      const out = evaluateGuardianTransition({
+        proposal: proposal({ approvals: [approval({ expiresAt: "2026-10-12T00:00:00.000Z" })] }),
+        toStatus: "approved",
+        now,
+      });
+      expect(out.permitted).toBe(false);
+      expect(out.outcome).toBe("unknown");
+      expect(out.refusals.map((r) => r.code)).toEqual(["invalid-evaluation-time"]);
+    },
+  );
+
+  it("refuses a non-string request.now from untyped callers", () => {
+    for (const now of [Number.NaN, Infinity, 0, null, {}]) {
+      const out = evaluateGuardianTransition({
+        proposal: proposal({ approvals: [approval()] }),
+        toStatus: "approved",
+        now: now as never,
+      });
+      expect(out.permitted).toBe(false);
+      expect(out.refusals.some((r) => r.code === "invalid-evaluation-time")).toBe(true);
+    }
+  });
+
+  it("approvalRefusals refuses an approval checked against a non-finite clock", () => {
+    for (const badNow of [Number.NaN, Infinity, -Infinity]) {
+      expect(approvalRefusals(approval(), proposal(), "approved", badNow).length).toBeGreaterThan(
+        0,
+      );
+    }
+  });
+
+  it("still refuses an expired approval at a valid clock (regression)", () => {
+    const out = evaluateGuardianTransition({
+      proposal: proposal({ approvals: [approval({ expiresAt: "2026-10-12T23:59:59.999Z" })] }),
+      toStatus: "approved",
+      now: NOW,
+    });
+    expect(out.permitted).toBe(false);
+    expect(
+      approvalRefusals(approval({ expiresAt: NOW }), proposal(), "approved", nowMs).some(
+        (r) => r.code === "approval-expired",
+      ),
+    ).toBe(true);
+  });
+
+  it("still refuses a future-dated approval at a valid clock (regression)", () => {
+    const out = evaluateGuardianTransition({
+      proposal: proposal({ approvals: [approval({ approvedAt: "2026-10-13T00:00:00.001Z" })] }),
+      toStatus: "approved",
+      now: NOW,
+    });
+    expect(out.permitted).toBe(false);
+    expect(out.refusals.some((r) => r.code === "no-approval")).toBe(true);
+  });
+
+  it("accepts an approval issued before and expiring after a valid clock", () => {
+    const out = evaluateGuardianTransition({
+      proposal: proposal({
+        approvals: [
+          approval({
+            approvedAt: "2026-10-12T00:00:00.000Z",
+            expiresAt: "2026-10-14T00:00:00.000Z",
+          }),
+        ],
+      }),
+      toStatus: "approved",
+      now: NOW,
+    });
+    expect(out.permitted).toBe(true);
+  });
+});
+
+describe("approver identity is required", () => {
+  it.each(["", "   ", "\t\n"])("refuses an approval with a blank approverId (%j)", (approverId) => {
+    const out = evaluateGuardianTransition(
+      request({ approvals: [approval({ approverId })] }, "approved"),
+    );
+    expect(out.permitted).toBe(false);
+    expect(out.refusals.some((r) => r.code === "no-approval")).toBe(true);
+    expect(
+      approvalRefusals(approval({ approverId }), proposal(), "approved", nowMs).some(
+        (r) => r.code === "approval-malformed",
+      ),
+    ).toBe(true);
+  });
+
+  it("refuses an approval with a missing or non-string approverId", () => {
+    for (const approverId of [undefined, null, 42]) {
+      const out = evaluateGuardianTransition(
+        request({ approvals: [approval({ approverId: approverId as never })] }, "approved"),
+      );
+      expect(out.permitted).toBe(false);
+    }
+  });
+
+  it("treats a whitespace-padded proposer id as self-approval", () => {
+    const out = evaluateGuardianTransition(
+      request({ approvals: [approval({ approverId: " steward-jarrod " })] }, "approved"),
+    );
+    expect(out.permitted).toBe(false);
+    expect(out.refusals.some((r) => r.code === "self-approval")).toBe(true);
+  });
+});
+
+describe("unrecognised permission decisions fail closed", () => {
+  it.each(["grant", "ALLOWED", "", "true"])(
+    "refuses an unrecognised decision (%j) even with a valid approval",
+    (decision) => {
+      const out = evaluateGuardianTransition(
+        request(
+          { approvals: [approval()], permission: { decision: decision as never } },
+          "approved",
+        ),
+      );
+      expect(out.permitted).toBe(false);
+      expect(out.refusals.some((r) => r.code === "permission-unknown")).toBe(true);
+    },
+  );
+
+  it("refuses untyped JSON permission evidence with a missing or non-string decision", () => {
+    for (const raw of [
+      '{"permissionKey":"companions.manage"}',
+      '{"decision":true}',
+      '{"decision":null}',
+    ]) {
+      const permission = JSON.parse(raw);
+      const out = evaluateGuardianTransition(
+        request({ approvals: [approval()], permission }, "approved"),
+      );
+      expect(out.permitted).toBe(false);
+      expect(out.refusals.some((r) => r.code === "permission-unknown")).toBe(true);
+    }
   });
 });
 
