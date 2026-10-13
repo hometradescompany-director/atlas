@@ -211,10 +211,12 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     capabilitiesOffered: [
       { verb: "read", scope: "residence.ready_handoff", note: "Product-owned readiness projection." },
       { verb: "observe", scope: "residence.events", note: "Product-owned lifecycle events can be replayed through atlas-event/v1 from the journal-derived outbox." },
+      { verb: "propose", scope: "work.atlas_handoff", note: "atlas-swarm-handoff/v1 ingress (Swarm PR #416, POST /swarm-home/events). Authentication admits the edge only; Swarm admission/policy decides the work. Edge state: implemented in both repositories, not deployed." },
     ],
     capabilitiesConsumed: [
       { verb: "observe", scope: "entity_map", note: "Resolve-or-create opaque agent identity mappings." },
       { verb: "read", scope: "authority.swarm.residence", note: "Ask Atlas whether an opaque mapped identity is currently enabled for the residence authority question." },
+      { verb: "observe", scope: "event[swarm.work.result]", note: "Gateway client swarm-home-hub holds observe:event narrowed to swarm.work.result only (90-day grant). Result evidence, never a command." },
     ],
     sharedServicesConsumed: ["Atlas Gateway"],
     authority: DEFAULT_FEDERATION_AUTHORITY,
@@ -250,6 +252,7 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
       "Atlas evidence receipt retrieval is not yet exposed as a dedicated transport.",
       "Repository delivery semantics are implemented and CI-verified, but production durability still depends on the host supplying durable EventJournal and AtlasDeliveryLedger adapters.",
       "No production gateway token or deployment pairing is asserted by repository wiring alone.",
+      "Control plane: Lovable project \"Swarm Hub Control\" (intended host swarm-hub-control.lovable.app, edge state: declared) is the administrative face for Swarm registry/credential administration. It is a projection over this declaration and the Atlas Gateway — not a second registry, not a work transport, and not an issuer of Atlas gateway tokens. Atlas Gateway remains the sole issuer of the swarm-home-hub result credential. See docs/integration/atlas-swarm-handoff-v1.md.",
     ],
   }
 ];
