@@ -5,9 +5,9 @@ describe("shell-quote command injection advisory", () => {
   it.each(["\n", "\r", "\u2028", "\u2029"])(
     "rejects a line terminator after a comment token",
     (lineTerminator) => {
-      expect(() =>
-        quote(["echo", { comment: "input" }, `argument${lineTerminator}id`]),
-      ).toThrow(TypeError);
+      expect(() => quote(["echo", { comment: "input" }, `argument${lineTerminator}id`])).toThrow(
+        TypeError,
+      );
     },
   );
 
