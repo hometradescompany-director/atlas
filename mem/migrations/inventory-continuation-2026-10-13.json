@@ -1,0 +1,48 @@
+{
+  "schema": "atlas-migration-inventory/v1",
+  "generated_from": {
+    "branch": "copilot/p1-approval-request-separation",
+    "corpus": "supabase/migrations/*.sql",
+    "migration_count": 1,
+    "generated_at": "2026-10-13T09:02:32Z",
+    "continuation_of": "mem/migrations/inventory.json"
+  },
+  "interpretation": {
+    "rule": "Observed SQL and blob identity are factual. Purpose statements in this continuation describe directly observable migration effects only; no doctrine causality is inferred.",
+    "open_debt": "No new causal provenance claim is made by this continuation."
+  },
+  "entries": [
+    {
+      "id": "MIG-0083",
+      "path": "supabase/migrations/20261013085000_approval_decision_separation.sql",
+      "git_blob_sha": "7eb7d98706374fcd4735fc7785a3d05cff3614cc",
+      "timestamp": "2026-10-13T08:50:00Z",
+      "purpose": "restrict authenticated approval request updates to decision fields and allow owner/admin decisions only from a pending request when the actor differs from its requester",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [
+          "approval_requests"
+        ],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "approvals decide pending independent owner_admin"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Source finding: hometradescompany-director/atlas#213 ATL-AUTH-001, audited at baseline f723a2aea147970ea07fab7716137f6b93709e1a.",
+        "Affected source receipts: src/modules/permissions/lib/permissions.functions.ts:131-160 and supabase/migrations/20260704085729_c38b4c22-eccc-4587-bec5-4874a01fbd61.sql:86-110.",
+        "Observed migration SQL: supabase/migrations/20261013085000_approval_decision_separation.sql; the Git blob SHA identifies this file and does not claim production application."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    }
+  ]
+}
