@@ -14,7 +14,7 @@ export default defineConfig({
   },
   vite: {
     plugins: [
-      mcpPlugin(),
+      mcpPlugin({ trustForwardedHost: false }),
       // Witness is offline-first: the field device must keep recording with no
       // network. Registration itself is gated in src/lib/pwa.ts, never here.
       VitePWA({
@@ -60,4 +60,3 @@ export default defineConfig({
     ],
   },
 });
-
