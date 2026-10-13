@@ -43,6 +43,7 @@ export const INVENTORY_NODES: readonly InventoryNode[] = [
   { path: "src/modules/eyes", fileCount: 25 },
   { path: "src/modules/finance", fileCount: 2 },
   { path: "src/modules/gateway", fileCount: 9 },
+  { path: "src/modules/guardian-transition", fileCount: 4 },
   { path: "src/modules/holonarchy", fileCount: 43 },
   { path: "src/modules/holons", fileCount: 8 },
   { path: "src/modules/homeflow-sync", fileCount: 11 },
