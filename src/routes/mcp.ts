@@ -12,10 +12,7 @@ import mcp from "../lib/mcp/index";
 export const Route = createFileRoute("/mcp")({
   server: {
     handlers: {
-      ANY: createTanStackMcpHandler(mcp, {
-        resourcePath: "/mcp",
-        metadataPath: "/.well-known/oauth-protected-resource",
-      }),
+      ANY: createTanStackMcpHandler(mcp, { resourcePath: "/mcp", metadataPath: "/.well-known/oauth-protected-resource" }),
     },
   },
 });
