@@ -160,10 +160,26 @@ describe("strict event-sourced experimental lineage", () => {
     expect(Object.isFrozen(result.nodes)).toBe(true);
   });
   it("validates bounded opaque evidence and actor/request attribution", () => {
-    for (const refs of [["x".repeat(513)], ["line\nbreak"], ["\u007f"], Array(1)]) {
+    for (const refs of [
+      ["x".repeat(513)],
+      ["line\nbreak"],
+      ["\u007f"],
+      Array(1),
+      Array.from({ length: 33 }, (_, index) => `episode:${index}`),
+    ]) {
       expect(() => validateRequest(uuid(1), uuid(2), refs)).toThrow();
     }
+    expect(() =>
+      validateRequest(
+        uuid(1),
+        uuid(2),
+        Array.from({ length: 32 }, (_, index) => `episode:${index}`),
+      ),
+    ).not.toThrow();
     expect(() => validateRequest(uuid(1), uuid(2), ["😀".repeat(512)])).not.toThrow();
     expect(() => validateRequest(uuid(1), "staff", [])).toThrow();
+  });
+  it("rejects histories that exceed the complete replay bound", () => {
+    expect(() => replayHistory(Array(1025))).toThrow("History exceeds replay limit");
   });
 });

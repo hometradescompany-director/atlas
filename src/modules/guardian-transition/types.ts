@@ -193,6 +193,7 @@ export type GuardianRefusalCode =
   | "approval-malformed"
   | "approval-scope-mismatch"
   | "approval-provenance-missing"
+  | "invalid-clock"
   | "permission-denied"
   | "permission-unknown"
   | "missing-provenance"
