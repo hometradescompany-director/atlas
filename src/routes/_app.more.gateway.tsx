@@ -15,7 +15,7 @@ import {
   GATEWAY_VERBS, grantGatewayCapability, isCapabilityActive, issueGatewayToken,
   listGatewayClients, listGatewayProposals, listGatewayTraffic, registerGatewayClient,
   reviewGatewayProposal, revokeGatewayCapability, revokeGatewayToken, setGatewayClientStatus,
-  type GatewayVerb,
+  type GatewayResourceScope, type GatewayVerb,
 } from "@/modules/gateway";
 
 export const Route = createFileRoute("/_app/more/gateway")({
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_app/more/gateway")({
   }),
 });
 
-const SUBJECT_SUGGESTIONS = ["capability", "continuity", "property", "customer", "job", "event", "observation", "proposal"];
+const SUBJECT_SUGGESTIONS = ["capability", "property", "customer", "job", "event", "observation", "proposal"];
 
 function when(iso: string | null): string {
   if (!iso) return "—";
@@ -60,7 +60,9 @@ function GatewayConsole() {
   const [name, setName] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [verb, setVerb] = useState<GatewayVerb>("read");
-  const [subjectKind, setSubjectKind] = useState("continuity");
+  const [subjectKind, setSubjectKind] = useState("event");
+  const [scopeKind, setScopeKind] = useState<GatewayResourceScope["kind"]>("client");
+  const [scopeId, setScopeId] = useState("");
   const [freshToken, setFreshToken] = useState<string | null>(null);
 
   const invalidate = () => {
@@ -78,7 +80,12 @@ function GatewayConsole() {
 
   const register = mutate((i: { slug: string; name: string }) => doRegister({ data: i }), "Client registered");
   const status = mutate((i: { id: string; status: "active" | "suspended" | "revoked" }) => doStatus({ data: i }), "Status updated");
-  const grant = mutate((i: { clientId: string; verb: GatewayVerb; subjectKind: string }) => doGrant({ data: i }), "Capability granted");
+  const grant = mutate((i: {
+    clientId: string;
+    verb: GatewayVerb;
+    subjectKind: string;
+    scope: GatewayResourceScope;
+  }) => doGrant({ data: i }), "Capability granted");
   const revokeCap = mutate((i: { id: string }) => doRevokeCap({ data: i }), "Capability revoked");
   const revokeToken = mutate((i: { id: string }) => doRevokeToken({ data: i }), "Token revoked");
   const review = mutate(
@@ -184,10 +191,32 @@ function GatewayConsole() {
                       <datalist id="gateway-subjects">
                         {SUBJECT_SUGGESTIONS.map((s) => <option key={s} value={s} />)}
                       </datalist>
+                      <select
+                        className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                        value={scopeKind}
+                        onChange={(e) => setScopeKind(e.target.value as GatewayResourceScope["kind"])}
+                        aria-label="Capability resource scope kind"
+                      >
+                        <option value="client">Client</option>
+                        <option value="tenant">Tenant organisation</option>
+                        <option value="knowledge">Knowledge domain</option>
+                      </select>
+                      {scopeKind !== "client" && (
+                        <Input
+                          placeholder={scopeKind === "tenant" ? "Tenant organisation UUID" : "Knowledge domain"}
+                          value={scopeId}
+                          onChange={(e) => setScopeId(e.target.value)}
+                        />
+                      )}
                       <Button
                         variant="secondary"
-                        onClick={() => grant.mutate({ clientId: client.id, verb, subjectKind })}
-                        disabled={!subjectKind.trim() || grant.isPending}
+                        onClick={() => grant.mutate({
+                          clientId: client.id,
+                          verb,
+                          subjectKind,
+                          scope: { kind: scopeKind, id: scopeKind === "client" ? client.id : scopeId.trim() },
+                        })}
+                        disabled={!subjectKind.trim() || (scopeKind !== "client" && !scopeId.trim()) || grant.isPending}
                       >
                         Grant
                       </Button>
@@ -198,6 +227,9 @@ function GatewayConsole() {
                         <div key={cap.id} className="flex items-center justify-between rounded-lg bg-muted/30 px-3 py-2 text-sm">
                           <span className={isCapabilityActive(cap) ? "" : "text-muted-foreground line-through"}>
                             {cap.verb}:{cap.subject_kind}
+                            <span className="ml-2 text-xs text-muted-foreground">
+                              {String(cap.scope?.kind ?? "unknown")}:{String(cap.scope?.id ?? "unknown")}
+                            </span>
                             <span className="ml-2 text-xs text-muted-foreground">expires {when(cap.expires_at)}</span>
                           </span>
                           {isCapabilityActive(cap) && (

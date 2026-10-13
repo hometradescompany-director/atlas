@@ -13,12 +13,18 @@ export const Route = createFileRoute("/api/public/v1/events")({
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url);
-        return serveGateway(request, { verb: "read", subjectKind: "event" }, async (ctx) => {
+        return serveGateway(request, (ctx) => ({
+          verb: "read",
+          subjectKind: "event",
+          scope: { kind: "client", id: ctx.client.id },
+        }), async (ctx) => {
           const limit = clampLimit(url.searchParams.get("limit"), 25, 100);
           const name = url.searchParams.get("name");
           let query = (ctx.admin as any)
             .from("system_events")
             .select("id,name,pillar,cell_kind,cell_id,occurred_at")
+            .eq("cell_kind", "gateway_client")
+            .eq("cell_id", ctx.client.slug)
             .order("occurred_at", { ascending: false })
             .limit(limit);
           if (name) query = query.ilike("name", `${name}%`);
@@ -33,7 +39,7 @@ export const Route = createFileRoute("/api/public/v1/events")({
 
         return serveGateway(
           request,
-          async () => {
+          async (ctx) => {
             const body = await readJson(request);
             try {
               parsed = parseEventIngest(body);
@@ -46,7 +52,11 @@ export const Route = createFileRoute("/api/public/v1/events")({
               }
               throw error;
             }
-            return { verb: "observe" as const, subjectKind: "event" };
+            return {
+              verb: "observe" as const,
+              subjectKind: "event",
+              scope: { kind: "client" as const, id: ctx.client.id },
+            };
           },
           async (ctx) => {
             const event = parsed!;
@@ -125,4 +135,3 @@ export const Route = createFileRoute("/api/public/v1/events")({
     },
   },
 });
-

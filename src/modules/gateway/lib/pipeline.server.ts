@@ -3,8 +3,19 @@
 // Server-only. Every path through here writes a gateway_requests row and emits
 // a gateway.* event, whether the request was served or refused.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { GatewayCapabilityRow, GatewayClientRow, GatewayVerb, RefusalShape } from "../types";
-import { isSealedSubject, matchCapability, refuseMissingCapability } from "./capability";
+import type {
+  GatewayCapabilityRow,
+  GatewayClientRow,
+  GatewayResourceScope,
+  GatewayVerb,
+  RefusalShape,
+} from "../types";
+import {
+  isGatewayResourceScope,
+  isSealedSubject,
+  matchCapability,
+  refuseMissingCapability,
+} from "./capability";
 
 export const GATEWAY_TOKEN_PREFIX = "atlas_gw_";
 
@@ -43,6 +54,27 @@ export interface GatewayContext {
   tokenId: string;
   capabilities: GatewayCapabilityRow[];
   admin: SupabaseClient;
+}
+
+export async function resolveGatewayTenantScope(
+  admin: SupabaseClient,
+  subjectKind: string,
+  subjectId: string | null,
+): Promise<GatewayResourceScope | null> {
+  if (!subjectId) return null;
+  try {
+    const { data, error } = await (admin as any).rpc("entity_scope", {
+      _kind: subjectKind,
+      _id: subjectId,
+    });
+    if (error) return null;
+    const row = Array.isArray(data) ? data[0] : data;
+    if (row?.status !== "scoped" || typeof row.organisation_id !== "string") return null;
+    const scope = { kind: "tenant" as const, id: row.organisation_id };
+    return isGatewayResourceScope(scope) ? scope : null;
+  } catch {
+    return null;
+  }
 }
 
 function bearer(request: Request): string | null {
@@ -109,15 +141,20 @@ export async function authenticateGateway(request: Request): Promise<GatewayCont
   };
 }
 
-/** Deny-by-default authorization for one verb against one subject kind. */
-export function authorize(ctx: GatewayContext, verb: GatewayVerb, subjectKind: string): void {
+/** Deny-by-default authorization for one verb, subject kind and resource scope. */
+export function authorize(
+  ctx: GatewayContext,
+  verb: GatewayVerb,
+  subjectKind: string,
+  resourceScope: GatewayResourceScope | null | undefined,
+): void {
   if (isSealedSubject(subjectKind)) {
     throw new GatewayRefusal(
       { reason: `subject kind "${subjectKind}" is sealed and never leaves Atlas`, stage: "sealed" },
       403,
     );
   }
-  const grant = matchCapability(ctx.capabilities, verb, subjectKind);
+  const grant = matchCapability(ctx.capabilities, verb, subjectKind, resourceScope);
   if (!grant) throw new GatewayRefusal(refuseMissingCapability(verb, subjectKind), 403);
 }
 
@@ -133,6 +170,7 @@ interface AuditInput {
   allowed: boolean;
   statusCode: number;
   refusal?: RefusalShape | null;
+  scope?: GatewayResourceScope | null;
   durationMs: number;
 }
 
@@ -167,6 +205,7 @@ async function audit(input: AuditInput): Promise<void> {
       status_code: input.statusCode,
       refusal_reason: input.refusal?.reason ?? null,
       refusal_stage: input.refusal?.stage ?? null,
+      resource_scope: input.scope ?? null,
     },
     dedup_key: `gateway:${input.requestId}`,
   });
@@ -175,6 +214,7 @@ async function audit(input: AuditInput): Promise<void> {
 export interface HandlerMeta {
   verb: GatewayVerb;
   subjectKind: string;
+  scope: GatewayResourceScope | null;
 }
 
 /**
@@ -183,7 +223,7 @@ export interface HandlerMeta {
  */
 export async function serveGateway(
   request: Request,
-  resolveMeta: HandlerMeta | (() => Promise<HandlerMeta> | HandlerMeta),
+  resolveMeta: HandlerMeta | ((ctx: GatewayContext) => Promise<HandlerMeta> | HandlerMeta),
   run: (ctx: GatewayContext, meta: HandlerMeta) => Promise<unknown>,
 ): Promise<Response> {
   const started = Date.now();
@@ -193,13 +233,14 @@ export async function serveGateway(
 
   try {
     ctx = await authenticateGateway(request);
-    meta = typeof resolveMeta === "function" ? await resolveMeta() : resolveMeta;
-    authorize(ctx, meta.verb, meta.subjectKind);
+    meta = typeof resolveMeta === "function" ? await resolveMeta(ctx) : resolveMeta;
+    authorize(ctx, meta.verb, meta.subjectKind, meta.scope);
     const body = await run(ctx, meta);
     await audit({
       admin: ctx.admin, requestId: ctx.requestId, clientId: ctx.client.id, tokenId: ctx.tokenId,
       method: request.method, path, verb: meta.verb, subjectKind: meta.subjectKind,
       allowed: true, statusCode: 200, durationMs: Date.now() - started,
+      scope: meta.scope,
     });
     return Response.json(
       { ok: true, request_id: ctx.requestId, data: body },
@@ -219,6 +260,7 @@ export async function serveGateway(
         admin, requestId, clientId: ctx?.client.id ?? null, tokenId: ctx?.tokenId ?? null,
         method: request.method, path, verb: meta?.verb ?? null, subjectKind: meta?.subjectKind ?? null,
         allowed: false, statusCode, refusal, durationMs: Date.now() - started,
+        scope: meta?.scope ?? null,
       });
     } catch {
       // Auditing must never mask the refusal the caller needs to see.

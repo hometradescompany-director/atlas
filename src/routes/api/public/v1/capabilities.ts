@@ -7,11 +7,17 @@ export const Route = createFileRoute("/api/public/v1/capabilities")({
   server: {
     handlers: {
       GET: async ({ request }) =>
-        serveGateway(request, { verb: "read", subjectKind: "capability" }, async (ctx) => ({
+        serveGateway(request, (ctx) => ({
+          verb: "read",
+          subjectKind: "capability",
+          scope: { kind: "client", id: ctx.client.id },
+        }), async (ctx) => ({
           client: { slug: ctx.client.slug, name: ctx.client.name, kind: ctx.client.kind },
           capabilities: ctx.capabilities
             .filter((c) => isCapabilityActive(c))
-            .map((c) => ({ verb: c.verb, subject_kind: c.subject_kind, expires_at: c.expires_at })),
+            .map((c) => ({
+              verb: c.verb, subject_kind: c.subject_kind, scope: c.scope, expires_at: c.expires_at,
+            })),
           endpoints: [
             { method: "GET", path: "/api/public/v1/capabilities", requires: "read:capability" },
             { method: "POST", path: "/api/public/v1/context", requires: "read:<subject_kind>" },

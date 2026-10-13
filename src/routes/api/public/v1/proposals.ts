@@ -15,7 +15,11 @@ export const Route = createFileRoute("/api/public/v1/proposals")({
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url);
-        return serveGateway(request, { verb: "propose", subjectKind: "proposal" }, async (ctx) => {
+        return serveGateway(request, (ctx) => ({
+          verb: "propose",
+          subjectKind: "proposal",
+          scope: { kind: "client", id: ctx.client.id },
+        }), async (ctx) => {
           const { data, error } = await (ctx.admin as any)
             .from("gateway_proposals")
             .select("id,kind,subject_kind,subject_id,title,risk,status,decision_notes,created_at,reviewed_at")
@@ -31,9 +35,13 @@ export const Route = createFileRoute("/api/public/v1/proposals")({
         let body: Record<string, unknown> = {};
         return serveGateway(
           request,
-          async () => {
+          async (ctx) => {
             body = await readJson(request);
-            return { verb: "propose" as const, subjectKind: "proposal" };
+            return {
+              verb: "propose" as const,
+              subjectKind: "proposal",
+              scope: { kind: "client" as const, id: ctx.client.id },
+            };
           },
           async (ctx) => {
             const kind = requireString(body, "kind", 80);

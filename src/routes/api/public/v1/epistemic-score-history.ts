@@ -27,7 +27,11 @@ export const Route = createFileRoute("/api/public/v1/epistemic-score-history")({
         const url = new URL(request.url);
         return serveGateway(
           request,
-          { verb: "read" as const, subjectKind: "proposition" },
+          (ctx) => ({
+            verb: "read" as const,
+            subjectKind: "proposition",
+            scope: { kind: "client" as const, id: ctx.client.id },
+          }),
           async (ctx) => {
             const parsed = historyQuerySchema.safeParse({
               limit: url.searchParams.get("limit")

@@ -23,9 +23,13 @@ export const Route = createFileRoute("/api/public/v1/epistemic-score")({
         let body: Record<string, unknown> = {};
         return serveGateway(
           request,
-          async () => {
+          async (ctx) => {
             body = await readJson(request);
-            return { verb: "read" as const, subjectKind: "proposition" };
+            return {
+              verb: "read" as const,
+              subjectKind: "proposition",
+              scope: { kind: "client" as const, id: ctx.client.id },
+            };
           },
           async (ctx) => {
             const parsed = propositionSchema.safeParse(body);

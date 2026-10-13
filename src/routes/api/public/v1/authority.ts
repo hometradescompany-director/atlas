@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/public/v1/authority")({
 
         return serveGateway(
           request,
-          async () => {
+          async (ctx) => {
             const body = await readJson(request);
             try {
               parsed = parseAtlasAuthorityRequest(body);
@@ -40,7 +40,11 @@ export const Route = createFileRoute("/api/public/v1/authority")({
               }
               throw error;
             }
-            return { verb: "read" as const, subjectKind: "authority.swarm.residence" };
+            return {
+              verb: "read" as const,
+              subjectKind: "authority.swarm.residence",
+              scope: { kind: "client" as const, id: ctx.client.id },
+            };
           },
           async (ctx) => {
             const decisionAt = new Date().toISOString();

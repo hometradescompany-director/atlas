@@ -2,10 +2,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type {
-  GatewayCapabilityRow, GatewayCapsuleRow, GatewayClientRow,
+  GatewayCapabilityRow, GatewayCapsuleRow, GatewayClientRow, GatewayResourceScope,
   GatewayProposalRow, GatewayRequestRow, GatewayTokenRow, GatewayVerb,
 } from "../types";
 import { GATEWAY_VERBS } from "../types";
+import { isGatewayResourceScope } from "./capability";
 
 async function requireAdmin(supabase: any, userId: string): Promise<void> {
   const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -82,16 +83,24 @@ export const setGatewayClientStatus = createServerFn({ method: "POST" })
 
 export const grantGatewayCapability = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { clientId: string; verb: GatewayVerb; subjectKind: string; expiresInDays?: number }) => {
+  .inputValidator((i: {
+    clientId: string;
+    verb: GatewayVerb;
+    subjectKind: string;
+    scope: GatewayResourceScope;
+    expiresInDays?: number;
+  }) => {
     if (!i?.clientId) throw new Error("clientId required");
     if (!GATEWAY_VERBS.includes(i?.verb)) throw new Error("invalid verb");
     const subjectKind = String(i?.subjectKind ?? "").trim();
     if (!subjectKind) throw new Error("subjectKind required");
+    if (!isGatewayResourceScope(i?.scope)) throw new Error("a known, explicit resource scope is required");
     const days = Number(i.expiresInDays);
     return {
       clientId: String(i.clientId),
       verb: i.verb,
       subjectKind,
+      scope: { kind: i.scope.kind, id: i.scope.id },
       expiresInDays: Number.isFinite(days) && days > 0 ? Math.min(Math.trunc(days), 365) : 90,
     };
   })
@@ -106,11 +115,11 @@ export const grantGatewayCapability = createServerFn({ method: "POST" })
     const expires = new Date(Date.now() + data.expiresInDays * 86_400_000).toISOString();
     const { data: row, error } = await db.from("gateway_capabilities").insert({
       client_id: data.clientId, verb: data.verb, subject_kind: data.subjectKind,
-      granted_by: context.userId, expires_at: expires,
+      scope: data.scope, granted_by: context.userId, expires_at: expires,
     }).select().single();
     if (error) throw new Error(error.message);
     await emit(db, "gateway.capability.granted", data.clientId, {
-      verb: data.verb, subject_kind: data.subjectKind, expires_at: expires,
+      verb: data.verb, subject_kind: data.subjectKind, scope: data.scope, expires_at: expires,
     });
     return { row: row as GatewayCapabilityRow };
   });

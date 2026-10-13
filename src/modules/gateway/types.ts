@@ -34,6 +34,11 @@ export const GATEWAY_SUBJECT_KINDS = [
 
 export type GatewaySubjectKind = (typeof GATEWAY_SUBJECT_KINDS)[number] | string;
 
+export type GatewayResourceScope =
+  | { kind: "client"; id: string }
+  | { kind: "tenant"; id: string }
+  | { kind: "knowledge"; id: string };
+
 export type GatewayClientStatus = "active" | "suspended" | "revoked";
 
 export interface GatewayClientRow {
@@ -54,7 +59,8 @@ export interface GatewayCapabilityRow {
   client_id: string;
   verb: GatewayVerb;
   subject_kind: GatewaySubjectKind;
-  scope: Record<string, Json>;
+  /** Exact `{kind,id}` scope: client UUID, resolved tenant organisation UUID, or knowledge domain. */
+  scope: GatewayResourceScope;
   granted_by: string | null;
   expires_at: string | null;
   revoked_at: string | null;
