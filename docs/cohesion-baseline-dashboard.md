@@ -7,8 +7,8 @@
 | Measure | Value |
 | --- | ---: |
 | Validator result | PASS |
-| Live migrations | 81 |
-| Inventoried migrations | 81 |
+| Live migrations | 82 |
+| Inventoried migrations | 82 |
 | Uninventoried migrations | 0 |
 | Orphaned inventory entries | 0 |
 | Unclassified detected contradictions | 0 |
