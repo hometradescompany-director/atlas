@@ -1,6 +1,11 @@
 /** Experimental, pure lineage registry. No persistence, authority or runtime activation. */
 export type LineagePath = readonly number[];
 export type RootHypothesis = "infrastructure" | "evolving-system" | "twin-steward";
+const ROOT_HYPOTHESES: Partial<Record<number, RootHypothesis>> = {
+  1: "infrastructure",
+  2: "evolving-system",
+  3: "twin-steward",
+};
 export type RegistryNode = Readonly<{
   id: string;
   parentId: string | null;
@@ -35,6 +40,9 @@ export function allocateChild(
   const parent = nodes.find(node => node.id === parentId);
   if (!parent) throw new Error("Unknown parent");
   validateRegistry(nodes);
+  if (parent.path.length === 0 && ROOT_HYPOTHESES[segment] === undefined) {
+    throw new Error("Invalid root hypothesis");
+  }
   const path = [...parent.path, segment];
   const key = canonicalPath(path);
   if (nodes.some(node => canonicalPath(node.path) === key)) throw new Error("Duplicate lineage path");
@@ -62,11 +70,11 @@ export function validateRegistry(nodes: readonly RegistryNode[]): void {
       throw new Error("Invalid parent lineage");
     }
     if (parent.path.length > 0 && node.root !== parent.root) throw new Error("Root hypothesis mismatch");
-    if (parent.path.length === 0 &&
-      (node.path[0] === 1 ? node.root !== "infrastructure" :
-       node.path[0] === 2 ? node.root !== "evolving-system" :
-       node.path[0] === 3 ? node.root !== "twin-steward" : node.root !== null)) {
-      throw new Error("Root hypothesis mismatch");
+    if (parent.path.length === 0) {
+      const hypothesis = ROOT_HYPOTHESES[node.path[0]];
+      if (hypothesis === undefined || node.root !== hypothesis) {
+        throw new Error("Root hypothesis mismatch");
+      }
     }
   }
   if (nodes.filter(node => node.parentId === null).length !== 1) throw new Error("Expected one root");
