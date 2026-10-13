@@ -55,13 +55,22 @@ export function allocateChild(
   if (!validSegment(segment)) throw new Error("Invalid child segment");
   validateRegistry(nodes);
   const parent = requireNode(nodes, parentId);
-  const path = [...parent.path, segment];
-  const key = canonicalPath(path);
+  const child = allocateChildFromValidatedParent(parent, segment);
+  const key = canonicalPath(child.path);
   if (nodes.some((node) => canonicalPath(node.path) === key))
     throw new Error("Duplicate lineage path");
+  return child;
+}
+export function allocateChildFromValidatedParent(
+  parent: RegistryNode,
+  segment: number,
+): RegistryNode {
+  if (!validSegment(segment)) throw new Error("Invalid child segment");
+  const path = [...parent.path, segment];
+  const key = canonicalPath(path);
   return immutableNode({
     id: `atlas:${key}`,
-    parentId,
+    parentId: parent.id,
     path,
     root: parent.path.length === 0 ? rootHypothesis(segment) : parent.root,
     schemaVersion: 1,
@@ -69,8 +78,9 @@ export function allocateChild(
 }
 export function validateRegistry(nodes: readonly RegistryNode[]): void {
   if (!Array.isArray(nodes)) throw new Error("Invalid registry");
-  const ids = new Set<string>();
+  const nodesById = new Map<string, RegistryNode>();
   const paths = new Set<string>();
+  let rootCount = 0;
   for (const node of nodes) {
     if (
       !node ||
@@ -83,8 +93,9 @@ export function validateRegistry(nodes: readonly RegistryNode[]): void {
       throw new Error("Invalid node");
     }
     const key = canonicalPath(node.path);
-    if (ids.has(node.id) || paths.has(key)) throw new Error("Duplicate node identity or path");
-    ids.add(node.id);
+    if (nodesById.has(node.id) || paths.has(key))
+      throw new Error("Duplicate node identity or path");
+    nodesById.set(node.id, node);
     paths.add(key);
     if (node.schemaVersion !== 1) throw new Error("Unsupported registry schema");
     if (node.id !== `atlas:${key}`) throw new Error("Noncanonical node ID");
@@ -92,10 +103,11 @@ export function validateRegistry(nodes: readonly RegistryNode[]): void {
 
   for (const node of nodes) {
     if (node.parentId === null) {
+      rootCount++;
       if (node.path.length !== 0 || node.root !== null) throw new Error("Invalid root");
       continue;
     }
-    const parent = nodes.find((item) => item.id === node.parentId);
+    const parent = nodesById.get(node.parentId);
     if (
       !parent ||
       node.path.length !== parent.path.length + 1 ||
@@ -106,8 +118,7 @@ export function validateRegistry(nodes: readonly RegistryNode[]): void {
     const expected = parent.path.length === 0 ? rootHypothesis(node.path[0]) : parent.root;
     if (node.root !== expected) throw new Error("Root hypothesis mismatch");
   }
-  if (nodes.filter((node) => node.parentId === null).length !== 1)
-    throw new Error("Expected one root");
+  if (rootCount !== 1) throw new Error("Expected one root");
 }
 
 function requireNode(nodes: readonly RegistryNode[], id: string): RegistryNode {

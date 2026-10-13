@@ -37,6 +37,30 @@ describe("strict event-sourced experimental lineage", () => {
     expect(result.events[0].payload.evidenceRefs).toEqual(["episode:opaque"]);
     expect(replayHistory([])).toEqual({ nodes: [], events: [] });
   });
+  it("replays a long allocation history incrementally", () => {
+    const allocations = Array.from({ length: 1000 }, (_, index) => {
+      const sequence = index + 2;
+      const segment = index + 10;
+      const node = allocateChild(initialNodes(), "atlas:1", segment);
+      return {
+        id: uuid(sequence),
+        name: CHILD_ALLOCATED,
+        actorUserId: uuid(100),
+        occurredAt: "2026-10-12T20:00:00+00:00",
+        payload: {
+          version: 1,
+          sequence,
+          requestId: uuid(index + 2000),
+          evidenceRefs: [],
+          node: { ...node, path: [...node.path] },
+        },
+      };
+    });
+    const result = replayHistory([init(), ...allocations]);
+    expect(result.events).toHaveLength(1001);
+    expect(result.nodes).toHaveLength(1004);
+    expect(result.nodes.at(-1)?.id).toBe("atlas:1.1009");
+  });
   it("rejects absent initialization, repeated initialization and duplicate allocation", () => {
     expect(() => replayHistory([child()])).toThrow();
     expect(() =>

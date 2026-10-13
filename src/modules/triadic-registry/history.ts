@@ -1,4 +1,9 @@
-import { allocateChild, canonicalPath, initialNodes, type RegistryNode } from "./registry";
+import {
+  allocateChildFromValidatedParent,
+  canonicalPath,
+  initialNodes,
+  type RegistryNode,
+} from "./registry";
 
 export const INITIALIZED = "triadic_registry.initialized" as const;
 export const CHILD_ALLOCATED = "triadic_registry.child_allocated" as const;
@@ -95,7 +100,9 @@ export function replayHistory(input: unknown): Readonly<{
   events: readonly HistoryEvent[];
 }> {
   if (!Array.isArray(input)) throw new Error("Invalid history");
-  let nodes: readonly RegistryNode[] = [];
+  const nodes: RegistryNode[] = [];
+  const nodesById = new Map<string, RegistryNode>();
+  const paths = new Set<string>();
   const events: HistoryEvent[] = [];
   const ids = new Set<string>();
   const requests = new Set<string>();
@@ -133,19 +140,26 @@ export function replayHistory(input: unknown): Readonly<{
       if (events.length !== 0 || !Array.isArray(payload.nodes) || payload.nodes.length !== 4) {
         throw new Error("Invalid initialization");
       }
-      nodes = initialNodes().map((node, index) =>
-        exactNode((payload.nodes as unknown[])[index], node),
-      );
+      for (const [index, node] of initialNodes().entries()) {
+        const validated = exactNode((payload.nodes as unknown[])[index], node);
+        nodes.push(validated);
+        nodesById.set(validated.id, validated);
+        paths.add(canonicalPath(validated.path));
+      }
     } else {
       if (!nodes.length) throw new Error("History is uninitialized");
       const rawNode = record(payload.node);
       if (!Array.isArray(rawNode.path)) throw new Error("Invalid history path");
-      const expected = allocateChild(
-        nodes,
-        rawNode.parentId as string,
-        rawNode.path.at(-1) as number,
-      );
-      nodes = [...nodes, exactNode(rawNode, expected)];
+      const parent =
+        typeof rawNode.parentId === "string" ? nodesById.get(rawNode.parentId) : undefined;
+      if (!parent) throw new Error("Unknown node");
+      const expected = allocateChildFromValidatedParent(parent, rawNode.path.at(-1) as number);
+      const key = canonicalPath(expected.path);
+      if (paths.has(key)) throw new Error("Duplicate lineage path");
+      const validated = exactNode(rawNode, expected);
+      nodes.push(validated);
+      nodesById.set(validated.id, validated);
+      paths.add(key);
     }
     ids.add(event.id);
     requests.add(payload.requestId);
