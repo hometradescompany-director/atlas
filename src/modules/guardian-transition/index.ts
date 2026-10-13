@@ -8,4 +8,5 @@ export {
   classifyReplay,
   domainForKind,
   evaluateGuardianTransition,
+  replayFingerprint,
 } from "./evaluate";

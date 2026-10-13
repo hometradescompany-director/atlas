@@ -8,6 +8,7 @@ import {
   classifyReplay,
   domainForKind,
   evaluateGuardianTransition,
+  replayFingerprint,
   type GuardianApprovalRecord,
   type GuardianTransitionProposal,
   type GuardianTransitionRequest,
@@ -35,6 +36,7 @@ const proposal = (over: Partial<GuardianTransitionProposal> = {}): GuardianTrans
   proposedAt: NOW,
   organisationId: "org-htc",
   requestedAvailability: "active",
+  clientRequestRef: "request-0001",
   approvals: [],
   witness: { ...WITNESS },
   ...over,
@@ -55,6 +57,11 @@ const request = (
   over: Partial<GuardianTransitionProposal> = {},
   toStatus: GuardianTransitionStatus = "approved",
 ): GuardianTransitionRequest => ({ proposal: proposal(over), toStatus, now: NOW });
+
+const replayReceipt = (req: GuardianTransitionRequest) => ({
+  clientRequestRef: req.proposal.clientRequestRef ?? "",
+  fingerprint: replayFingerprint(req),
+});
 
 describe("status vocabulary", () => {
   it("declares the full adjudication ladder and keeps it distinct from register availability", () => {
@@ -228,6 +235,59 @@ describe("approval boundaries", () => {
     }
   });
 
+  it.each([
+    "0",
+    "10/13/2026",
+    "October 13, 2026",
+    "2026-10-13",
+    "2026-10-13T00:00:00",
+    "2026-10-13t00:00:00Z",
+    "2026-10-13T00:00:00+02",
+    "2026-10-13T00:00:00+25:00",
+    "2026-10-13T00:00:00+01:60",
+    "2026-10-13T00:00:00+14:01",
+    "2026-10-13T00:00:00-00:00",
+    "2026-02-29T00:00:00Z",
+    "2024-02-30T00:00:00Z",
+    "2026-13-01T00:00:00Z",
+    "2026-10-13T24:00:00Z",
+    "2026-10-13T00:60:00Z",
+    "2026-10-13T00:00:60Z",
+    "2026-10-13T00:00:00.000ZZ",
+    "2026-10-13T00:00:00.0000Z",
+    "0000-01-01T00:00:00Z",
+    "2026-10-13T00:00:00Z ",
+  ])("refuses a non-profile approval issue timestamp: %s", (approvedAt) => {
+    const problems = approvalRefusals(approval({ approvedAt }), proposal(), "approved", nowMs);
+    expect(problems.some((r) => r.code === "approval-malformed")).toBe(true);
+  });
+
+  it.each([
+    "0",
+    "10/13/2026",
+    "2026-10-13T00:00:00",
+    "2026-10-13T00:00:00+25:00",
+    "2026-10-13T00:00:00+01:60",
+    "2026-02-29T00:00:00Z",
+    "2024-02-30T00:00:00Z",
+  ])("refuses a non-profile approval expiry timestamp: %s", (expiresAt) => {
+    const problems = approvalRefusals(approval({ expiresAt }), proposal(), "approved", nowMs);
+    expect(problems.some((r) => r.code === "approval-malformed")).toBe(true);
+  });
+
+  it.each(["", "   ", undefined, 42])(
+    "refuses a blank or invalid approver identity: %s",
+    (approverId) => {
+      const problems = approvalRefusals(
+        approval({ approverId: approverId as never }),
+        proposal(),
+        "approved",
+        nowMs,
+      );
+      expect(problems.some((r) => r.code === "approval-malformed")).toBe(true);
+    },
+  );
+
   it("refuses an approval without provenance", () => {
     const out = evaluateGuardianTransition(
       request({ approvals: [approval({ provenanceRef: undefined })] }, "approved"),
@@ -245,6 +305,11 @@ describe("approval boundaries", () => {
     const codes = problems.map((p) => p.code);
     expect(codes).toContain("approval-mismatch");
     expect(codes).toContain("approval-provenance-missing");
+  });
+
+  it("refuses a non-finite clock when validating an approval directly", () => {
+    const problems = approvalRefusals(approval(), proposal(), "approved", Number.NaN);
+    expect(problems.some((r) => r.code === "approval-malformed")).toBe(true);
   });
 });
 
@@ -343,6 +408,77 @@ describe("permission evidence: corroboration, never authority", () => {
     );
     expect(out.permitted).toBe(false);
   });
+
+  it("an unrecognised runtime permission decision fails closed", () => {
+    const out = evaluateGuardianTransition(
+      request(
+        {
+          approvals: [approval()],
+          permission: { decision: "allow_all" as never },
+        },
+        "approved",
+      ),
+    );
+    expect(out.permitted).toBe(false);
+    expect(out.refusals.some((r) => r.code === "permission-unknown")).toBe(true);
+  });
+});
+
+describe("evaluation clock", () => {
+  it.each([
+    "0",
+    "10/13/2026",
+    "October 13, 2026",
+    "2026-10-13",
+    "2026-10-13T00:00:00",
+    "2026-10-13t00:00:00Z",
+    "2026-10-13T00:00:00+02",
+    "2026-10-13T00:00:00+25:00",
+    "2026-10-13T00:00:00+01:60",
+    "2026-10-13T00:00:00+14:01",
+    "2026-10-13T00:00:00-00:00",
+    "2026-02-29T00:00:00Z",
+    "2024-02-30T00:00:00Z",
+    "2026-13-01T00:00:00Z",
+    "2026-10-13T24:00:00Z",
+    "2026-10-13T00:60:00Z",
+    "2026-10-13T00:00:60Z",
+    "2026-10-13T00:00:00.000ZZ",
+    "2026-10-13T00:00:00.0000Z",
+    "0000-01-01T00:00:00Z",
+    "2026-10-13T00:00:00Z ",
+  ])("refuses invalid evaluation clock: %s", (now) => {
+    const out = evaluateGuardianTransition({
+      ...request({ approvals: [approval()] }, "approved"),
+      now,
+    });
+    expect(out.permitted).toBe(false);
+    expect(out.refusals.some((r) => r.code === "invalid-clock")).toBe(true);
+  });
+
+  it("accepts a calendar-valid timestamp with a numeric UTC offset", () => {
+    const out = evaluateGuardianTransition({
+      ...request({ approvals: [approval()] }, "approved"),
+      now: "2026-10-13T02:00:00+02:00",
+    });
+    expect(out.permitted).toBe(true);
+  });
+
+  it("accepts leap days and millisecond-precision fractional seconds", () => {
+    const out = evaluateGuardianTransition({
+      ...request({}, "held"),
+      now: "2024-02-29T12:34:56.789Z",
+    });
+    expect(out.permitted).toBe(true);
+  });
+
+  it("rejects a padded self-approval identity", () => {
+    const out = evaluateGuardianTransition(
+      request({ approvals: [approval({ approverId: " steward-jarrod " })] }, "approved"),
+    );
+    expect(out.permitted).toBe(false);
+    expect(out.refusals.some((r) => r.code === "self-approval")).toBe(true);
+  });
 });
 
 describe("witness provenance", () => {
@@ -405,7 +541,7 @@ describe("domain governance: Elysium and Mythic Halls stay proposed", () => {
 describe("replay and idempotence", () => {
   it("acknowledges an exact retry with no new effect", () => {
     const req = request({ approvals: [approval()] }, "approved");
-    expect(classifyReplay(req, { proposalId: "gt-0001", revision: 1, toStatus: "approved" })).toBe(
+    expect(classifyReplay({ ...req, now: "2026-10-13T00:01:00.000Z" }, replayReceipt(req))).toBe(
       "idempotent-replay",
     );
   });
@@ -414,12 +550,60 @@ describe("replay and idempotence", () => {
     expect(classifyReplay(request({}, "held"), null)).toBe("fresh");
   });
 
-  it("refuses a conflicting retry under the same request ref", () => {
-    const req = request({ approvals: [approval()] }, "approved");
-    expect(classifyReplay(req, { proposalId: "gt-0001", revision: 1, toStatus: "applied" })).toBe(
-      "replay-conflict",
-    );
-    expect(classifyReplay(req, { proposalId: "gt-0001", revision: 2, toStatus: "approved" })).toBe(
+  it("includes the replay schema version in its fingerprint", () => {
+    const req = request({ reason: "original intent" }, "held");
+    expect(replayFingerprint(req)).toContain('"version":"guardian-transition/replay/v1"');
+  });
+
+  it("refuses a retry with the same client ref and a different reason", () => {
+    const recorded = request({ reason: "original intent" }, "held");
+    const changed = request({ reason: "different intent" }, "held");
+    expect(changed.proposal.clientRequestRef).toBe(recorded.proposal.clientRequestRef);
+    expect(classifyReplay(changed, replayReceipt(recorded))).toBe("replay-conflict");
+  });
+
+  it("normalizes insignificant reason whitespace and Unicode before comparing", () => {
+    const recorded = request({ reason: "  Re\u0301ason \n here " }, "held");
+    const retry = request({ reason: "Réason here" }, "held");
+    expect(classifyReplay(retry, replayReceipt(recorded))).toBe("idempotent-replay");
+  });
+
+  it("treats approval ordering as immaterial in the fingerprint", () => {
+    const first = approval();
+    const second = approval({
+      approverId: "steward-cobby-2",
+      provenanceRef: "approval_requests:10",
+    });
+    const recorded = request({ approvals: [first, second] }, "approved");
+    const retry = request({ approvals: [second, first] }, "approved");
+    expect(classifyReplay(retry, replayReceipt(recorded))).toBe("idempotent-replay");
+  });
+
+  it.each([
+    { proposal: {}, toStatus: "applied" as const },
+    { proposal: { revision: 2 } },
+    { proposal: { kind: "identity_correction" as const } },
+    { proposal: { subject: { ...SUBJECT, entityId: "different-entity" } } },
+    { proposal: { organisationId: "org-other" } },
+    { proposal: { requestedAvailability: "dormant" as const } },
+    { proposal: { clientRequestRef: "request-0002" } },
+  ])(
+    "refuses a conflicting retry under the same request ref: %o",
+    ({ proposal: change, toStatus }) => {
+      const recorded = request({}, "held");
+      const retry = request({ ...recorded.proposal, ...change }, toStatus ?? recorded.toStatus);
+      expect(classifyReplay(retry, replayReceipt(recorded))).toBe("replay-conflict");
+    },
+  );
+
+  it("does not acknowledge a retry without a nonblank client ref", () => {
+    const req = request({ clientRequestRef: " " }, "held");
+    expect(classifyReplay(req, replayReceipt(req))).toBe("replay-conflict");
+  });
+
+  it("does not acknowledge a recorded replay receipt with a blank ref", () => {
+    const req = request({}, "held");
+    expect(classifyReplay(req, { ...replayReceipt(req), clientRequestRef: " " })).toBe(
       "replay-conflict",
     );
   });

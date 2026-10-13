@@ -74,6 +74,69 @@ function evaluation(
   };
 }
 
+/**
+ * Parse the supported ISO-8601 profile: extended calendar date and time,
+ * seconds from 00–59, optional 1–3 digit fractional seconds, and an explicit
+ * `Z` or ±HH:MM zone. Years are 0001–9999, calendar dates must exist, and
+ * offsets are limited to ±14:00 (`-00:00` is rejected as an unknown offset).
+ * Locale dates, zone-less values and Date.parse's implementation-specific
+ * inputs are deliberately rejected.
+ */
+function parseIso8601Timestamp(value: unknown): number | null {
+  if (typeof value !== "string") return null;
+  const match =
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?(Z|[+-]\d{2}:\d{2})$/.exec(
+      value,
+    );
+  if (!match) return null;
+
+  const [, yearText, monthText, dayText, hourText, minuteText, secondText, fraction, zone] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const hour = Number(hourText);
+  const minute = Number(minuteText);
+  const second = Number(secondText);
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (
+    year < 1 ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > daysInMonth[month - 1] ||
+    hour > 23 ||
+    minute > 59 ||
+    second > 59
+  ) {
+    return null;
+  }
+
+  let offsetMinutes = 0;
+  if (zone !== "Z") {
+    const offset = /^([+-])(\d{2}):(\d{2})$/.exec(zone);
+    if (!offset) return null;
+    const offsetHours = Number(offset[2]);
+    const offsetRemainder = Number(offset[3]);
+    if (
+      offsetHours > 14 ||
+      offsetRemainder > 59 ||
+      (offsetHours === 14 && offsetRemainder !== 0) ||
+      (offset[1] === "-" && offsetHours === 0 && offsetRemainder === 0)
+    ) {
+      return null;
+    }
+    const sign = offset[1] === "+" ? 1 : -1;
+    offsetMinutes = sign * (offsetHours * 60 + offsetRemainder);
+  }
+
+  const milliseconds = Number((fraction ?? "").padEnd(3, "0").slice(0, 3));
+  const utc = new Date(0);
+  utc.setUTCFullYear(year, month - 1, day);
+  utc.setUTCHours(hour, minute, second, milliseconds);
+  return utc.getTime() - offsetMinutes * 60_000;
+}
+
 /** The domain a kind speaks to. Kinds and domains are fixed pairs. */
 export function domainForKind(kind: GuardianTransitionKind): keyof typeof DOMAIN_GOVERNANCE {
   switch (kind) {
@@ -98,6 +161,14 @@ export function approvalRefusals(
   nowMs: number,
 ): GuardianRefusal[] {
   const refusals: GuardianRefusal[] = [];
+  if (typeof approval.approverId !== "string" || !approval.approverId.trim()) {
+    refusals.push(
+      refusal(
+        "approval-malformed",
+        "Approval has no approver identity; blank approver IDs fail closed.",
+      ),
+    );
+  }
   if (approval.proposalId !== proposal.proposalId) {
     refusals.push(
       refusal(
@@ -130,12 +201,12 @@ export function approvalRefusals(
       ),
     );
   }
-  const issuedMs = Date.parse(approval.approvedAt);
-  if (Number.isNaN(issuedMs)) {
+  const issuedMs = parseIso8601Timestamp(approval.approvedAt);
+  if (issuedMs === null || !Number.isFinite(nowMs)) {
     refusals.push(
       refusal(
         "approval-malformed",
-        `Approval by '${approval.approverId}' has a malformed issue timestamp; malformed approvals fail closed.`,
+        `Approval by '${approval.approverId}' has a malformed issue timestamp or evaluation clock; malformed approvals fail closed.`,
       ),
     );
   } else if (issuedMs > nowMs) {
@@ -147,8 +218,8 @@ export function approvalRefusals(
     );
   }
   if (approval.expiresAt !== undefined) {
-    const expiresMs = Date.parse(approval.expiresAt);
-    if (Number.isNaN(expiresMs)) {
+    const expiresMs = parseIso8601Timestamp(approval.expiresAt);
+    if (expiresMs === null) {
       refusals.push(
         refusal(
           "approval-malformed",
@@ -182,9 +253,28 @@ export function evaluateGuardianTransition(
   request: GuardianTransitionRequest,
 ): GuardianTransitionEvaluation {
   const { proposal, toStatus } = request;
-  const nowMs = Date.parse(request.now ?? new Date().toISOString());
+  const nowMs = parseIso8601Timestamp(
+    request.now === undefined ? new Date().toISOString() : request.now,
+  );
   const refusals: GuardianRefusal[] = [];
   const satisfied: string[] = [];
+
+  if (nowMs === null) {
+    return evaluation(
+      false,
+      "unknown",
+      KNOWN_STATUSES.has(proposal.status) ? proposal.status : "unknown",
+      toStatus,
+      [
+        refusal(
+          "invalid-clock",
+          "Evaluation clock must be a valid ISO-8601 timestamp with an explicit UTC or numeric offset.",
+        ),
+      ],
+      satisfied,
+      FAIL_CLOSED,
+    );
+  }
 
   // ---- fail closed on anything unrecognised ------------------------------
   if (!KNOWN_STATUSES.has(toStatus)) {
@@ -309,7 +399,11 @@ export function evaluateGuardianTransition(
   // ---- no self-approval ---------------------------------------------------------
   if (
     proposal.approvals.some(
-      (a) => a.proposalId === proposal.proposalId && a.approverId === proposal.proposedBy,
+      (a) =>
+        a.proposalId === proposal.proposalId &&
+        typeof a.approverId === "string" &&
+        typeof proposal.proposedBy === "string" &&
+        a.approverId.trim() === proposal.proposedBy.trim(),
     )
   ) {
     refusals.push(
@@ -378,6 +472,14 @@ export function evaluateGuardianTransition(
           ),
         );
         break;
+      default:
+        refusals.push(
+          refusal(
+            "permission-unknown",
+            `Permission evidence has an unrecognised decision '${String(proposal.permission.decision)}'. Unknown decisions fail closed.`,
+          ),
+        );
+        break;
     }
   } else {
     satisfied.push(
@@ -415,19 +517,57 @@ export function evaluateGuardianTransition(
 }
 
 /**
- * Replay check for the ledger. A retried step carrying the same
- * clientRequestRef must be byte-identical in intent (same proposal, revision,
- * target); an exact retry is acknowledged with no new effect, and any
- * divergence under the same ref is a replay conflict, refused outright.
+ * Replay check for the ledger. A retried step needs the same nonblank
+ * clientRequestRef and versioned intent fingerprint; only the evaluation
+ * clock and insignificant reason whitespace/Unicode normalization may differ.
  */
+function stableReplayPayload(value: unknown): string {
+  return JSON.stringify(value, (_key, entry: unknown) =>
+    entry && typeof entry === "object" && !Array.isArray(entry)
+      ? Object.fromEntries(Object.entries(entry).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : entry,
+  );
+}
+
+function normalizeReason(reason: unknown): unknown {
+  if (typeof reason !== "string") return reason;
+  const normalized = reason.normalize("NFC").trim().replace(/\s+/gu, " ");
+  return normalized || undefined;
+}
+
+/** A deterministic, versioned representation of all replay-relevant intent. */
+export function replayFingerprint(request: GuardianTransitionRequest): string {
+  const { now: _now, ...intent } = request;
+  const approvals = [...intent.proposal.approvals].sort((a, b) =>
+    stableReplayPayload(a) < stableReplayPayload(b)
+      ? -1
+      : stableReplayPayload(a) > stableReplayPayload(b)
+        ? 1
+        : 0,
+  );
+  return stableReplayPayload({
+    version: "guardian-transition/replay/v1",
+    request: {
+      ...intent,
+      proposal: {
+        ...intent.proposal,
+        reason: normalizeReason(intent.proposal.reason),
+        approvals,
+      },
+    },
+  });
+}
+
 export function classifyReplay(
   request: GuardianTransitionRequest,
-  recorded: { proposalId: string; revision: number; toStatus: GuardianTransitionStatus } | null,
+  recorded: { clientRequestRef: string; fingerprint: string } | null,
 ): "fresh" | "idempotent-replay" | "replay-conflict" {
   if (!recorded) return "fresh";
+  const requestRef = request.proposal.clientRequestRef;
   const same =
-    recorded.proposalId === request.proposal.proposalId &&
-    recorded.revision === request.proposal.revision &&
-    recorded.toStatus === request.toStatus;
+    typeof requestRef === "string" &&
+    Boolean(requestRef.trim()) &&
+    requestRef === recorded.clientRequestRef &&
+    replayFingerprint(request) === recorded.fingerprint;
   return same ? "idempotent-replay" : "replay-conflict";
 }

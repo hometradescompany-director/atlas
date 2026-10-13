@@ -132,7 +132,9 @@ export interface GuardianApprovalRecord {
   organisationId?: string | null;
   /** Where the approval itself is recorded, so the decision can be re-derived. */
   provenanceRef?: string;
+  /** ISO-8601 calendar date-time with an explicit `Z` or ±HH:MM zone. */
   approvedAt: string;
+  /** Same strict timestamp profile as `approvedAt`. */
   expiresAt?: string;
   reason?: string;
 }
@@ -193,6 +195,7 @@ export type GuardianRefusalCode =
   | "approval-malformed"
   | "approval-scope-mismatch"
   | "approval-provenance-missing"
+  | "invalid-clock"
   | "permission-denied"
   | "permission-unknown"
   | "missing-provenance"
@@ -233,6 +236,7 @@ export interface GuardianTransitionRequest {
   proposal: GuardianTransitionProposal;
   /** The status this step moves to. `applied` means witness the approved change. */
   toStatus: GuardianTransitionStatus;
+  /** Evaluation clock: ISO-8601 date-time with an explicit `Z` or ±HH:MM zone. */
   now?: string;
 }
 
