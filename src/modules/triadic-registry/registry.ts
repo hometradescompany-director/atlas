@@ -1,6 +1,11 @@
 /** Class D experiment: candidate lineage only, never authority or agent activation. */
 export type LineagePath = readonly number[];
 export type RootHypothesis = "infrastructure" | "evolving-system" | "twin-steward";
+const ROOT_HYPOTHESES: Partial<Record<number, RootHypothesis>> = {
+  1: "infrastructure",
+  2: "evolving-system",
+  3: "twin-steward",
+};
 export type RegistryNode = Readonly<{
   id: string;
   parentId: string | null;
@@ -38,13 +43,7 @@ function immutableNode(node: RegistryNode): RegistryNode {
   });
 }
 function rootHypothesis(segment: number): RootHypothesis | null {
-  return segment === 1
-    ? "infrastructure"
-    : segment === 2
-      ? "evolving-system"
-      : segment === 3
-        ? "twin-steward"
-        : null;
+  return ROOT_HYPOTHESES[segment] ?? null;
 }
 /** Pure candidate allocation. Caller must enforce atomic uniqueness on persistence. */
 export function allocateChild(
@@ -66,6 +65,9 @@ export function allocateChildFromValidatedParent(
   segment: number,
 ): RegistryNode {
   if (!validSegment(segment)) throw new Error("Invalid child segment");
+  if (parent.path.length === 0 && ROOT_HYPOTHESES[segment] === undefined) {
+    throw new Error("Invalid root hypothesis");
+  }
   const path = [...parent.path, segment];
   const key = canonicalPath(path);
   return immutableNode({
@@ -116,7 +118,7 @@ export function validateRegistry(nodes: readonly RegistryNode[]): void {
       throw new Error("Invalid parent lineage");
     }
     const expected = parent.path.length === 0 ? rootHypothesis(node.path[0]) : parent.root;
-    if (node.root !== expected) throw new Error("Root hypothesis mismatch");
+    if (expected === null || node.root !== expected) throw new Error("Root hypothesis mismatch");
   }
   if (rootCount !== 1) throw new Error("Expected one root");
 }

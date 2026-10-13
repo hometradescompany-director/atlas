@@ -33,6 +33,31 @@ describe("triadic registry pure lineage", () => {
     expect(() => allocateChild(nodes, "missing", 4)).toThrow();
     expect(() => allocateChild(nodes, "atlas:0", 1)).toThrow();
   });
+  it("rejects additional children of the synthetic root", () => {
+    const nodes = initialNodes();
+    expect(() => allocateChild(nodes, "atlas:0", 4)).toThrow();
+    const extraRoot = {
+      id: "atlas:4",
+      parentId: "atlas:0",
+      path: [4],
+      root: null,
+      schemaVersion: 1,
+    } as const;
+    expect(() => validateRegistry([...nodes, extraRoot])).toThrow();
+    expect(() =>
+      validateRegistry([
+        ...nodes,
+        extraRoot,
+        {
+          id: "atlas:4.1",
+          parentId: "atlas:4",
+          path: [4, 1],
+          root: null,
+          schemaVersion: 1,
+        },
+      ]),
+    ).toThrow();
+  });
   it("rejects duplicate identity, missing parents, mismatched lineage and hypothesis", () => {
     const nodes = initialNodes();
     expect(() => validateRegistry([...nodes, nodes[1]])).toThrow();
@@ -76,19 +101,19 @@ describe("triadic registry pure lineage", () => {
       expect(() => validateRegistry(invalid as RegistryNode[])).toThrow();
     }
   });
-  it("derives hypotheses at the root, retaining unassigned root branches", () => {
+  it("derives root hypotheses and preserves them through descendants", () => {
     const root = initialNodes().slice(0, 1);
-    expect([1, 2, 3, 4].map((segment) => allocateChild(root, "atlas:0", segment).root)).toEqual([
+    expect([1, 2, 3].map((segment) => allocateChild(root, "atlas:0", segment).root)).toEqual([
       "infrastructure",
       "evolving-system",
       "twin-steward",
-      null,
     ]);
-    const unassigned = allocateChild(root, "atlas:0", 4);
-    expect(allocateChild([...root, unassigned], unassigned.id, 10).root).toBeNull();
-    expect(branch([...root, unassigned], unassigned.id)).toMatchObject({
+    const assigned = allocateChild(root, "atlas:0", 3);
+    const descendant = allocateChild([...root, assigned], assigned.id, 10);
+    expect(descendant.root).toBe("twin-steward");
+    expect(branch([...root, assigned, descendant], descendant.id)).toMatchObject({
       status: "experimental-hypothesis",
-      hypothesis: null,
+      hypothesis: "twin-steward",
       activatesAgents: false,
     });
   });
