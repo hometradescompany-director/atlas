@@ -197,7 +197,7 @@ describe('validateBaseline migration coverage', () => {
     expect(result.errors.map((error) => error.code)).toContain("migration.unsafe_directory");
   });
 
-  it("excludes ignored migration files from the live corpus", () => {
+  it("rejects ignored migration files", () => {
     const name = "20260817000000_ignored.sql";
     const rootDir = fixtureRoot([name]);
     writeFileSync(join(rootDir, ".gitignore"), `supabase/migrations/${name}\n`);
@@ -205,8 +205,13 @@ describe('validateBaseline migration coverage', () => {
 
     const result = validateBaseline({ rootDir, ...baseline() });
 
-    expect(result.metrics.live_migrations).toBe(0);
-    expect(result.errors.map((error) => error.code)).not.toContain("migration.uninventoried");
+    expect(result.ok).toBe(false);
+    expect(result.errors).toContainEqual(
+      expect.objectContaining({
+        code: "migration.ignored",
+        ref: `supabase/migrations/${name}`,
+      }),
+    );
   });
 
   it("rejects hostile migration filenames", () => {
