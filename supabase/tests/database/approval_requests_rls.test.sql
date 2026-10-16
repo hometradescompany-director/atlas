@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(8);
+SELECT plan(10);
 
 INSERT INTO auth.users (id, email) VALUES
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'approval-owner@example.test'),
@@ -35,6 +35,23 @@ SELECT set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaa
 UPDATE public.approval_requests
 SET status = 'approved', approver_id = auth.uid(), decided_at = now()
 WHERE id = '11111111-1111-4111-8111-111111111111';
+-- Direct authenticated INSERT must not manufacture an approved decision.
+SELECT throws_ok(
+  $INSERT INTO public.approval_requests
+    (id, requested_by, permission_key, status, approver_id, decided_at)
+    VALUES ('44444444-4444-4444-8444-444444444444',
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'forged.approval',
+      'approved', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', now())$,
+  '42501', NULL, 'direct forged approved INSERT is denied'
+);
+SELECT throws_ok(
+  $INSERT INTO public.approval_requests
+    (id, requested_by, permission_key, status, decision_reason)
+    VALUES ('55555555-5555-4555-8555-555555555555',
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'forged.reason',
+      'pending', 'prewritten decision')$,
+  '42501', NULL, 'pending INSERT cannot prewrite decision fields'
+);
 RESET ROLE;
 SELECT is(
   (SELECT status FROM public.approval_requests WHERE id = '11111111-1111-4111-8111-111111111111'),
