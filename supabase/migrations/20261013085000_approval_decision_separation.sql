@@ -24,3 +24,16 @@ CREATE POLICY "approvals decide pending independent owner_admin"
       OR public.has_role(auth.uid(), 'admin')
     )
   );
+
+-- A requester must not manufacture an already-decided row and bypass UPDATE RLS.
+DROP POLICY IF EXISTS "approvals insert by staff" ON public.approval_requests;
+CREATE POLICY "approvals insert pending by staff"
+  ON public.approval_requests FOR INSERT TO authenticated
+  WITH CHECK (
+    requested_by = auth.uid()
+    AND public.is_staff(auth.uid())
+    AND status = 'pending'
+    AND approver_id IS NULL
+    AND decided_at IS NULL
+    AND decision_reason IS NULL
+  );
