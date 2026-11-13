@@ -80,6 +80,10 @@ export async function captureChatTurn(
     custodyObjectPath: uploaded.objectPath,
     eventEmission: "not_confirmed",
   };
+  const captureReceiptPayload: JsonValue = {
+    ...receipt,
+    source: { ...receipt.source },
+  };
 
   const inserted = await adminEmitEvents({
     name: CHAT_TURN_CAPTURE_EVENT,
@@ -87,7 +91,7 @@ export async function captureChatTurn(
     occurredAt: turn.occurredAt ?? turn.observedAt,
     dedupKey,
     payload: {
-      capture_receipt: receipt as unknown as JsonValue,
+      capture_receipt: captureReceiptPayload,
       predecessor: turn.source.previousMessageRef,
       interpretation: null,
       source_provider: turn.source.provider,
