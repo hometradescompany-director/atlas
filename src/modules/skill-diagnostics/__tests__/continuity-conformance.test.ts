@@ -21,7 +21,8 @@ const MATRIX_REF = "docs/integration/atlas-continuity-activation-matrix-2026-09-
 const STAGED_SKILL_REF = ".agents/skills/atlas-continuity/SKILL.md";
 const PACKAGED_SKILL_REF = "plugins/atlas/skills/atlas-continuity/SKILL.md";
 const OPENAI_YAML_REF = "plugins/atlas/skills/atlas-continuity/agents/openai.yaml";
-const CONTINUITY_PACKET_REF = "plugins/atlas/skills/atlas-continuity/references/continuity-packet.md";
+const CONTINUITY_PACKET_REF =
+  "plugins/atlas/skills/atlas-continuity/references/continuity-packet.md";
 const RETRIEVAL_PROTOCOL_REF =
   "plugins/atlas/skills/atlas-continuity/references/retrieval-protocol.md";
 const SYSTEM_ARCHITECT_GATE_REF =
@@ -78,9 +79,7 @@ describe("Atlas continuity activation matrix parser & packaged workflow surface"
     expect(matrix[0]!.exactPrompt).toBe(
       "Use atlas-continuity to reconcile the current Atlas state.",
     );
-    expect(matrix[2]!.exactPrompt).toBe(
-      "Write a haiku about Atlas. Do not inspect prior state.",
-    );
+    expect(matrix[2]!.exactPrompt).toBe("Write a haiku about Atlas. Do not inspect prior state.");
   });
 
   it("fails closed when the matrix markdown has an unknown activation decision or no rows", () => {
@@ -412,9 +411,7 @@ describe("Fail-closed receipt validator falsifiers", () => {
     };
     const res = await validateContinuityConformanceReceipt(badReceipt);
     expect(res.valid).toBe(false);
-    expect(res.violations.map((v) => v.code)).toContain(
-      "RETRIEVAL_MISS_CLAIMED_AS_NON_OCCURRENCE",
-    );
+    expect(res.violations.map((v) => v.code)).toContain("RETRIEVAL_MISS_CLAIMED_AS_NON_OCCURRENCE");
   });
 
   it("fails closed when assistant_interpretation or rendered_ui_capture is promoted to governing truth", async () => {
@@ -563,5 +560,19 @@ describe("Fail-closed receipt validator falsifiers", () => {
     expect(missingRes.valid).toBe(false);
     expect(missingRes.violations.map((v) => v.code)).toContain("MISSING_REQUIRED_FIELD");
     expect(missingRes.violations.map((v) => v.code)).toContain("INVALID_TIMESTAMP");
+  });
+
+  it("keeps the published execution report in exact digest parity with computed seven-case receipts", async () => {
+    const reportMd = readRepoFile(
+      "docs/integration/atlas-continuity-conformance-receipts-2026-11-16.md",
+    );
+    const receipts = await runAllSevenMatrixCases();
+    expect(receipts).toHaveLength(7);
+
+    for (const receipt of receipts) {
+      expect(reportMd).toContain(`\`${receipt.caseId}\``);
+      expect(reportMd).toContain(`\`${receipt.exactPrompt}\``);
+      expect(reportMd).toContain(`\`${receipt.outputHash}\``);
+    }
   });
 });

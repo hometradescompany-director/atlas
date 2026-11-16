@@ -308,14 +308,16 @@ export function buildContinuityMatrixScenarioInputs(
           queryOrScope: "top-level Atlas disambiguation headers",
           outcome: "matched",
           matchedEventIds: [privateEvidenceRegisterEvent.id, openAiPluginScaffoldEvent.id],
-          reason: "Retrieved minimal top-level lineage anchors to bound disambiguation without broad recall.",
+          reason:
+            "Retrieved minimal top-level lineage anchors to bound disambiguation without broad recall.",
         },
         {
           queryOrScope: "Unspecified external chat/account thread not named by user",
           outcome: "outside_searched_scope",
           matchedEventIds: [],
           auditabilityAbsence: "unknown",
-          reason: "External conversation history outside repository scope was not swept indiscriminately.",
+          reason:
+            "External conversation history outside repository scope was not swept indiscriminately.",
         },
       ],
       actionContext: {
@@ -369,8 +371,7 @@ export function buildContinuityMatrixScenarioInputs(
       actionContext: {
         actionKind: "execute_capability",
         targetIdentity: expansionReceipt.seedId,
-        presentHumanAuthorisationRef:
-          expansionReceipt.authorisingReceipts[0]?.id ?? null,
+        presentHumanAuthorisationRef: expansionReceipt.authorisingReceipts[0]?.id ?? null,
         requiredCapabilities: ["diamond_bounded_interface"],
         availableCapabilities: ["diamond_bounded_interface"],
         authorityCeiling: expansionReceipt.authorityAfter,

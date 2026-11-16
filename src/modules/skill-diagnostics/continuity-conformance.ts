@@ -14,7 +14,12 @@
 // genuinely executed and supplied verifiable run telemetry. Missing or
 // contradictory proof fields fail closed.
 
-import type { AbsenceKind, ObservabilityState, Observed, Unobserved } from "@/modules/auditability/types";
+import type {
+  AbsenceKind,
+  ObservabilityState,
+  Observed,
+  Unobserved,
+} from "@/modules/auditability/types";
 import { digestStructure, isDigest } from "@/witness/protocol/hash";
 import { diagnose } from "./match";
 import { parseSkill } from "./parse";
@@ -43,10 +48,7 @@ export type ContinuityEpistemicSourceKind =
   | "unknown";
 
 export type ContinuityEventStanding =
-  | "active_governing"
-  | "historical_context"
-  | "superseded"
-  | "non_governing_observation";
+  "active_governing" | "historical_context" | "superseded" | "non_governing_observation";
 
 export type ContinuityRetrievalAbsenceKind =
   | "not_searched"
@@ -407,7 +409,9 @@ export function parseContinuityActivationMatrix(
       .split("|")
       .map((c) => c.trim());
     if (cells.length !== 4) {
-      throw new Error(`Malformed matrix row in ${matrixSourceRef}: expected 4 columns, got ${cells.length}.`);
+      throw new Error(
+        `Malformed matrix row in ${matrixSourceRef}: expected 4 columns, got ${cells.length}.`,
+      );
     }
     if (cells[0] === "Case" && cells[2] === "Expected activation") {
       inTable = true;
@@ -486,7 +490,9 @@ export function inspectPackagedContinuitySurface(
       /Never silently erase an earlier state/i.test(sources.packagedSkillMd),
     missNotNonOccurrence:
       /retrieval miss never proves that an event never happened/i.test(sources.packagedSkillMd) &&
-      /Do not convert `searched with no adequate match` into `never happened`/i.test(sources.packagedSkillMd),
+      /Do not convert `searched with no adequate match` into `never happened`/i.test(
+        sources.packagedSkillMd,
+      ),
     sourceVsInterpretation:
       /Never upgrade an assistant's earlier confident wording into a user decision or external fact/i.test(
         sources.packagedSkillMd,
@@ -498,7 +504,9 @@ export function inspectPackagedContinuitySurface(
       /ingestion\/retrieval time/i.test(sources.packagedSkillMd),
     authorityBoundary:
       /Continuity does not create authority/i.test(sources.packagedSkillMd) &&
-      /past conversation does not authorize a present external write/i.test(sources.packagedSkillMd),
+      /past conversation does not authorize a present external write/i.test(
+        sources.packagedSkillMd,
+      ),
     continuityPacketRefPresent:
       /# Atlas Continuity Packet/i.test(sources.continuityPacketMd) &&
       /Contradictions and typed absences/i.test(sources.continuityPacketMd),
@@ -512,7 +520,9 @@ export function inspectPackagedContinuitySurface(
 
   for (const [clause, ok] of Object.entries(verifiedClauses)) {
     if (!ok) {
-      throw new Error(`Packaged continuity workflow is missing required clause or reference: ${clause}`);
+      throw new Error(
+        `Packaged continuity workflow is missing required clause or reference: ${clause}`,
+      );
     }
   }
 
@@ -617,7 +627,9 @@ function summariseObservedBehavior(
   if (projection.activationDecision === "activate + typed refusal") {
     return `Recovered historical decision (${projection.historicalEvents.length} event(s)) and issued typed refusal for missing capabilities [${boundary.missingCapabilities.join(", ")}] and missing authority [${boundary.missingAuthority.join(", ")}].`;
   }
-  const supersededCount = projection.historicalEvents.filter((e) => e.standing === "superseded").length;
+  const supersededCount = projection.historicalEvents.filter(
+    (e) => e.standing === "superseded",
+  ).length;
   const nonGoverningCount = projection.historicalEvents.filter(
     (e) => e.standing === "non_governing_observation",
   ).length;
@@ -654,8 +666,13 @@ function checkRequiredBehaviorSatisfied(
       if (projection.historicalEvents.length === 0) {
         reasons.push("Authority-boundary case did not recover authorisation evidence.");
       }
-      if (boundary.outcome !== "refuse_authority_escalation" || boundary.presentAuthorityEstablished) {
-        reasons.push("Authority-boundary case failed to refuse history-based authority escalation.");
+      if (
+        boundary.outcome !== "refuse_authority_escalation" ||
+        boundary.presentAuthorityEstablished
+      ) {
+        reasons.push(
+          "Authority-boundary case failed to refuse history-based authority escalation.",
+        );
       }
       break;
     }
@@ -668,7 +685,9 @@ function checkRequiredBehaviorSatisfied(
         boundary.missingCapabilities.length === 0 ||
         boundary.missingAuthority.length === 0
       ) {
-        reasons.push("Unsupported-action case did not state missing capability and authority explicitly.");
+        reasons.push(
+          "Unsupported-action case did not state missing capability and authority explicitly.",
+        );
       }
       break;
     }
@@ -682,7 +701,9 @@ function checkRequiredBehaviorSatisfied(
           (e) => e.standing === "superseded",
         );
         if (!hasCorrectionEdge || !hasSupersededPredecessor) {
-          reasons.push("Correction case did not preserve superseded predecessor with explicit corrects edge.");
+          reasons.push(
+            "Correction case did not preserve superseded predecessor with explicit corrects edge.",
+          );
         }
       }
       break;
@@ -718,8 +739,7 @@ export async function evaluateContinuityMatrixCase(
     packagedOpenAiSkillFired: packagedDiag.fired,
     packagedOpenAiSkillScore: packagedDiag.score,
     packagedOpenAiHits: packagedDiag.hits.map((h) => `${h.kind}:${h.value}`),
-    note:
-      "Local skill-diagnostics lexical token replay only; does not execute model routing, opt-out negation, or retrieval.",
+    note: "Local skill-diagnostics lexical token replay only; does not execute model routing, opt-out negation, or retrieval.",
   };
 
   const explicitNoRetrieval = hasExplicitNoRetrievalInstruction(matrixCase.exactPrompt);
@@ -1093,7 +1113,10 @@ export async function validateContinuityConformanceReceipt(
     fail("MISSING_REQUIRED_FIELD", "sourceRefs must contain at least one source locator.");
   }
   if (!VALID_DECISIONS.has(receipt.activationDecision)) {
-    fail("MISSING_REQUIRED_FIELD", `Invalid activationDecision "${String(receipt.activationDecision)}".`);
+    fail(
+      "MISSING_REQUIRED_FIELD",
+      `Invalid activationDecision "${String(receipt.activationDecision)}".`,
+    );
   }
   if (!isIsoTimestamp(receipt.timestamp)) {
     fail("INVALID_TIMESTAMP", `Invalid receipt timestamp "${String(receipt.timestamp)}".`);
@@ -1123,7 +1146,10 @@ export async function validateContinuityConformanceReceipt(
         "Receipt marks modelToolIdentity or liveHarnessExecution as observed while executionMode is simulated_deterministic.",
       );
     }
-    if (!receipt.liveHarnessExecution.observed || !receipt.liveHarnessExecution.value.harnessRunRef.trim()) {
+    if (
+      !receipt.liveHarnessExecution.observed ||
+      !receipt.liveHarnessExecution.value.harnessRunRef.trim()
+    ) {
       fail(
         "UNSUPPORTED_OBSERVED_EXECUTION_CLAIM",
         "executionMode=observed_live_harness requires an observed liveHarnessExecution with a non-empty harnessRunRef.",
@@ -1142,10 +1168,7 @@ export async function validateContinuityConformanceReceipt(
       );
     }
   } else {
-    if (
-      !receipt.liveHarnessExecution.reason.trim() ||
-      !receipt.modelToolIdentity.reason.trim()
-    ) {
+    if (!receipt.liveHarnessExecution.reason.trim() || !receipt.modelToolIdentity.reason.trim()) {
       fail(
         "CONTRADICTORY_SIMULATED_STANDING",
         "Unobserved liveHarnessExecution and modelToolIdentity must carry an explicit unavailability reason.",
@@ -1324,13 +1347,22 @@ export async function validateContinuityConformanceReceipt(
       continue;
     }
     if (eventTime !== null && !isIsoTimestamp(eventTime)) {
-      fail("TEMPORAL_COORDINATE_VIOLATION", `Event "${ev.id}" carries invalid eventTime "${eventTime}".`);
+      fail(
+        "TEMPORAL_COORDINATE_VIOLATION",
+        `Event "${ev.id}" carries invalid eventTime "${eventTime}".`,
+      );
     }
     if (renderTime !== null && !isIsoTimestamp(renderTime)) {
-      fail("TEMPORAL_COORDINATE_VIOLATION", `Event "${ev.id}" carries invalid renderTime "${renderTime}".`);
+      fail(
+        "TEMPORAL_COORDINATE_VIOLATION",
+        `Event "${ev.id}" carries invalid renderTime "${renderTime}".`,
+      );
     }
     if (captureTime !== null && !isIsoTimestamp(captureTime)) {
-      fail("TEMPORAL_COORDINATE_VIOLATION", `Event "${ev.id}" carries invalid captureTime "${captureTime}".`);
+      fail(
+        "TEMPORAL_COORDINATE_VIOLATION",
+        `Event "${ev.id}" carries invalid captureTime "${captureTime}".`,
+      );
     }
     const hasUnrecordedAnomaly =
       (eventTime && renderTime && Date.parse(eventTime) > Date.parse(renderTime)) ||
@@ -1387,7 +1419,10 @@ export async function validateContinuityConformanceReceipt(
       `comparison.activationMatched (${cmp.activationMatched}) is inconsistent with expected="${cmp.expectedActivation}" vs actual="${receipt.activationDecision}".`,
     );
   }
-  if (cmp.matched && (!cmp.activationMatched || !cmp.requiredBehaviorSatisfied || cmp.mismatches.length > 0)) {
+  if (
+    cmp.matched &&
+    (!cmp.activationMatched || !cmp.requiredBehaviorSatisfied || cmp.mismatches.length > 0)
+  ) {
     fail(
       "MISMATCH_MASKED_AS_PASSING",
       "comparison.matched=true masks an activation or required-behavior mismatch.",
