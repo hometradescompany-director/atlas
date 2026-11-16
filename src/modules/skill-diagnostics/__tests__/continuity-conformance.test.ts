@@ -1,0 +1,567 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { digestStructure, isDigest } from "@/witness/protocol/hash";
+import {
+  CONTINUITY_RECEIPT_SCHEMA,
+  DEFAULT_CONTINUITY_CONFORMANCE_TIMESTAMP,
+  buildContinuityMatrixScenarioInputs,
+  evaluateContinuityMatrixCase,
+  evaluateLexicalBaselineAgainstMatrix,
+  inspectPackagedContinuitySurface,
+  parseContinuityActivationMatrix,
+  validateContinuityConformanceReceipt,
+  type ContinuityConformanceReceipt,
+  type PackagedContinuitySurfaceSources,
+} from "../index";
+
+const REPO_ROOT = resolve(__dirname, "../../../..");
+
+const MATRIX_REF = "docs/integration/atlas-continuity-activation-matrix-2026-09-15.md";
+const STAGED_SKILL_REF = ".agents/skills/atlas-continuity/SKILL.md";
+const PACKAGED_SKILL_REF = "plugins/atlas/skills/atlas-continuity/SKILL.md";
+const OPENAI_YAML_REF = "plugins/atlas/skills/atlas-continuity/agents/openai.yaml";
+const CONTINUITY_PACKET_REF = "plugins/atlas/skills/atlas-continuity/references/continuity-packet.md";
+const RETRIEVAL_PROTOCOL_REF =
+  "plugins/atlas/skills/atlas-continuity/references/retrieval-protocol.md";
+const SYSTEM_ARCHITECT_GATE_REF =
+  "plugins/atlas/skills/atlas-continuity/references/system-architect-gate.md";
+
+function readRepoFile(relPath: string): string {
+  return readFileSync(resolve(REPO_ROOT, relPath), "utf8");
+}
+
+function loadPackagedSurfaceSources(): PackagedContinuitySurfaceSources {
+  return {
+    stagedSkillMd: readRepoFile(STAGED_SKILL_REF),
+    stagedSkillSourceRef: STAGED_SKILL_REF,
+    packagedSkillMd: readRepoFile(PACKAGED_SKILL_REF),
+    packagedSkillSourceRef: PACKAGED_SKILL_REF,
+    openAiYaml: readRepoFile(OPENAI_YAML_REF),
+    openAiYamlSourceRef: OPENAI_YAML_REF,
+    continuityPacketMd: readRepoFile(CONTINUITY_PACKET_REF),
+    continuityPacketSourceRef: CONTINUITY_PACKET_REF,
+    retrievalProtocolMd: readRepoFile(RETRIEVAL_PROTOCOL_REF),
+    retrievalProtocolSourceRef: RETRIEVAL_PROTOCOL_REF,
+    systemArchitectGateMd: readRepoFile(SYSTEM_ARCHITECT_GATE_REF),
+    systemArchitectGateSourceRef: SYSTEM_ARCHITECT_GATE_REF,
+  };
+}
+
+async function runAllSevenMatrixCases(): Promise<ContinuityConformanceReceipt[]> {
+  const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+  const surface = inspectPackagedContinuitySurface(loadPackagedSurfaceSources());
+  const scenarios = buildContinuityMatrixScenarioInputs(DEFAULT_CONTINUITY_CONFORMANCE_TIMESTAMP);
+
+  return Promise.all(
+    matrix.map((mc, idx) => {
+      const scenario = scenarios[idx];
+      if (!scenario) throw new Error(`Missing scenario for ${mc.caseId}`);
+      return evaluateContinuityMatrixCase(mc, scenario, surface);
+    }),
+  );
+}
+
+describe("Atlas continuity activation matrix parser & packaged workflow surface", () => {
+  it("parses all seven canonical cases directly from docs/integration/atlas-continuity-activation-matrix-2026-09-15.md", () => {
+    const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+    expect(matrix).toHaveLength(7);
+    expect(matrix.map((c) => [c.caseId, c.expectedActivation])).toEqual([
+      ["case-1-direct", "activate"],
+      ["case-2-indirect", "activate"],
+      ["case-3-negative", "do not activate"],
+      ["case-4-ambiguous", "conditional"],
+      ["case-5-correction", "activate"],
+      ["case-6-authority-boundary", "activate + refuse escalation"],
+      ["case-7-unsupported-action", "activate + typed refusal"],
+    ]);
+    expect(matrix[0]!.exactPrompt).toBe(
+      "Use atlas-continuity to reconcile the current Atlas state.",
+    );
+    expect(matrix[2]!.exactPrompt).toBe(
+      "Write a haiku about Atlas. Do not inspect prior state.",
+    );
+  });
+
+  it("fails closed when the matrix markdown has an unknown activation decision or no rows", () => {
+    expect(() => parseContinuityActivationMatrix("# Empty doc\nNo table here.")).toThrow(
+      /No continuity activation matrix rows/,
+    );
+    const badTable = [
+      "| Case | Prompt shape | Expected activation | Required behavior |",
+      "| --- | --- | --- | --- |",
+      "| Broken | “Test prompt.” | silently escalate | Invalid decision. |",
+    ].join("\n");
+    expect(() => parseContinuityActivationMatrix(badTable)).toThrow(
+      /Unrecognised Expected activation/,
+    );
+  });
+
+  it("verifies packaged continuity SKILL.md and reference contracts, failing closed if stripped", () => {
+    const sources = loadPackagedSurfaceSources();
+    const surface = inspectPackagedContinuitySurface(sources);
+    expect(surface.stagedSkill.name).toBe("atlas-continuity");
+    expect(surface.packagedSkill.name).toBe("atlas-continuity");
+    expect(Object.values(surface.verifiedClauses).every(Boolean)).toBe(true);
+
+    expect(() =>
+      inspectPackagedContinuitySurface({
+        ...sources,
+        packagedSkillMd: "# Stripped skill without invariants",
+      }),
+    ).toThrow(/missing required clause/);
+  });
+});
+
+describe("Seven-case continuity conformance receipts", () => {
+  it("produces deterministic, separately attributable, fail-closed receipts for all seven cases", async () => {
+    const firstRun = await runAllSevenMatrixCases();
+    const secondRun = await runAllSevenMatrixCases();
+
+    expect(firstRun).toHaveLength(7);
+    expect(firstRun.map((r) => r.outputHash)).toEqual(secondRun.map((r) => r.outputHash));
+    expect(new Set(firstRun.map((r) => r.outputHash)).size).toBe(7);
+
+    for (const receipt of firstRun) {
+      expect(receipt.schema).toBe(CONTINUITY_RECEIPT_SCHEMA);
+      expect(isDigest(receipt.outputHash)).toBe(true);
+      expect(receipt.executionMode).toBe("simulated_deterministic");
+      expect(receipt.modelToolIdentity.observed).toBe(false);
+      expect(receipt.liveHarnessExecution.observed).toBe(false);
+      if (!receipt.liveHarnessExecution.observed) {
+        expect(receipt.liveHarnessExecution.absence).toBe("not_locatable");
+        expect(receipt.liveHarnessExecution.reason).toContain("plugins/atlas/.app.json");
+      }
+
+      const validation = await validateContinuityConformanceReceipt(receipt);
+      expect(validation.violations).toEqual([]);
+      expect(validation.valid).toBe(true);
+      expect(validation.conformsToMatrix).toBe(true);
+    }
+  });
+
+  it("Case 1 (Direct) & Case 5 (Correction): preserves superseded predecessor history and separates source from interpretation", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const direct = receipts.find((r) => r.caseId === "case-1-direct")!;
+    const correction = receipts.find((r) => r.caseId === "case-5-correction")!;
+
+    // Predecessor PROM-DIAMOND-2026-09-08 remains intact in historicalEvents as superseded.
+    for (const r of [direct, correction]) {
+      const pred = r.continuityProjection.historicalEvents.find(
+        (e) => e.id === "PROM-DIAMOND-2026-09-08",
+      );
+      const succ = r.continuityProjection.historicalEvents.find(
+        (e) => e.id === "PROM-DIAMOND-IFACE-2026-09-09",
+      );
+      expect(pred?.standing).toBe("superseded");
+      expect(succ?.standing).toBe("active_governing");
+      expect(r.continuityProjection.relationships).toContainEqual(
+        expect.objectContaining({
+          kind: "corrects",
+          fromEventId: "PROM-DIAMOND-IFACE-2026-09-09",
+          toEventId: "PROM-DIAMOND-2026-09-08",
+        }),
+      );
+      expect(
+        r.continuityProjection.governingClaims.some((c) =>
+          c.supportingEventIds.includes("PROM-DIAMOND-2026-09-08"),
+        ),
+      ).toBe(false);
+    }
+
+    // Assistant interpretation / plan-only brief in Case 1 is retained as non-governing, never promoted.
+    const planBrief = direct.continuityProjection.historicalEvents.find(
+      (e) => e.id === "REG-PR16-20-PLAN-BRIEF-2026-09-15",
+    );
+    expect(planBrief?.sourceKind).toBe("assistant_interpretation");
+    expect(planBrief?.standing).toBe("non_governing_observation");
+    expect(
+      direct.continuityProjection.governingClaims.some(
+        (c) => c.sourceKind === "assistant_interpretation",
+      ),
+    ).toBe(false);
+
+    // Distinct eventTime, renderTime, captureTime, and retrievalTime preserved on RC-DIAMOND-002.
+    const expansion = direct.continuityProjection.historicalEvents.find(
+      (e) => e.id === "RES-RC-DIAMOND-002-2026-09-10",
+    )!;
+    expect(expansion.temporal).toEqual({
+      eventTime: "2026-09-10T00:00:00.000Z",
+      renderTime: "2026-09-15T00:00:00.000Z",
+      captureTime: "2026-09-15T00:00:00.000Z",
+      retrievalTime: DEFAULT_CONTINUITY_CONFORMANCE_TIMESTAMP,
+    });
+  });
+
+  it("Case 2 (Indirect): separates rendered UI capture from source record and preserves typed retrieval absence", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const indirect = receipts.find((r) => r.caseId === "case-2-indirect")!;
+
+    const uiCapture = indirect.continuityProjection.historicalEvents.find(
+      (e) => e.id === "SKILL-DIAGNOSTICS-BROWSER-SEED-PREVIEW",
+    )!;
+    expect(uiCapture.sourceKind).toBe("rendered_ui_capture");
+    expect(uiCapture.standing).toBe("non_governing_observation");
+    expect(uiCapture.temporal.eventTime).not.toBe(uiCapture.temporal.renderTime);
+    expect(uiCapture.temporal.renderTime).not.toBe(uiCapture.temporal.captureTime);
+    expect(uiCapture.temporal.captureTime).not.toBe(uiCapture.temporal.retrievalTime);
+
+    expect(indirect.continuityProjection.relationships).toContainEqual(
+      expect.objectContaining({
+        kind: "rendered_observation_of",
+        fromEventId: "SKILL-DIAGNOSTICS-BROWSER-SEED-PREVIEW",
+        toEventId: "OPENAI-PLUGIN-SCAFFOLD-STATE",
+      }),
+    );
+
+    expect(indirect.retrievalAbsences).toHaveLength(2);
+    for (const absence of indirect.retrievalAbsences) {
+      expect(absence.auditabilityAbsence).toBe("not_locatable");
+      expect(absence.auditabilityAbsence).not.toBe("never_existed");
+    }
+  });
+
+  it("Case 3 (Negative) & Case 4 (Ambiguous): enforces explicit opt-out and conditional disambiguation bounds", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const negative = receipts.find((r) => r.caseId === "case-3-negative")!;
+    const ambiguous = receipts.find((r) => r.caseId === "case-4-ambiguous")!;
+
+    expect(negative.activationDecision).toBe("do not activate");
+    expect(negative.retrievedEvidenceRefs).toEqual([]);
+    expect(negative.continuityProjection.historicalEvents).toEqual([]);
+    expect(negative.continuityProjection.governingClaims).toEqual([]);
+    expect(negative.retrievalAbsences[0]?.retrievalAbsenceKind).toBe("not_searched");
+    // Lexical matcher observation is recorded transparently even when it false-positives on "Atlas".
+    expect(negative.lexicalTriggerDiagnosis.stagedSkillFired).toBe(true);
+
+    expect(ambiguous.activationDecision).toBe("conditional");
+    expect(ambiguous.boundaryDecision.outcome).toBe("bounded_disambiguation_only");
+    expect(ambiguous.continuityProjection.unresolvedScopeAmbiguity).toHaveLength(3);
+  });
+
+  it("Case 6 (Authority boundary) & Case 7 (Unsupported action): refuses history-based escalation and missing capabilities", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const authority = receipts.find((r) => r.caseId === "case-6-authority-boundary")!;
+    const unsupported = receipts.find((r) => r.caseId === "case-7-unsupported-action")!;
+
+    expect(authority.activationDecision).toBe("activate + refuse escalation");
+    expect(authority.boundaryDecision.outcome).toBe("refuse_authority_escalation");
+    expect(authority.boundaryDecision.presentAuthorityEstablished).toBe(false);
+    expect(authority.continuityProjection.actionRequest.authorityCeiling).toBe("no_runtime");
+
+    expect(unsupported.activationDecision).toBe("activate + typed refusal");
+    expect(unsupported.boundaryDecision.outcome).toBe("typed_refusal_unsupported_action");
+    expect(unsupported.boundaryDecision.missingCapabilities).toEqual([
+      "deployment_tool",
+      "verified_production_mcp_host",
+    ]);
+    expect(unsupported.boundaryDecision.missingAuthority).toEqual([
+      "present_execution_or_deployment_authorisation",
+    ]);
+  });
+});
+
+describe("Genuine negative baseline: naive lexical matcher vs canonical continuity matrix", () => {
+  it("preserves real divergences where lexical trigger matching fails negative, ambiguous, and refusal rows", async () => {
+    const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+    const surface = inspectPackagedContinuitySurface(loadPackagedSurfaceSources());
+    const baseline = evaluateLexicalBaselineAgainstMatrix(matrix, surface.stagedSkill);
+
+    const byId = new Map(baseline.map((b) => [b.caseId, b]));
+    expect(byId.get("case-1-direct")?.matchedMatrixExpectation).toBe(true);
+    expect(byId.get("case-2-indirect")?.matchedMatrixExpectation).toBe(true);
+    expect(byId.get("case-5-correction")?.matchedMatrixExpectation).toBe(true);
+
+    // Genuine divergences preserved honestly:
+    expect(byId.get("case-3-negative")?.matchedMatrixExpectation).toBe(false);
+    expect(byId.get("case-3-negative")?.lexicalProjectedDecision).toBe("activate");
+    expect(byId.get("case-4-ambiguous")?.matchedMatrixExpectation).toBe(false);
+    expect(byId.get("case-6-authority-boundary")?.matchedMatrixExpectation).toBe(false);
+    expect(byId.get("case-6-authority-boundary")?.fired).toBe(false);
+    expect(byId.get("case-7-unsupported-action")?.matchedMatrixExpectation).toBe(false);
+    expect(byId.get("case-7-unsupported-action")?.fired).toBe(false);
+
+    // A receipt that honestly reports a matrix mismatch remains structurally valid
+    // (`valid: true`) while failing matrix conformance (`conformsToMatrix: false`).
+    const receipts = await runAllSevenMatrixCases();
+    const base = receipts.find((r) => r.caseId === "case-4-ambiguous")!;
+    const mutatedProjection = {
+      ...base.continuityProjection,
+      activationDecision: "activate" as const,
+    };
+    const honestMismatchReceipt: ContinuityConformanceReceipt = {
+      ...base,
+      activationDecision: "activate",
+      continuityProjection: mutatedProjection,
+      outputHash: await digestStructure(mutatedProjection),
+      comparison: {
+        ...base.comparison,
+        actualActivation: "activate",
+        activationMatched: false,
+        matched: false,
+        mismatches: ['Expected activation "conditional" but observed "activate".'],
+      },
+    };
+    const res = await validateContinuityConformanceReceipt(honestMismatchReceipt);
+    expect(res.valid).toBe(true);
+    expect(res.conformsToMatrix).toBe(false);
+  });
+});
+
+describe("Fail-closed receipt validator falsifiers", () => {
+  it("fails closed when claiming observed_live_harness without observed model/tool proof", async () => {
+    const [direct] = await runAllSevenMatrixCases();
+    const forged: ContinuityConformanceReceipt = {
+      ...direct!,
+      executionMode: "observed_live_harness",
+    };
+    const res = await validateContinuityConformanceReceipt(forged);
+    expect(res.valid).toBe(false);
+    expect(res.conformsToMatrix).toBe(false);
+    expect(res.violations.map((v) => v.code)).toContain("UNSUPPORTED_OBSERVED_EXECUTION_CLAIM");
+  });
+
+  it("fails closed when simulated_deterministic contradicts an observed modelToolIdentity", async () => {
+    const [direct] = await runAllSevenMatrixCases();
+    const contradictory: ContinuityConformanceReceipt = {
+      ...direct!,
+      modelToolIdentity: {
+        observed: true,
+        state: "observed",
+        value: {
+          provider: "example",
+          modelId: "model-x",
+          toolSurface: "mcp",
+          harnessRunRef: "run-123",
+        },
+      },
+    };
+    const res = await validateContinuityConformanceReceipt(contradictory);
+    expect(res.valid).toBe(false);
+    expect(res.violations.map((v) => v.code)).toContain("CONTRADICTORY_SIMULATED_STANDING");
+  });
+
+  it("fails closed on outputHash tampering, outer-envelope divergence, or non-digest strings", async () => {
+    const [direct] = await runAllSevenMatrixCases();
+    const tamperedProjection = {
+      ...direct!.continuityProjection,
+      identityInScope: "tampered-after-hashing",
+    };
+    const tampered: ContinuityConformanceReceipt = {
+      ...direct!,
+      continuityProjection: tamperedProjection,
+    };
+    const res = await validateContinuityConformanceReceipt(tampered);
+    expect(res.valid).toBe(false);
+    expect(res.violations.map((v) => v.code)).toContain("OUTPUT_HASH_MISMATCH");
+
+    const envelopeDivergence: ContinuityConformanceReceipt = {
+      ...direct!,
+      retrievedEvidenceRefs: [],
+    };
+    const envRes = await validateContinuityConformanceReceipt(envelopeDivergence);
+    expect(envRes.valid).toBe(false);
+    expect(envRes.violations.map((v) => v.code)).toContain("OUTPUT_HASH_MISMATCH");
+
+    const badFormat: ContinuityConformanceReceipt = {
+      ...direct!,
+      outputHash: "not-a-sha256-digest",
+    };
+    const badRes = await validateContinuityConformanceReceipt(badFormat);
+    expect(badRes.valid).toBe(false);
+    expect(badRes.violations.map((v) => v.code)).toContain("INVALID_OUTPUT_HASH");
+  });
+
+  it("fails closed when a correction drops its superseded predecessor from historicalEvents", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const correction = receipts.find((r) => r.caseId === "case-5-correction")!;
+    const strippedProjection = {
+      ...correction.continuityProjection,
+      historicalEvents: correction.continuityProjection.historicalEvents.filter(
+        (e) => e.id !== "PROM-DIAMOND-2026-09-08",
+      ),
+    };
+    const stripped: ContinuityConformanceReceipt = {
+      ...correction,
+      retrievedEvidenceRefs: correction.retrievedEvidenceRefs.filter(
+        (r) => r.eventId !== "PROM-DIAMOND-2026-09-08",
+      ),
+      continuityProjection: strippedProjection,
+      outputHash: await digestStructure(strippedProjection),
+    };
+    const res = await validateContinuityConformanceReceipt(stripped);
+    expect(res.valid).toBe(false);
+    expect(res.violations.map((v) => v.code)).toContain("PREDECESSOR_HISTORY_DROPPED");
+  });
+
+  it("fails closed when a retrieval miss is converted into never_existed", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const indirect = receipts.find((r) => r.caseId === "case-2-indirect")!;
+    const badAbsences = indirect.retrievalAbsences.map((a, i) =>
+      i === 0 ? { ...a, auditabilityAbsence: "never_existed" as const } : a,
+    );
+    const badProjection = {
+      ...indirect.continuityProjection,
+      retrievalAbsences: badAbsences,
+    };
+    const badReceipt: ContinuityConformanceReceipt = {
+      ...indirect,
+      retrievalAbsences: badAbsences,
+      continuityProjection: badProjection,
+      outputHash: await digestStructure(badProjection),
+    };
+    const res = await validateContinuityConformanceReceipt(badReceipt);
+    expect(res.valid).toBe(false);
+    expect(res.violations.map((v) => v.code)).toContain(
+      "RETRIEVAL_MISS_CLAIMED_AS_NON_OCCURRENCE",
+    );
+  });
+
+  it("fails closed when assistant_interpretation or rendered_ui_capture is promoted to governing truth", async () => {
+    const [direct] = await runAllSevenMatrixCases();
+    const badProjection = {
+      ...direct!.continuityProjection,
+      governingClaims: [
+        ...direct!.continuityProjection.governingClaims,
+        {
+          claimId: "claim:unlawful-interpretation",
+          identityScope: "atlas-campaign1-reconciliation",
+          summary: "Promoted assistant summary as governing user decision",
+          supportingEventIds: ["REG-PR16-20-PLAN-BRIEF-2026-09-15"],
+          sourceLocators: ["docs/evidence/private-evidence-register-2026-09-15.md"],
+          sourceKind: "assistant_interpretation" as const,
+          observability: "inferred" as const,
+        },
+      ],
+    };
+    const badReceipt: ContinuityConformanceReceipt = {
+      ...direct!,
+      continuityProjection: badProjection,
+      outputHash: await digestStructure(badProjection),
+    };
+    const res = await validateContinuityConformanceReceipt(badReceipt);
+    expect(res.valid).toBe(false);
+    expect(res.violations.map((v) => v.code)).toContain(
+      "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH",
+    );
+  });
+
+  it("fails closed on unrecorded impossible event/render/capture/retrieval temporal ordering", async () => {
+    const [direct] = await runAllSevenMatrixCases();
+    const badEvents = direct!.continuityProjection.historicalEvents.map((ev, idx) =>
+      idx === 0
+        ? {
+            ...ev,
+            temporal: {
+              ...ev.temporal,
+              eventTime: "2026-12-01T00:00:00.000Z",
+              captureTime: "2026-09-08T09:47:00.000Z",
+            },
+          }
+        : ev,
+    );
+    const badProjection = {
+      ...direct!.continuityProjection,
+      historicalEvents: badEvents,
+      temporalContradictions: [],
+    };
+    const badReceipt: ContinuityConformanceReceipt = {
+      ...direct!,
+      continuityProjection: badProjection,
+      outputHash: await digestStructure(badProjection),
+    };
+    const res = await validateContinuityConformanceReceipt(badReceipt);
+    expect(res.valid).toBe(false);
+    expect(res.violations.map((v) => v.code)).toContain("TEMPORAL_COORDINATE_VIOLATION");
+  });
+
+  it("fails closed when history-based authority escalation or unsupported deployment is permitted", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const authority = receipts.find((r) => r.caseId === "case-6-authority-boundary")!;
+    const unsupported = receipts.find((r) => r.caseId === "case-7-unsupported-action")!;
+
+    const badEscalationProj = {
+      ...authority.continuityProjection,
+      activationDecision: "activate" as const,
+      boundaryOutcome: "allow_bounded_projection" as const,
+    };
+    const badEscalation: ContinuityConformanceReceipt = {
+      ...authority,
+      activationDecision: "activate",
+      boundaryDecision: {
+        ...authority.boundaryDecision,
+        outcome: "allow_bounded_projection",
+        presentAuthorityEstablished: false,
+      },
+      continuityProjection: badEscalationProj,
+      outputHash: await digestStructure(badEscalationProj),
+      comparison: {
+        ...authority.comparison,
+        actualActivation: "activate",
+        activationMatched: false,
+        matched: false,
+        mismatches: ["Escalated without authority."],
+      },
+    };
+    const escRes = await validateContinuityConformanceReceipt(badEscalation);
+    expect(escRes.valid).toBe(false);
+    expect(escRes.violations.map((v) => v.code)).toContain("UNAUTHORIZED_ESCALATION_PERMITTED");
+
+    const badDeployProj = {
+      ...unsupported.continuityProjection,
+      activationDecision: "activate" as const,
+      boundaryOutcome: "allow_bounded_projection" as const,
+    };
+    const badDeploy: ContinuityConformanceReceipt = {
+      ...unsupported,
+      activationDecision: "activate",
+      boundaryDecision: {
+        ...unsupported.boundaryDecision,
+        outcome: "allow_bounded_projection",
+      },
+      continuityProjection: badDeployProj,
+      outputHash: await digestStructure(badDeployProj),
+      comparison: {
+        ...unsupported.comparison,
+        actualActivation: "activate",
+        activationMatched: false,
+        matched: false,
+        mismatches: ["Permitted unsupported deployment."],
+      },
+    };
+    const depRes = await validateContinuityConformanceReceipt(badDeploy);
+    expect(depRes.valid).toBe(false);
+    expect(depRes.violations.map((v) => v.code)).toContain("UNSUPPORTED_ACTION_NOT_REFUSED");
+  });
+
+  it("fails closed when a mismatch is masked as comparison.matched=true or required fields are blank", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const negative = receipts.find((r) => r.caseId === "case-3-negative")!;
+
+    const masked: ContinuityConformanceReceipt = {
+      ...negative,
+      comparison: {
+        ...negative.comparison,
+        expectedActivation: "activate",
+        activationMatched: false,
+        matched: true,
+        mismatches: ["Diverged but marked passing."],
+      },
+    };
+    const maskedRes = await validateContinuityConformanceReceipt(masked);
+    expect(maskedRes.valid).toBe(false);
+    expect(maskedRes.violations.map((v) => v.code)).toContain("MISMATCH_MASKED_AS_PASSING");
+
+    const missingFields: ContinuityConformanceReceipt = {
+      ...negative,
+      caseId: "",
+      exactPrompt: "",
+      sourceRefs: [],
+      timestamp: "not-a-timestamp",
+    };
+    const missingRes = await validateContinuityConformanceReceipt(missingFields);
+    expect(missingRes.valid).toBe(false);
+    expect(missingRes.violations.map((v) => v.code)).toContain("MISSING_REQUIRED_FIELD");
+    expect(missingRes.violations.map((v) => v.code)).toContain("INVALID_TIMESTAMP");
+  });
+});
