@@ -568,6 +568,7 @@ describe("Fail-closed receipt validator falsifiers", () => {
     );
     const receipts = await runAllSevenMatrixCases();
     expect(receipts).toHaveLength(7);
+    expect(reportMd).toContain(`\`${CONTINUITY_RECEIPT_SCHEMA}\``);
 
     for (const receipt of receipts) {
       expect(reportMd).toContain(`\`${receipt.caseId}\``);

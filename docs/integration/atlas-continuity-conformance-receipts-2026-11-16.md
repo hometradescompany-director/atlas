@@ -71,7 +71,7 @@ Per `docs/integration/atlas-continuity-activation-matrix-2026-09-15.md` and `#18
 
 ## 5. Attributable Case-by-Case Conformance Receipts
 
-Every receipt below carries schema `atlas.continuity-conformance-receipt.v1`, timestamp `2026-11-16T09:45:00.000Z`, `executionMode: "simulated_deterministic"`, and honest unobserved live-harness markers:
+Every receipt below carries schema `AtlasContinuityConformanceReceipt/v1`, timestamp `2026-11-16T09:45:00.000Z`, `executionMode: "simulated_deterministic"`, and honest unobserved live-harness markers:
 
 - **`modelToolIdentity` (all 7 cases):** `{ observed: false, state: "unobserved", absence: "not_locatable", reason: "No authorized live ChatGPT/Codex/MCP execution harness is connected in offline Node/Vitest CI (\`plugins/atlas/.app.json\` has no wired \`plugin_asdk_app...\` connection per \`plugins/atlas/OPENAI-REGISTRATION.md\`, and issue #185 prohibits paid API calls or new key setup)." }`
 - **`liveHarnessExecution` (all 7 cases):** `{ observed: false, state: "unobserved", absence: "not_locatable", reason: "No authorized live ChatGPT/Codex/MCP execution harness is connected in offline Node/Vitest CI (\`plugins/atlas/.app.json\` has no wired \`plugin_asdk_app...\` connection per \`plugins/atlas/OPENAI-REGISTRATION.md\`, and issue #185 prohibits paid API calls or new key setup)." }`
