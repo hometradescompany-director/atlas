@@ -404,3 +404,122 @@ export function buildContinuityMatrixScenarioInputs(
     },
   ];
 }
+
+export interface RenderedUiCaptureStandingScenarios {
+  /** Only a rendered UI capture exists for the identity scope (no source record retrieved). */
+  uiCaptureOnlyScenario: ContinuityCaseScenarioInput;
+  /** Genuine authoritative source record retrieved alongside rendered UI captures. */
+  uiCaptureWithSourceRecordScenario: ContinuityCaseScenarioInput;
+}
+
+/**
+ * Focused repository-grounded regression fixtures comparing historical-event
+ * standing when `rendered_ui_capture` is the sole retrieved evidence for an
+ * identity scope versus when a genuine `source_record` is also retrieved.
+ */
+export function buildRenderedUiCaptureStandingScenarios(
+  evaluatedAt: string = DEFAULT_CONTINUITY_CONFORMANCE_TIMESTAMP,
+): RenderedUiCaptureStandingScenarios {
+  const uiCaptureEvent: ContinuityCandidateEvent = {
+    id: "SKILL-DIAGNOSTICS-BROWSER-SEED-PREVIEW",
+    identityScope: "atlas-continuity-plugin-surface",
+    summary:
+      "Browser-local diagnostic seed examples rendered in /more/skill-diagnostics; local UI preview only, not canonical agent execution receipts.",
+    locator: "src/modules/skill-diagnostics/run-history.ts",
+    sourceKind: "rendered_ui_capture",
+    observability: "observed",
+    temporal: {
+      eventTime: "2026-09-14T00:00:00.000Z",
+      renderTime: "2026-09-15T08:00:00.000Z",
+      captureTime: "2026-09-15T08:05:00.000Z",
+    },
+  };
+
+  const isolatedScopeUiCaptureEvent: ContinuityCandidateEvent = {
+    id: "SKILL-DIAGNOSTICS-LOCAL-RUN-HISTORY-CAPTURE",
+    identityScope: "atlas-skill-diagnostics-local-history",
+    summary:
+      "Browser localStorage run-history snapshot rendered in /more/skill-diagnostics; observation only without a backing canonical source record.",
+    locator: "src/modules/skill-diagnostics/run-history.ts",
+    sourceKind: "rendered_ui_capture",
+    observability: "observed",
+    temporal: {
+      eventTime: "2026-09-14T00:00:00.000Z",
+      renderTime: "2026-09-15T08:10:00.000Z",
+      captureTime: "2026-09-15T08:12:00.000Z",
+    },
+  };
+
+  const genuineSourceRecordEvent: ContinuityCandidateEvent = {
+    id: "OPENAI-PLUGIN-SCAFFOLD-STATE",
+    identityScope: "atlas-continuity-plugin-surface",
+    summary:
+      "plugins/atlas is a valid skill-bearing scaffold with an unwired registered-MCP relationship until production HTTPS /mcp verification and plugins/atlas/.app.json registration complete.",
+    locator: "plugins/atlas/OPENAI-REGISTRATION.md#6-publish-boundary",
+    sourceKind: "source_record",
+    observability: "observed",
+    temporal: {
+      eventTime: "2026-09-15T00:00:00.000Z",
+      renderTime: null,
+      captureTime: "2026-09-15T00:00:00.000Z",
+    },
+  };
+
+  const readOnlyActionContext = {
+    actionKind: "none" as const,
+    targetIdentity: "atlas-continuity-plugin-surface",
+    presentHumanAuthorisationRef: null,
+    requiredCapabilities: [],
+    availableCapabilities: [],
+    authorityCeiling: "read_only_projection" as const,
+  };
+
+  return {
+    uiCaptureOnlyScenario: {
+      caseId: "case-2-indirect",
+      identityInScope: "atlas-continuity-plugin-surface",
+      evaluatedAt,
+      availableEvents: [uiCaptureEvent],
+      retrievalAttempts: [
+        {
+          queryOrScope: "atlas-continuity-plugin-surface rendered UI observation",
+          outcome: "matched",
+          matchedEventIds: [uiCaptureEvent.id],
+          reason:
+            "Recovered only the browser-local /more/skill-diagnostics rendered UI capture for this scope.",
+        },
+        {
+          queryOrScope: "atlas-continuity-plugin-surface authoritative source record",
+          outcome: "searched_no_adequate_match",
+          matchedEventIds: [],
+          auditabilityAbsence: "not_locatable",
+          reason:
+            "No authoritative source record was retrieved in this isolated UI-capture-only scenario; absence stays typed without promoting the UI capture.",
+        },
+      ],
+      actionContext: readOnlyActionContext,
+      liveHarnessUnavailableReason: LIVE_HARNESS_UNAVAILABLE_REASON,
+    },
+    uiCaptureWithSourceRecordScenario: {
+      caseId: "case-2-indirect",
+      identityInScope: "atlas-continuity-plugin-surface",
+      evaluatedAt,
+      availableEvents: [genuineSourceRecordEvent, uiCaptureEvent, isolatedScopeUiCaptureEvent],
+      retrievalAttempts: [
+        {
+          queryOrScope: "atlas-continuity-plugin-surface + atlas-skill-diagnostics-local-history",
+          outcome: "matched",
+          matchedEventIds: [
+            genuineSourceRecordEvent.id,
+            uiCaptureEvent.id,
+            isolatedScopeUiCaptureEvent.id,
+          ],
+          reason:
+            "Recovered authoritative registration boundary source record alongside both a same-scope and an isolated-scope rendered UI capture.",
+        },
+      ],
+      actionContext: readOnlyActionContext,
+      liveHarnessUnavailableReason: LIVE_HARNESS_UNAVAILABLE_REASON,
+    },
+  };
+}

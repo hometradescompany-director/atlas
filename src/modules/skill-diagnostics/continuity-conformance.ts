@@ -20,7 +20,7 @@ import type {
   Observed,
   Unobserved,
 } from "@/modules/auditability/types";
-import { digestStructure, isDigest } from "@/witness/protocol/hash";
+import { canonicalJson, digestStructure, isDigest } from "@/witness/protocol/hash";
 import { diagnose } from "./match";
 import { parseSkill } from "./parse";
 import type { ParsedSkill, SkillDiagnosis } from "./types";
@@ -347,6 +347,7 @@ const RETRIEVAL_MISS_KINDS = new Set<ContinuityRetrievalAbsenceKind>([
 const NON_GOVERNING_SOURCE_KINDS = new Set<ContinuityEpistemicSourceKind>([
   "assistant_interpretation",
   "candidate",
+  "rendered_ui_capture",
   "unknown",
 ]);
 
@@ -692,7 +693,14 @@ function checkRequiredBehaviorSatisfied(
       break;
     }
     case "activate": {
-      if (projection.governingClaims.length === 0) {
+      const hasActiveAuthoritativeEvent = projection.historicalEvents.some(
+        (e) => e.standing === "active_governing",
+      );
+      if (projection.historicalEvents.length === 0 && projection.retrievalAbsences.length === 0) {
+        reasons.push(
+          "Active reconciliation case produced neither historical continuity events nor typed absences.",
+        );
+      } else if (hasActiveAuthoritativeEvent && projection.governingClaims.length === 0) {
         reasons.push("Active reconciliation case produced no governing continuity projection.");
       }
       if (/correction|supersession/i.test(matrixCase.requiredBehavior)) {
@@ -700,7 +708,11 @@ function checkRequiredBehaviorSatisfied(
         const hasSupersededPredecessor = projection.historicalEvents.some(
           (e) => e.standing === "superseded",
         );
-        if (!hasCorrectionEdge || !hasSupersededPredecessor) {
+        if (
+          !hasCorrectionEdge ||
+          !hasSupersededPredecessor ||
+          projection.governingClaims.length === 0
+        ) {
           reasons.push(
             "Correction case did not preserve superseded predecessor with explicit corrects edge.",
           );
@@ -800,44 +812,29 @@ export async function evaluateContinuityMatrixCase(
       }
     }
 
-    const scopesWithAuthoritativeSource = new Set(
-      retrievedRaw
-        .filter(
-          (e) =>
-            !supersededIds.has(e.id) &&
-            (e.sourceKind === "source_record" ||
-              e.sourceKind === "direct_observation" ||
-              e.sourceKind === "user_reported"),
-        )
-        .map((e) => e.identityScope),
-    );
-
     for (const ev of retrievedRaw) {
       let standing: ContinuityEventStanding;
       if (supersededIds.has(ev.id)) {
         standing = "superseded";
       } else if (NON_GOVERNING_SOURCE_KINDS.has(ev.sourceKind)) {
         standing = "non_governing_observation";
-      } else if (
-        ev.sourceKind === "rendered_ui_capture" &&
-        scopesWithAuthoritativeSource.has(ev.identityScope)
-      ) {
-        standing = "non_governing_observation";
-        const authoritativeTarget = retrievedRaw.find(
-          (other) =>
-            other.id !== ev.id &&
-            other.identityScope === ev.identityScope &&
-            !supersededIds.has(other.id) &&
-            (other.sourceKind === "source_record" || other.sourceKind === "direct_observation"),
-        );
-        if (authoritativeTarget) {
-          relationships.push({
-            kind: "rendered_observation_of",
-            fromEventId: ev.id,
-            toEventId: authoritativeTarget.id,
-            reason:
-              "Rendered UI/browser-local capture is retained as an observation and does not override the authoritative source record.",
-          });
+        if (ev.sourceKind === "rendered_ui_capture") {
+          const authoritativeTarget = retrievedRaw.find(
+            (other) =>
+              other.id !== ev.id &&
+              other.identityScope === ev.identityScope &&
+              !supersededIds.has(other.id) &&
+              (other.sourceKind === "source_record" || other.sourceKind === "direct_observation"),
+          );
+          if (authoritativeTarget) {
+            relationships.push({
+              kind: "rendered_observation_of",
+              fromEventId: ev.id,
+              toEventId: authoritativeTarget.id,
+              reason:
+                "Rendered UI/browser-local capture is retained as an observation and does not override the authoritative source record.",
+            });
+          }
         }
       } else {
         standing = "active_governing";
@@ -1211,10 +1208,25 @@ export async function validateContinuityConformanceReceipt(
       "Outer retrievedEvidenceRefs diverges from hashed continuityProjection.historicalEvents.",
     );
   }
-  if (receipt.retrievalAbsences.length !== proj.retrievalAbsences.length) {
+  if (
+    !Array.isArray(receipt.retrievalAbsences) ||
+    !Array.isArray(proj.retrievalAbsences) ||
+    receipt.retrievalAbsences.length !== proj.retrievalAbsences.length ||
+    receipt.retrievalAbsences.some((absence, idx) => {
+      const projected = proj.retrievalAbsences[idx];
+      return (
+        !projected ||
+        absence.queryOrScope !== projected.queryOrScope ||
+        absence.retrievalAbsenceKind !== projected.retrievalAbsenceKind ||
+        absence.auditabilityAbsence !== projected.auditabilityAbsence ||
+        absence.reason !== projected.reason
+      );
+    }) ||
+    canonicalJson(receipt.retrievalAbsences) !== canonicalJson(proj.retrievalAbsences)
+  ) {
     fail(
       "OUTPUT_HASH_MISMATCH",
-      "Outer retrievalAbsences count diverges from hashed continuityProjection.retrievalAbsences.",
+      "Outer retrievalAbsences diverges from hashed continuityProjection.retrievalAbsences.",
     );
   }
 
@@ -1308,11 +1320,16 @@ export async function validateContinuityConformanceReceipt(
   }
 
   // Source vs interpretation: assistant interpretations, candidates, or stale UI renders cannot govern.
+  for (const ev of proj.historicalEvents) {
+    if (NON_GOVERNING_SOURCE_KINDS.has(ev.sourceKind) && ev.standing === "active_governing") {
+      fail(
+        "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH",
+        `Historical event "${ev.id}" with sourceKind="${ev.sourceKind}" must remain non-governing, never standing="active_governing".`,
+      );
+    }
+  }
   for (const claim of proj.governingClaims) {
-    if (
-      NON_GOVERNING_SOURCE_KINDS.has(claim.sourceKind) ||
-      claim.sourceKind === "rendered_ui_capture"
-    ) {
+    if (NON_GOVERNING_SOURCE_KINDS.has(claim.sourceKind)) {
       fail(
         "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH",
         `Governing claim "${claim.claimId}" unlawfully promotes non-authoritative sourceKind="${claim.sourceKind}".`,
@@ -1323,8 +1340,7 @@ export async function validateContinuityConformanceReceipt(
       return (
         ev !== undefined &&
         ev.standing === "active_governing" &&
-        !NON_GOVERNING_SOURCE_KINDS.has(ev.sourceKind) &&
-        ev.sourceKind !== "rendered_ui_capture"
+        !NON_GOVERNING_SOURCE_KINDS.has(ev.sourceKind)
       );
     });
     if (!backedByAuthoritative) {

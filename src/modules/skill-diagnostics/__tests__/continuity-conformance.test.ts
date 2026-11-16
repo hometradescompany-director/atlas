@@ -6,6 +6,7 @@ import {
   CONTINUITY_RECEIPT_SCHEMA,
   DEFAULT_CONTINUITY_CONFORMANCE_TIMESTAMP,
   buildContinuityMatrixScenarioInputs,
+  buildRenderedUiCaptureStandingScenarios,
   evaluateContinuityMatrixCase,
   evaluateLexicalBaselineAgainstMatrix,
   inspectPackagedContinuitySurface,
@@ -220,6 +221,87 @@ describe("Seven-case continuity conformance receipts", () => {
     }
   });
 
+  it("never promotes rendered_ui_capture to governing truth in UI-capture-only scopes, while allowing genuine source_record to govern", async () => {
+    const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+    const indirectSpec = matrix.find((c) => c.caseId === "case-2-indirect")!;
+    const surface = inspectPackagedContinuitySurface(loadPackagedSurfaceSources());
+    const { uiCaptureOnlyScenario, uiCaptureWithSourceRecordScenario } =
+      buildRenderedUiCaptureStandingScenarios(DEFAULT_CONTINUITY_CONFORMANCE_TIMESTAMP);
+
+    // 1. UI-capture-only case: no source record exists in scope (or anywhere in the scenario).
+    const uiOnlyReceipt = await evaluateContinuityMatrixCase(
+      indirectSpec,
+      uiCaptureOnlyScenario,
+      surface,
+    );
+    const uiOnlyValidation = await validateContinuityConformanceReceipt(uiOnlyReceipt);
+    expect(uiOnlyValidation.violations).toEqual([]);
+    expect(uiOnlyValidation.valid).toBe(true);
+    expect(uiOnlyValidation.conformsToMatrix).toBe(true);
+
+    expect(uiOnlyReceipt.continuityProjection.governingClaims).toEqual([]);
+    expect(uiOnlyReceipt.continuityProjection.relationships).toEqual([]);
+    expect(uiOnlyReceipt.continuityProjection.historicalEvents).toHaveLength(1);
+    const preservedUiEvent = uiOnlyReceipt.continuityProjection.historicalEvents[0]!;
+    expect(preservedUiEvent.id).toBe("SKILL-DIAGNOSTICS-BROWSER-SEED-PREVIEW");
+    expect(preservedUiEvent.sourceKind).toBe("rendered_ui_capture");
+    expect(preservedUiEvent.standing).toBe("non_governing_observation");
+    expect(preservedUiEvent.locator).toBe("src/modules/skill-diagnostics/run-history.ts");
+    expect(preservedUiEvent.temporal).toEqual({
+      eventTime: "2026-09-14T00:00:00.000Z",
+      renderTime: "2026-09-15T08:00:00.000Z",
+      captureTime: "2026-09-15T08:05:00.000Z",
+      retrievalTime: DEFAULT_CONTINUITY_CONFORMANCE_TIMESTAMP,
+    });
+    expect(uiOnlyReceipt.retrievedEvidenceRefs).toEqual([
+      {
+        eventId: "SKILL-DIAGNOSTICS-BROWSER-SEED-PREVIEW",
+        locator: "src/modules/skill-diagnostics/run-history.ts",
+        sourceKind: "rendered_ui_capture",
+        observability: "observed",
+        standing: "non_governing_observation",
+        temporal: preservedUiEvent.temporal,
+      },
+    ]);
+    expect(uiOnlyReceipt.sourceRefs).toContain("src/modules/skill-diagnostics/run-history.ts");
+
+    // 2. Genuine source_record case (+ an additional isolated UI-capture-only scope alongside it).
+    const withSourceReceipt = await evaluateContinuityMatrixCase(
+      indirectSpec,
+      uiCaptureWithSourceRecordScenario,
+      surface,
+    );
+    const withSourceValidation = await validateContinuityConformanceReceipt(withSourceReceipt);
+    expect(withSourceValidation.violations).toEqual([]);
+    expect(withSourceValidation.valid).toBe(true);
+    expect(withSourceValidation.conformsToMatrix).toBe(true);
+
+    expect(withSourceReceipt.continuityProjection.governingClaims).toEqual([
+      expect.objectContaining({
+        claimId: "claim:OPENAI-PLUGIN-SCAFFOLD-STATE",
+        identityScope: "atlas-continuity-plugin-surface",
+        sourceKind: "source_record",
+        supportingEventIds: ["OPENAI-PLUGIN-SCAFFOLD-STATE"],
+      }),
+    ]);
+
+    const sameScopeUi = withSourceReceipt.continuityProjection.historicalEvents.find(
+      (e) => e.id === "SKILL-DIAGNOSTICS-BROWSER-SEED-PREVIEW",
+    )!;
+    const isolatedScopeUi = withSourceReceipt.continuityProjection.historicalEvents.find(
+      (e) => e.id === "SKILL-DIAGNOSTICS-LOCAL-RUN-HISTORY-CAPTURE",
+    )!;
+    expect(sameScopeUi.standing).toBe("non_governing_observation");
+    expect(isolatedScopeUi.standing).toBe("non_governing_observation");
+    expect(withSourceReceipt.continuityProjection.relationships).toEqual([
+      expect.objectContaining({
+        kind: "rendered_observation_of",
+        fromEventId: "SKILL-DIAGNOSTICS-BROWSER-SEED-PREVIEW",
+        toEventId: "OPENAI-PLUGIN-SCAFFOLD-STATE",
+      }),
+    ]);
+  });
+
   it("Case 3 (Negative) & Case 4 (Ambiguous): enforces explicit opt-out and conditional disambiguation bounds", async () => {
     const receipts = await runAllSevenMatrixCases();
     const negative = receipts.find((r) => r.caseId === "case-3-negative")!;
@@ -371,6 +453,48 @@ describe("Fail-closed receipt validator falsifiers", () => {
     expect(badRes.violations.map((v) => v.code)).toContain("INVALID_OUTPUT_HASH");
   });
 
+  it("fails closed when an outer retrievalAbsences entry changes any field or order while leaving the hashed projection unchanged", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const indirect = receipts.find((r) => r.caseId === "case-2-indirect")!;
+    expect(indirect.retrievalAbsences).toHaveLength(2);
+
+    const outerMutations: ContinuityConformanceReceipt["retrievalAbsences"][] = [
+      // Changed retrievalAbsenceKind (same count = 2)
+      indirect.retrievalAbsences.map((a, idx) =>
+        idx === 0 ? { ...a, retrievalAbsenceKind: "unknown" as const } : a,
+      ),
+      // Changed auditabilityAbsence (same count = 2)
+      indirect.retrievalAbsences.map((a, idx) =>
+        idx === 0 ? { ...a, auditabilityAbsence: "unknown" as const } : a,
+      ),
+      // Changed queryOrScope (same count = 2)
+      indirect.retrievalAbsences.map((a, idx) =>
+        idx === 0 ? { ...a, queryOrScope: "tampered-outer-scope" } : a,
+      ),
+      // Changed reason (same count = 2)
+      indirect.retrievalAbsences.map((a, idx) =>
+        idx === 1 ? { ...a, reason: "Tampered outer reason not covered by outputHash." } : a,
+      ),
+      // Swapped array order (same entries, same count = 2)
+      [indirect.retrievalAbsences[1]!, indirect.retrievalAbsences[0]!],
+    ];
+
+    for (const mutatedOuterAbsences of outerMutations) {
+      const divergedReceipt: ContinuityConformanceReceipt = {
+        ...indirect,
+        retrievalAbsences: mutatedOuterAbsences,
+        // Hashed continuityProjection and outputHash intentionally left unchanged.
+      };
+      expect(divergedReceipt.retrievalAbsences).toHaveLength(
+        indirect.continuityProjection.retrievalAbsences.length,
+      );
+      const res = await validateContinuityConformanceReceipt(divergedReceipt);
+      expect(res.valid).toBe(false);
+      expect(res.conformsToMatrix).toBe(false);
+      expect(res.violations.map((v) => v.code)).toContain("OUTPUT_HASH_MISMATCH");
+    }
+  });
+
   it("fails closed when a correction drops its superseded predecessor from historicalEvents", async () => {
     const receipts = await runAllSevenMatrixCases();
     const correction = receipts.find((r) => r.caseId === "case-5-correction")!;
@@ -439,6 +563,38 @@ describe("Fail-closed receipt validator falsifiers", () => {
     const res = await validateContinuityConformanceReceipt(badReceipt);
     expect(res.valid).toBe(false);
     expect(res.violations.map((v) => v.code)).toContain(
+      "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH",
+    );
+
+    // Also fail closed if rendered_ui_capture is marked active_governing in historicalEvents,
+    // even when governingClaims is empty.
+    const receipts = await runAllSevenMatrixCases();
+    const indirect = receipts.find((r) => r.caseId === "case-2-indirect")!;
+    const badUiEvents = indirect.continuityProjection.historicalEvents.map((ev) =>
+      ev.sourceKind === "rendered_ui_capture"
+        ? { ...ev, standing: "active_governing" as const }
+        : ev,
+    );
+    const badUiProjection = {
+      ...indirect.continuityProjection,
+      historicalEvents: badUiEvents,
+    };
+    const badUiReceipt: ContinuityConformanceReceipt = {
+      ...indirect,
+      retrievedEvidenceRefs: badUiEvents.map((ev) => ({
+        eventId: ev.id,
+        locator: ev.locator,
+        sourceKind: ev.sourceKind,
+        observability: ev.observability,
+        standing: ev.standing,
+        temporal: ev.temporal,
+      })),
+      continuityProjection: badUiProjection,
+      outputHash: await digestStructure(badUiProjection),
+    };
+    const uiRes = await validateContinuityConformanceReceipt(badUiReceipt);
+    expect(uiRes.valid).toBe(false);
+    expect(uiRes.violations.map((v) => v.code)).toContain(
       "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH",
     );
   });
