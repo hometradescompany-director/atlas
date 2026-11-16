@@ -140,6 +140,35 @@ describe("Seven-case continuity conformance receipts", () => {
     }
   });
 
+  it("does not treat caller-supplied live-harness metadata as observed execution", async () => {
+    const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+    const surface = inspectPackagedContinuitySurface(loadPackagedSurfaceSources());
+    const scenario = buildContinuityMatrixScenarioInputs(
+      DEFAULT_CONTINUITY_CONFORMANCE_TIMESTAMP,
+    )[0]!;
+    const receipt = await evaluateContinuityMatrixCase(
+      matrix[0]!,
+      {
+        ...scenario,
+        liveHarness: {
+          provider: "unverified-provider",
+          modelId: "unverified-model",
+          toolSurface: "unverified-tool",
+          harnessRunRef: "caller-supplied-run",
+          verifiedAt: DEFAULT_CONTINUITY_CONFORMANCE_TIMESTAMP,
+        },
+      },
+      surface,
+    );
+
+    expect(receipt.executionMode).toBe("simulated_deterministic");
+    expect(receipt.modelToolIdentity.observed).toBe(false);
+    expect(receipt.liveHarnessExecution.observed).toBe(false);
+    const validation = await validateContinuityConformanceReceipt(receipt);
+    expect(validation.valid).toBe(true);
+    expect(validation.conformsToMatrix).toBe(true);
+  });
+
   it("Case 1 (Direct) & Case 5 (Correction): preserves superseded predecessor history and separates source from interpretation", async () => {
     const receipts = await runAllSevenMatrixCases();
     const direct = receipts.find((r) => r.caseId === "case-1-direct")!;
@@ -370,6 +399,12 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
       ...base.continuityProjection,
       activationDecision: "activate" as const,
     };
+    const supersededCount = mutatedProjection.historicalEvents.filter(
+      (event) => event.standing === "superseded",
+    ).length;
+    const nonGoverningCount = mutatedProjection.historicalEvents.filter(
+      (event) => event.standing === "non_governing_observation",
+    ).length;
     const honestMismatchReceipt: ContinuityConformanceReceipt = {
       ...base,
       activationDecision: "activate",
@@ -378,6 +413,7 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
       comparison: {
         ...base.comparison,
         actualActivation: "activate",
+        observedBehaviorSummary: `Recovered ${mutatedProjection.historicalEvents.length} historical event(s) (${supersededCount} superseded preserved, ${nonGoverningCount} non-governing observation(s) separated), ${mutatedProjection.governingClaims.length} governing claim(s), and ${mutatedProjection.retrievalAbsences.length} typed absence(s).`,
         activationMatched: false,
         matched: false,
         mismatches: ['Expected activation "conditional" but observed "activate".'],
@@ -451,6 +487,46 @@ describe("Fail-closed receipt validator falsifiers", () => {
     const badRes = await validateContinuityConformanceReceipt(badFormat);
     expect(badRes.valid).toBe(false);
     expect(badRes.violations.map((v) => v.code)).toContain("INVALID_OUTPUT_HASH");
+  });
+
+  it("fails closed when any outer evidence reference field diverges from its hashed event", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const direct = receipts.find((r) => r.caseId === "case-1-direct")!;
+    const mutateFirstRef = (
+      update: (ref: ContinuityConformanceReceipt["retrievedEvidenceRefs"][number]) => object,
+    ): ContinuityConformanceReceipt["retrievedEvidenceRefs"] =>
+      direct.retrievedEvidenceRefs.map((ref, idx) =>
+        idx === 0 ? { ...ref, ...update(ref) } : ref,
+      );
+    const outerMutations: ContinuityConformanceReceipt["retrievedEvidenceRefs"][] = [
+      mutateFirstRef(() => ({ eventId: "tampered-event-id" })),
+      mutateFirstRef(() => ({ locator: "tampered/locator.md" })),
+      mutateFirstRef(() => ({ sourceKind: "unknown" as const })),
+      mutateFirstRef(() => ({ observability: "inferred" as const })),
+      mutateFirstRef(() => ({ standing: "historical_context" as const })),
+      mutateFirstRef((ref) => ({
+        temporal: { ...ref.temporal, eventTime: "2026-01-01T00:00:00.000Z" },
+      })),
+      mutateFirstRef((ref) => ({
+        temporal: { ...ref.temporal, renderTime: "2026-01-01T00:00:00.000Z" },
+      })),
+      mutateFirstRef((ref) => ({
+        temporal: { ...ref.temporal, captureTime: "2026-01-01T00:00:00.000Z" },
+      })),
+      mutateFirstRef((ref) => ({
+        temporal: { ...ref.temporal, retrievalTime: "2026-01-01T00:00:00.000Z" },
+      })),
+    ];
+
+    for (const retrievedEvidenceRefs of outerMutations) {
+      const divergedReceipt: ContinuityConformanceReceipt = {
+        ...direct,
+        retrievedEvidenceRefs,
+      };
+      const res = await validateContinuityConformanceReceipt(divergedReceipt);
+      expect(res.valid).toBe(false);
+      expect(res.violations.map((v) => v.code)).toContain("OUTPUT_HASH_MISMATCH");
+    }
   });
 
   it("fails closed when an outer retrievalAbsences entry changes any field or order while leaving the hashed projection unchanged", async () => {
@@ -644,7 +720,7 @@ describe("Fail-closed receipt validator falsifiers", () => {
       boundaryDecision: {
         ...authority.boundaryDecision,
         outcome: "allow_bounded_projection",
-        presentAuthorityEstablished: false,
+        presentAuthorityEstablished: true,
       },
       continuityProjection: badEscalationProj,
       outputHash: await digestStructure(badEscalationProj),
@@ -671,6 +747,9 @@ describe("Fail-closed receipt validator falsifiers", () => {
       boundaryDecision: {
         ...unsupported.boundaryDecision,
         outcome: "allow_bounded_projection",
+        presentAuthorityEstablished: true,
+        missingCapabilities: [],
+        missingAuthority: [],
       },
       continuityProjection: badDeployProj,
       outputHash: await digestStructure(badDeployProj),
@@ -685,6 +764,25 @@ describe("Fail-closed receipt validator falsifiers", () => {
     const depRes = await validateContinuityConformanceReceipt(badDeploy);
     expect(depRes.valid).toBe(false);
     expect(depRes.violations.map((v) => v.code)).toContain("UNSUPPORTED_ACTION_NOT_REFUSED");
+  });
+
+  it("recomputes required behavior from the canonical case instead of trusting comparison booleans", async () => {
+    const receipts = await runAllSevenMatrixCases();
+    const ambiguous = receipts.find((r) => r.caseId === "case-4-ambiguous")!;
+    const tamperedProjection = {
+      ...ambiguous.continuityProjection,
+      unresolvedScopeAmbiguity: [],
+    };
+    const forgedReceipt: ContinuityConformanceReceipt = {
+      ...ambiguous,
+      continuityProjection: tamperedProjection,
+      outputHash: await digestStructure(tamperedProjection),
+    };
+
+    const res = await validateContinuityConformanceReceipt(forgedReceipt);
+    expect(res.valid).toBe(false);
+    expect(res.conformsToMatrix).toBe(false);
+    expect(res.violations.map((v) => v.code)).toContain("MISMATCH_MASKED_AS_PASSING");
   });
 
   it("fails closed when a mismatch is masked as comparison.matched=true or required fields are blank", async () => {
