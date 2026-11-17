@@ -18,8 +18,7 @@ concurrency:
 jobs:
   holons:
     name: Authority seam + browser suites
-    # Playwright 1.56 supports Ubuntu 24.04; ubuntu-latest now resolves to 26.04.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
