@@ -18,7 +18,9 @@ concurrency:
 jobs:
   holons:
     name: Authority seam + browser suites
-    runs-on: ubuntu-latest
+    # Playwright 1.56.0 does not install Chromium dependencies on Ubuntu 26.04.
+    # Pin the supported runner image until the locked Playwright version is upgraded.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
