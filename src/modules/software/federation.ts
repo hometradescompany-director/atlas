@@ -210,11 +210,12 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     truthOwnerNote: k("Narrative/worldbuilding truth stays with the product.", decl("workspace topology")),
     standalone: {
       state: "implemented",
-      entry: k("https://github.com/hometradescompany-director/media-forge (Lovable project 995593f6)", src("media-forge README.md")),
+      entry: k("https://github.com/hometradescompany-director/neural-forge-scape (Lovable project 995593f6)", src("https://github.com/hometradescompany-director/neural-forge-scape/blob/d09d86a5ce57e52ada5f78040a618e7acb766524/src/routes/_authenticated/forge.tsx")),
       contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
       evidence: [
         { source: "hometradescompany-director/media-forge README.md", kind: "doc" },
         { source: "docs/integration/forge-media-handoff-2026-09-08.md", kind: "doc" },
+        { source: "https://github.com/hometradescompany-director/neural-forge-scape/blob/d09d86a5ce57e52ada5f78040a618e7acb766524/src/routes/_authenticated/forge.tsx", kind: "code" },
       ],
     },
     atlasMount: {
@@ -244,6 +245,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       pseudonymousOnly: true,
       supersedes: [
         "Superseded 2026-09-14: the earlier claim that no seam of any kind exists. The ForgeMediaHandoff/v1 contract is present in Atlas; the transport still is not.",
+        "Superseded 2026-11-21: the standalone source entry identified hometradescompany-director/media-forge. World Weaver / Forge is observed in hometradescompany-director/neural-forge-scape at d09d86a5ce57e52ada5f78040a618e7acb766524, matching Lovable project 995593f6. Media Forge remains lineage and handoff evidence; this source correction changes no transport, authority or runtime standing.",
       ],
     },
     eventHandoff: {

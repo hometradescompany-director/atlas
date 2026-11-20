@@ -120,13 +120,19 @@ describe("federation registry", () => {
     expect(swarm.eventHandoff.direction).toBe("outbound");
   });
 
-  it("maps Media Forge repository custody onto the existing World Weaver identity", () => {
+  it("attributes World Weaver's standalone source while preserving Media Forge lineage", () => {
     const d = getFederationDeclaration("world-weaver")!;
     expect(d.standalone.entry.kind).toBe("known");
     if (d.standalone.entry.kind === "known") {
-      expect(d.standalone.entry.value).toContain("media-forge");
+      expect(d.standalone.entry.value).toContain("neural-forge-scape");
     }
     expect(d.lineage).toContain("Media Forge");
+    expect(d.provenance.supersedes.join(" ")).toContain("hometradescompany-director/media-forge");
+    expect(d.standalone.evidence.some((item) => item.source.includes("neural-forge-scape"))).toBe(true);
+    expect(d.authority.grantsAuthority).toBe(false);
+    expect(d.atlasMount.state).toBe("declared");
+    expect(d.eventHandoff.direction).toBe("inbound");
+    expect(d.releaseStatus).toBe("unknown");
   });
 
   it("tags every declaration with the v0 contract", () => {

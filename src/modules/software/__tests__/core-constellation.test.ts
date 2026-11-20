@@ -50,6 +50,9 @@ describe("Software Hub core constellation", () => {
   });
 
   it("supports specific lookup without mutating canonical registries", () => {
+    expect(findCoreStars("neural-forge-scape").map((star) => star.softwareId)).toEqual([
+      "world-weaver",
+    ]);
     expect(findCoreStars("diamond").map((star) => star.softwareId)).toContain(
       "diamond-security-suite",
     );
@@ -67,5 +70,13 @@ describe("Software Hub core constellation", () => {
     expect(summary.reconciled + summary.unresolved).toBe(summary.total);
     expect(summary.repositoryOnly).toBe(0);
     expect(summary.federationOnly).toBeGreaterThan(0);
+  });
+
+  it("projects World Weaver's corrected source and retains its historical repository lookup", () => {
+    const worldWeaver = CORE_CONSTELLATION.find((star) => star.softwareId === "world-weaver");
+    expect(worldWeaver?.repositoryFullName).toBe("hometradescompany-director/neural-forge-scape");
+    expect(worldWeaver?.previousRepositoryFullNames).toContain("hometradescompany-director/media-forge");
+    expect(CORE_CONSTELLATION.filter((star) => star.softwareId === "world-weaver")).toHaveLength(1);
+    expect(findCoreStars("media-forge").map((star) => star.softwareId)).toContain("world-weaver");
   });
 });

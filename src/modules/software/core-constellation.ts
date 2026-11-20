@@ -14,6 +14,7 @@ export type ConstellationStanding =
 
 export interface RepositoryObservation {
   repositoryFullName: string;
+  previousRepositoryFullNames?: readonly string[];
   softwareId: string;
   defaultBranch: string;
   visibility: "private" | "public";
@@ -27,6 +28,7 @@ export interface CoreStar {
   standing: ConstellationStanding;
   softwareId: string;
   repositoryFullName?: string;
+  previousRepositoryFullNames?: readonly string[];
   classification?: string;
   embodimentState?: string;
   edgeState?: string;
@@ -42,7 +44,7 @@ export interface CoreStar {
  * These are evidence inputs, not a replacement repository registry. A future
  * ingestion adapter may supply fresher observations to buildCoreConstellation.
  */
-export const CORE_REPOSITORY_OBSERVATIONS: readonly RepositoryObservation[] = [
+export const HISTORICAL_CORE_REPOSITORY_OBSERVATIONS: readonly RepositoryObservation[] = [
   ["hometradescompany-director/atlas", "atlas", "main", "private"],
   ["hometradescompany-director/homeflow", "homeflow", "main", "private"],
   ["hometradescompany-director/skills-foundry", "skills-foundry", "main", "private"],
@@ -60,6 +62,21 @@ export const CORE_REPOSITORY_OBSERVATIONS: readonly RepositoryObservation[] = [
   observedAt: "2026-09-19",
   source: "GitHub App repository listing",
 }));
+
+/** Keep the original dated observations above; supersede only source attribution. */
+export const CORE_REPOSITORY_OBSERVATIONS: readonly RepositoryObservation[] =
+  HISTORICAL_CORE_REPOSITORY_OBSERVATIONS.map((observation) =>
+    observation.softwareId === "world-weaver"
+      ? {
+          ...observation,
+          repositoryFullName: "hometradescompany-director/neural-forge-scape",
+          previousRepositoryFullNames: [observation.repositoryFullName],
+          observedAt: "2026-11-21",
+          source:
+            "GitHub source at d09d86a5ce57e52ada5f78040a618e7acb766524 and matching Lovable project head; supersedes the 2026-09-19 source attribution, retained above as history",
+        }
+      : observation,
+  );
 
 export function buildCoreConstellation(
   repositories: readonly RepositoryObservation[] = CORE_REPOSITORY_OBSERVATIONS,
@@ -88,6 +105,9 @@ export function buildCoreConstellation(
           softwareId,
         standing,
         repositoryFullName: repository?.repositoryFullName,
+        ...(repository?.previousRepositoryFullNames
+          ? { previousRepositoryFullNames: repository.previousRepositoryFullNames }
+          : {}),
         classification: declaration?.classification,
         embodimentState: declaration?.embodimentState,
         edgeState: declaration?.atlasMount.state,
@@ -149,6 +169,7 @@ export function findCoreStars(
       star.softwareId,
       star.displayName,
       star.repositoryFullName,
+      ...(star.previousRepositoryFullNames ?? []),
       star.classification,
       star.truthOwner,
       star.standing,
