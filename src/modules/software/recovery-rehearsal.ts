@@ -97,10 +97,12 @@ function requiredStages(scope: RecoveryScope): readonly RecoveryStage[] {
 
 function byStage(
   input: RecoveryRehearsalInput,
-): ReadonlyMap<RecoveryStage, RecoveryStageEvidence> {
-  const out = new Map<RecoveryStage, RecoveryStageEvidence>();
+): ReadonlyMap<RecoveryStage, readonly RecoveryStageEvidence[]> {
+  const out = new Map<RecoveryStage, RecoveryStageEvidence[]>();
   for (const evidence of input.stages) {
-    if (!out.has(evidence.stage)) out.set(evidence.stage, evidence);
+    const receipts = out.get(evidence.stage) ?? [];
+    receipts.push(evidence);
+    out.set(evidence.stage, receipts);
   }
   return out;
 }
@@ -120,10 +122,15 @@ export function evaluateRecoveryRehearsal(
   const observed = byStage(input);
   const missingStages = required.filter((stage) => !observed.has(stage));
   const failedStages = required.filter(
-    (stage) => observed.get(stage)?.standing === "failed",
+    (stage) => observed.get(stage)?.some((receipt) => receipt.standing === "failed"),
+  );
+  const duplicateStages = required.filter(
+    (stage) => (observed.get(stage)?.length ?? 0) > 1,
   );
   const unknownStages = required.filter(
-    (stage) => observed.get(stage)?.standing === "unknown",
+    (stage) =>
+      duplicateStages.includes(stage) ||
+      observed.get(stage)?.some((receipt) => receipt.standing === "unknown"),
   );
 
   const gaps: string[] = [];
@@ -133,14 +140,44 @@ export function evaluateRecoveryRehearsal(
   if (!input.sourceCommit.trim()) gaps.push("Source commit identity is missing.");
   if (!input.startedAt) gaps.push("Rehearsal start time is unknown.");
   if (!input.completedAt) gaps.push("Rehearsal completion time is unknown.");
-  if (!input.isolatedEnvironmentRef) {
+  const startedAt = input.startedAt ? Date.parse(input.startedAt) : Number.NaN;
+  const completedAt = input.completedAt ? Date.parse(input.completedAt) : Number.NaN;
+  if (input.startedAt && !Number.isFinite(startedAt)) {
+    gaps.push("Rehearsal start time is invalid.");
+  }
+  if (input.completedAt && !Number.isFinite(completedAt)) {
+    gaps.push("Rehearsal completion time is invalid.");
+  }
+  if (
+    Number.isFinite(startedAt) &&
+    Number.isFinite(completedAt) &&
+    completedAt < startedAt
+  ) {
+    gaps.push("Rehearsal completion precedes its start time.");
+  }
+  if (!input.isolatedEnvironmentRef?.trim()) {
     gaps.push("No isolated restore environment is evidenced.");
   }
-  if (!input.custodySeparationRef) {
+  if (!input.custodySeparationRef?.trim()) {
     gaps.push("Source custody separation from the editing/runtime surface is unproven.");
   }
-  if (input.provenanceRefs.length === 0) {
+  if (!input.provenanceRefs.some((ref) => ref.trim())) {
     gaps.push("No provenance references are attached to the rehearsal.");
+  }
+  const unreferencedObservedStages = required.filter((stage) =>
+    (observed.get(stage) ?? []).some(
+      (receipt) =>
+        receipt.standing === "observed" &&
+        !receipt.refs.some((ref) => ref.trim()),
+    ),
+  );
+  if (unreferencedObservedStages.length > 0) {
+    gaps.push(
+      `Observed required stages lack evidence references: ${unreferencedObservedStages.join(", ")}.`,
+    );
+  }
+  if (duplicateStages.length > 0) {
+    gaps.push(`Duplicate required stages: ${duplicateStages.join(", ")}.`);
   }
   if (missingStages.length > 0) {
     gaps.push(`Missing required stages: ${missingStages.join(", ")}.`);
@@ -154,7 +191,7 @@ export function evaluateRecoveryRehearsal(
       ...input.provenanceRefs,
       ...input.stages.flatMap((stage) => stage.refs),
       ...(input.custodySeparationRef ? [input.custodySeparationRef] : []),
-    ]),
+    ].filter((ref) => ref.trim())),
   ];
 
   let standing: RecoveryRehearsalStanding;
@@ -163,14 +200,18 @@ export function evaluateRecoveryRehearsal(
   } else if (
     gaps.length === 0 &&
     required.every((stage) => {
-      const state = observed.get(stage)?.standing;
-      return state === "observed" || state === "not_applicable";
+      const receipts = observed.get(stage) ?? [];
+      return (
+        receipts.length === 1 &&
+        (receipts[0].standing === "observed" ||
+          receipts[0].standing === "not_applicable")
+      );
     })
   ) {
     standing = "proven";
   } else {
     const positiveStages = required.filter(
-      (stage) => observed.get(stage)?.standing === "observed",
+      (stage) => observed.get(stage)?.some((receipt) => receipt.standing === "observed"),
     ).length;
     standing = positiveStages > 0 ? "partial" : "unknown";
   }
