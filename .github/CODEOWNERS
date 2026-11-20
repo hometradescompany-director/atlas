@@ -1,0 +1,10 @@
+# Atlas code ownership
+# Current bootstrap owner. Add independent maintainers as the team grows.
+* @hometradescompany-director
+
+# Constitutional and high-risk surfaces
+/src/contracts/ @hometradescompany-director
+/src/modules/security/ @hometradescompany-director
+/src/modules/permissions/ @hometradescompany-director
+/supabase/migrations/ @hometradescompany-director
+/.github/workflows/ @hometradescompany-director
