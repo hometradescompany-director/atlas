@@ -117,7 +117,7 @@ describe("federation registry", () => {
     expect(swarm.canonicalTruthOwner).toBe("product");
     expect(swarm.embodimentState).toBe("standalone_only");
     expect(swarm.capabilitiesConsumed.map((cap) => cap.scope)).toContain("authority.swarm.residence");
-    expect(swarm.eventHandoff.direction).toBe("none");
+    expect(swarm.eventHandoff.direction).toBe("outbound");
   });
 
   it("maps Media Forge repository custody onto the existing World Weaver identity", () => {
