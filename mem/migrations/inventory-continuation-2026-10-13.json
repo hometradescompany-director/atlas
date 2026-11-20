@@ -15,7 +15,7 @@
     {
       "id": "MIG-0083",
       "path": "supabase/migrations/20261013085000_approval_decision_separation.sql",
-      "git_blob_sha": "7eb7d98706374fcd4735fc7785a3d05cff3614cc",
+      "git_blob_sha": "92a15aee707585d3a94ff6d37e0dea54de52ae09",
       "timestamp": "2026-10-13T08:50:00Z",
       "purpose": "restrict authenticated approval request updates to decision fields and allow owner/admin decisions only from a pending request when the actor differs from its requester",
       "objects": {
@@ -26,7 +26,8 @@
         "drop_tables": [],
         "functions": [],
         "policies": [
-          "approvals decide pending independent owner_admin"
+          "approvals decide pending independent owner_admin",
+          "approvals insert pending by staff"
         ],
         "triggers": [],
         "types": [],
@@ -39,7 +40,8 @@
       "evidence": [
         "Source finding: hometradescompany-director/atlas#213 ATL-AUTH-001, audited at baseline f723a2aea147970ea07fab7716137f6b93709e1a.",
         "Affected source receipts: src/modules/permissions/lib/permissions.functions.ts:131-160 and supabase/migrations/20260704085729_c38b4c22-eccc-4587-bec5-4874a01fbd61.sql:86-110.",
-        "Observed migration SQL: supabase/migrations/20261013085000_approval_decision_separation.sql; the Git blob SHA identifies this file and does not claim production application."
+        "Observed migration SQL: supabase/migrations/20261013085000_approval_decision_separation.sql; the Git blob SHA identifies this file and does not claim production application.",
+        "Source re-observation 2026-11-20T19:38:43.225Z: Atlas PR #224 head 37e87a35aacb8e6ae2bac4b420d4e1d16133dbca contains SQL blob 92a15aee707585d3a94ff6d37e0dea54de52ae09. The earlier receipt recorded 7eb7d98706374fcd4735fc7785a3d05cff3614cc; the observed SQL also creates the approvals insert pending by staff policy. Original generation metadata and earlier evidence are retained. Source identity only; no database application or test execution is attested."
       ],
       "absence_kind": "none",
       "open_debt": false
