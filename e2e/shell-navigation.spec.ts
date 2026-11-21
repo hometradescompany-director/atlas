@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { signInAs, isErrorSurface, gotoSettled } from "./fixtures/auth";
 
 test.describe("authenticated shell navigation", () => {
@@ -8,14 +8,14 @@ test.describe("authenticated shell navigation", () => {
 
   test("the shell exposes all three lenses and switches between them", async ({ page }) => {
     await gotoSettled(page, "/atlas/hub");
-    for (const lens of ["Map", "Hub", "Companions"]) {
+    for (const lens of ["Map", "Hub", "Holons"]) {
       await expect(page.getByRole("link", { name: lens, exact: true }).first()).toBeVisible();
     }
 
     await page.getByRole("link", { name: "Map", exact: true }).first().click();
     await expect(page).toHaveURL(/\/atlas\/map/);
-    await page.getByRole("link", { name: "Companions", exact: true }).first().click();
-    await expect(page).toHaveURL(/\/atlas\/companions/);
+    await page.getByRole("link", { name: "Holons", exact: true }).first().click();
+    await expect(page).toHaveURL(/\/atlas\/holons/);
     await page.getByRole("link", { name: "Hub", exact: true }).first().click();
     await expect(page).toHaveURL(/\/atlas\/hub/);
     expect(await isErrorSurface(page)).toBe(false);

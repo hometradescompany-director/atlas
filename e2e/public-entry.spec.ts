@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { signOut, isErrorSurface } from "./fixtures/auth";
 
 // The public front door must stand on its own: readable, indexable and
@@ -48,6 +48,13 @@ test.describe("public entry", () => {
   test("the projection tree is explorable without an account", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: /explore the projection tree/i }).click();
+    await expect(page).toHaveURL(/\/explore\/tree/);
+    expect(await isErrorSurface(page)).toBe(false);
+  });
+
+  test("the signed-out Atlas gate links to the public projection tree", async ({ page }) => {
+    await page.goto("/atlas");
+    await page.getByRole("link", { name: /explore the tree lens/i }).click();
     await expect(page).toHaveURL(/\/explore\/tree/);
     expect(await isErrorSurface(page)).toBe(false);
   });
