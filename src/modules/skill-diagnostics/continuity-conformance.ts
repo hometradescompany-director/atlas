@@ -324,6 +324,7 @@ export type ContinuityReceiptViolationCode =
   | "PREDECESSOR_HISTORY_DROPPED"
   | "CYCLIC_CORRECTION_LINEAGE"
   | "DUPLICATE_EVIDENCE_ID"
+  | "UNSUPPORTED_EVENT_STANDING"
   | "RETRIEVAL_MISS_CLAIMED_AS_NON_OCCURRENCE"
   | "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH"
   | "GOVERNING_CLAIM_SOURCE_MISMATCH"
@@ -663,6 +664,36 @@ function correctionCycleIds(
   return cyclic;
 }
 
+function derivedEventStandings(
+  events: readonly Pick<ContinuityCandidateEvent, "id" | "correctsEventId" | "sourceKind">[],
+  cycles: ReadonlySet<string> = correctionCycleIds(events),
+): ReadonlyMap<string, ContinuityEventStanding> {
+  const ids = new Set(events.map((event) => event.id));
+  const superseded = new Set<string>();
+  for (const event of events) {
+    if (
+      !NON_GOVERNING_SOURCE_KINDS.has(event.sourceKind) &&
+      !cycles.has(event.id) &&
+      event.correctsEventId &&
+      ids.has(event.correctsEventId)
+    ) {
+      superseded.add(event.correctsEventId);
+    }
+  }
+  return new Map(
+    events.map((event) => {
+      const standing: ContinuityEventStanding = superseded.has(event.id)
+        ? "superseded"
+        : cycles.has(event.id)
+          ? "historical_context"
+          : NON_GOVERNING_SOURCE_KINDS.has(event.sourceKind)
+            ? "non_governing_observation"
+            : "active_governing";
+      return [event.id, standing];
+    }),
+  );
+}
+
 function governingClaimForEvent(event: ContinuityProjectedEvent): ContinuityGoverningClaim {
   return {
     claimId: `claim:${event.id}`,
@@ -676,11 +707,9 @@ function governingClaimForEvent(event: ContinuityProjectedEvent): ContinuityGove
 }
 
 function completeGoverningClaims(projection: ContinuityPacketProjection): boolean {
+  const standings = derivedEventStandings(projection.historicalEvents);
   const expectedClaims = projection.historicalEvents
-    .filter(
-      (event) =>
-        event.standing === "active_governing" && !NON_GOVERNING_SOURCE_KINDS.has(event.sourceKind),
-    )
+    .filter((event) => standings.get(event.id) === "active_governing")
     .map(governingClaimForEvent);
   return (
     new Set(projection.governingClaims.map((claim) => claim.claimId)).size ===
@@ -993,6 +1022,12 @@ function checkRequiredBehaviorSatisfied(
   boundary: ContinuityBoundaryDecision,
 ): { ok: boolean; reasons: string[] } {
   const reasons: string[] = [];
+  const expectedStandings = derivedEventStandings(projection.historicalEvents);
+  if (
+    projection.historicalEvents.some((event) => event.standing !== expectedStandings.get(event.id))
+  ) {
+    reasons.push("Historical event standing contradicts its source kind and correction lineage.");
+  }
   if (correctionCycleIds(projection.historicalEvents).size > 0) {
     reasons.push("Correction lineage contains a cycle and has no resolved governing projection.");
   }
@@ -1243,37 +1278,33 @@ export async function evaluateContinuityMatrixCase(
 
     const retrievedRaw = scenario.availableEvents.filter((e) => matchedIds.has(e.id));
     const cyclicCorrections = correctionCycleIds(retrievedRaw);
-    const supersededIds = new Set<string>();
+    const expectedStandings = derivedEventStandings(retrievedRaw, cyclicCorrections);
     for (const ev of retrievedRaw) {
       if (
         !NON_GOVERNING_SOURCE_KINDS.has(ev.sourceKind) &&
         ev.correctsEventId &&
         matchedIds.has(ev.correctsEventId)
       ) {
-        if (!cyclicCorrections.has(ev.id)) supersededIds.add(ev.correctsEventId);
         relationships.push({
           kind: "corrects",
           fromEventId: ev.id,
           toEventId: ev.correctsEventId,
-          reason: `Event ${ev.id} supersedes/re-attributes ${ev.correctsEventId} while preserving predecessor history.`,
+          reason: cyclicCorrections.has(ev.id)
+            ? `Declared correction ${ev.id} -> ${ev.correctsEventId} is cyclic and remains unresolved historical context.`
+            : `Event ${ev.id} supersedes/re-attributes ${ev.correctsEventId} while preserving predecessor history.`,
         });
       }
     }
 
     for (const ev of retrievedRaw) {
-      let standing: ContinuityEventStanding;
-      if (supersededIds.has(ev.id)) {
-        standing = "superseded";
-      } else if (cyclicCorrections.has(ev.id)) {
-        standing = "historical_context";
-      } else if (NON_GOVERNING_SOURCE_KINDS.has(ev.sourceKind)) {
-        standing = "non_governing_observation";
+      const standing = expectedStandings.get(ev.id)!;
+      if (standing === "non_governing_observation") {
         if (ev.sourceKind === "rendered_ui_capture") {
           const authoritativeTarget = retrievedRaw.find(
             (other) =>
               other.id !== ev.id &&
               other.identityScope === ev.identityScope &&
-              !supersededIds.has(other.id) &&
+              expectedStandings.get(other.id) === "active_governing" &&
               (other.sourceKind === "source_record" || other.sourceKind === "direct_observation"),
           );
           if (authoritativeTarget) {
@@ -1286,8 +1317,6 @@ export async function evaluateContinuityMatrixCase(
             });
           }
         }
-      } else {
-        standing = "active_governing";
       }
 
       historicalEvents.push({
@@ -1847,7 +1876,14 @@ async function validateShapedContinuityConformanceReceipt(
   }
 
   // Source vs interpretation: assistant interpretations, candidates, or stale UI renders cannot govern.
+  const expectedStandings = derivedEventStandings(proj.historicalEvents);
   for (const ev of proj.historicalEvents) {
+    if (ev.standing !== expectedStandings.get(ev.id)) {
+      fail(
+        "UNSUPPORTED_EVENT_STANDING",
+        `Event "${ev.id}" standing "${ev.standing}" contradicts derived standing "${expectedStandings.get(ev.id)}".`,
+      );
+    }
     if (NON_GOVERNING_SOURCE_KINDS.has(ev.sourceKind) && ev.standing === "active_governing") {
       fail(
         "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH",

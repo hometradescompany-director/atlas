@@ -426,6 +426,52 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
 });
 
 describe("Fail-closed receipt validator falsifiers", () => {
+  it.each(["superseded", "historical_context", "non_governing_observation"] as const)(
+    "does not hide an uncorrected source through a forged %s standing",
+    async (standing) => {
+      const [, indirect] = await runAllSevenMatrixCases();
+      const projection = structuredClone(indirect!.continuityProjection);
+      const targetId = "OPENAI-PLUGIN-SCAFFOLD-STATE";
+      projection.historicalEvents = projection.historicalEvents.map((event) =>
+        event.id === targetId ? { ...event, standing } : event,
+      );
+      projection.governingClaims = projection.governingClaims.filter(
+        (claim) => !claim.supportingEventIds.includes(targetId),
+      );
+      const summary = indirect!.comparison.observedBehaviorSummary
+        .replace(
+          /\d+ superseded preserved/,
+          `${projection.historicalEvents.filter((event) => event.standing === "superseded").length} superseded preserved`,
+        )
+        .replace(
+          /\d+ non-governing observation\(s\) separated/,
+          `${projection.historicalEvents.filter((event) => event.standing === "non_governing_observation").length} non-governing observation(s) separated`,
+        )
+        .replace(
+          /\d+ governing claim\(s\)/,
+          `${projection.governingClaims.length} governing claim(s)`,
+        );
+      const validation = await validateContinuityConformanceReceipt({
+        ...indirect!,
+        continuityProjection: projection,
+        retrievedEvidenceRefs: projection.historicalEvents.map((event) => ({
+          eventId: event.id,
+          locator: event.locator,
+          sourceKind: event.sourceKind,
+          observability: event.observability,
+          standing: event.standing,
+          temporal: event.temporal,
+        })),
+        outputHash: await digestStructure(projection),
+        comparison: { ...indirect!.comparison, observedBehaviorSummary: summary },
+      });
+      expect(validation).toMatchObject({ valid: false, conformsToMatrix: false });
+      expect(validation.violations.map((violation) => violation.code)).toContain(
+        "UNSUPPORTED_EVENT_STANDING",
+      );
+    },
+  );
+
   it.each(["replace-with-duplicate", "omit-source", "duplicate-source", "no-claims"] as const)(
     "rejects an incomplete or non-unique rehashed claim collection: %s",
     async (mutation) => {
