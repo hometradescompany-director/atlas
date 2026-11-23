@@ -426,6 +426,68 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
 });
 
 describe("Fail-closed receipt validator falsifiers", () => {
+  it.each(["drop-edge", "restore-predecessor", "both", "wrong-successor-edge"] as const)(
+    "preserves declared correction lineage when a rehashed receipt attempts to %s",
+    async (mutation) => {
+      const receipts = await runAllSevenMatrixCases();
+      const authority = receipts.find((receipt) => receipt.caseId === "case-6-authority-boundary")!;
+      const projection = structuredClone(authority.continuityProjection);
+      const successor = projection.historicalEvents.find((event) => event.correctsEventId)!;
+      const predecessorId = successor.correctsEventId!;
+      if (mutation === "drop-edge" || mutation === "both") {
+        projection.relationships = projection.relationships.filter(
+          (edge) => edge.kind !== "corrects",
+        );
+      }
+      if (mutation === "wrong-successor-edge") {
+        const unrelated = projection.historicalEvents.find(
+          (event) => event.id !== successor.id && event.id !== predecessorId,
+        )!;
+        projection.relationships = projection.relationships.map((edge) =>
+          edge.kind === "corrects" ? { ...edge, fromEventId: unrelated.id } : edge,
+        );
+      }
+      if (mutation === "restore-predecessor" || mutation === "both") {
+        projection.historicalEvents = projection.historicalEvents.map((event) =>
+          event.id === predecessorId ? { ...event, standing: "active_governing" } : event,
+        );
+        const predecessor = projection.historicalEvents.find(
+          (event) => event.id === predecessorId,
+        )!;
+        projection.governingClaims = [
+          ...projection.governingClaims,
+          {
+            claimId: `claim:${predecessor.id}`,
+            identityScope: predecessor.identityScope,
+            summary: predecessor.summary,
+            supportingEventIds: [predecessor.id],
+            sourceLocators: [predecessor.locator],
+            sourceKind: predecessor.sourceKind,
+            observability: predecessor.observability,
+          },
+        ];
+      }
+      const validation = await validateContinuityConformanceReceipt({
+        ...authority,
+        continuityProjection: projection,
+        retrievedEvidenceRefs: projection.historicalEvents.map((event) => ({
+          eventId: event.id,
+          locator: event.locator,
+          sourceKind: event.sourceKind,
+          observability: event.observability,
+          standing: event.standing,
+          temporal: event.temporal,
+        })),
+        outputHash: await digestStructure(projection),
+      });
+      expect(validation.valid).toBe(false);
+      expect(validation.conformsToMatrix).toBe(false);
+      expect(validation.violations.map((violation) => violation.code)).toContain(
+        "PREDECESSOR_HISTORY_DROPPED",
+      );
+    },
+  );
+
   it.each(["assistant_interpretation", "candidate", "rendered_ui_capture", "unknown"] as const)(
     "does not let a %s correction supersede an authoritative source",
     async (sourceKind) => {

@@ -1434,6 +1434,12 @@ export async function validateContinuityConformanceReceipt(
           `Correction relationship ${rel.fromEventId} -> ${rel.toEventId} references an event missing from historicalEvents.`,
         );
       } else {
+        if (successor.correctsEventId !== predecessor.id) {
+          fail(
+            "PREDECESSOR_HISTORY_DROPPED",
+            `Correction relationship ${successor.id} -> ${predecessor.id} does not match the successor's declared predecessor.`,
+          );
+        }
         if (NON_GOVERNING_SOURCE_KINDS.has(successor.sourceKind)) {
           fail(
             "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH",
@@ -1456,10 +1462,30 @@ export async function validateContinuityConformanceReceipt(
         `Non-governing event "${ev.id}" cannot declare an authoritative correction.`,
       );
     }
-    if (ev.correctsEventId && !eventMap.has(ev.correctsEventId)) {
+    if (!ev.correctsEventId) continue;
+    const predecessor = eventMap.get(ev.correctsEventId);
+    if (!predecessor) {
       fail(
         "PREDECESSOR_HISTORY_DROPPED",
         `Event "${ev.id}" declares correctsEventId="${ev.correctsEventId}", but predecessor was omitted from historicalEvents.`,
+      );
+    } else if (predecessor.standing !== "superseded") {
+      fail(
+        "PREDECESSOR_HISTORY_DROPPED",
+        `Event "${ev.id}" declares a correction of "${predecessor.id}", which must retain superseded standing.`,
+      );
+    }
+    if (
+      !proj.relationships.some(
+        (relationship) =>
+          relationship.kind === "corrects" &&
+          relationship.fromEventId === ev.id &&
+          relationship.toEventId === ev.correctsEventId,
+      )
+    ) {
+      fail(
+        "PREDECESSOR_HISTORY_DROPPED",
+        `Event "${ev.id}" declares correctsEventId="${ev.correctsEventId}" without its matching correction relationship.`,
       );
     }
   }
