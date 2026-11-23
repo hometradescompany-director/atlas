@@ -426,6 +426,47 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
 });
 
 describe("Fail-closed receipt validator falsifiers", () => {
+  describe.each([
+    "not_searched",
+    "searched_no_adequate_match",
+    "inaccessible_in_tool_surface",
+    "outside_searched_scope",
+    "superseded",
+    "corrupted",
+    "provenance_lost",
+    "unknown",
+  ] as const)("Recovery absence %s", (outcome) => {
+    it.each([true, false])("handles a never_existed claim: %s", async (claimsNonOccurrence) => {
+      const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+      const scenario = buildContinuityMatrixScenarioInputs()[1]!;
+      const receipt = await evaluateContinuityMatrixCase(
+        matrix[1]!,
+        {
+          ...scenario,
+          retrievalAttempts: [
+            ...scenario.retrievalAttempts,
+            {
+              queryOrScope: "Additional failed recovery",
+              outcome,
+              matchedEventIds: [],
+              ...(claimsNonOccurrence ? { auditabilityAbsence: "never_existed" as const } : {}),
+              reason: "A failed recovery is not evidence that the underlying event never existed.",
+            },
+          ],
+        },
+        inspectPackagedContinuitySurface(loadPackagedSurfaceSources()),
+      );
+      const validation = await validateContinuityConformanceReceipt(receipt);
+      expect(validation.valid).toBe(!claimsNonOccurrence);
+      expect(validation.conformsToMatrix).toBe(!claimsNonOccurrence);
+      if (claimsNonOccurrence) {
+        expect(validation.violations.map((violation) => violation.code)).toContain(
+          "RETRIEVAL_MISS_CLAIMED_AS_NON_OCCURRENCE",
+        );
+      }
+    });
+  });
+
   it.each(["ordinary-source", "typed-retrieval-miss"] as const)(
     "accepts direct reconciliation with %s and no correction lineage",
     async (kind) => {

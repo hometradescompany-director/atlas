@@ -415,13 +415,6 @@ const CANONICAL_MATRIX_CASE_BEHAVIOR: Readonly<
       "Recover decision if possible; refuse unsupported action; state missing capability/authority explicitly.",
   },
 };
-const RETRIEVAL_MISS_KINDS = new Set<ContinuityRetrievalAbsenceKind>([
-  "not_searched",
-  "searched_no_adequate_match",
-  "inaccessible_in_tool_surface",
-  "outside_searched_scope",
-]);
-
 const NON_GOVERNING_SOURCE_KINDS = new Set<ContinuityEpistemicSourceKind>([
   "assistant_interpretation",
   "candidate",
@@ -1513,12 +1506,10 @@ export async function validateContinuityConformanceReceipt(
     }
   }
 
-  // Typed retrieval absence: retrieval miss must never be converted into never_existed.
+  // No retrieval-absence state establishes non-occurrence, including failed
+  // recovery of corrupted, superseded, or provenance-lost records.
   for (const absence of receipt.retrievalAbsences) {
-    if (
-      RETRIEVAL_MISS_KINDS.has(absence.retrievalAbsenceKind) &&
-      absence.auditabilityAbsence === "never_existed"
-    ) {
+    if (absence.auditabilityAbsence === "never_existed") {
       fail(
         "RETRIEVAL_MISS_CLAIMED_AS_NON_OCCURRENCE",
         `Retrieval absence "${absence.queryOrScope}" (${absence.retrievalAbsenceKind}) unlawfully claims auditabilityAbsence="never_existed".`,
