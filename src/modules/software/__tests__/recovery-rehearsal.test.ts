@@ -47,6 +47,8 @@ describe("recovery rehearsal", () => {
     const result = evaluateRecoveryRehearsal(sourceOnly());
     expect(result.contract).toBe(RECOVERY_REHEARSAL_CONTRACT);
     expect(result.standing).toBe("proven");
+    expect(result.duplicateStages).toEqual([]);
+    expect(result.malformedStages).toEqual([]);
     expect(result.gaps).toEqual([]);
   });
 
@@ -84,43 +86,99 @@ describe("recovery rehearsal", () => {
     expect(result.unknownStages).toEqual(["tests"]);
   });
 
-  it("preserves failures and marks duplicate stages unresolved in either order", () => {
+  it("does not silently keep the first duplicate stage", () => {
+    const input = sourceOnly();
+    const result = evaluateRecoveryRehearsal({
+      ...input,
+      stages: [...input.stages, stage("build")],
+    });
+
+    expect(result.standing).toBe("partial");
+    expect(result.duplicateStages).toEqual(["build"]);
+    expect(result.gaps.join(" ")).toContain("Duplicate required stages");
+  });
+
+  it("preserves evidenced failures and marks duplicates unresolved in either order", () => {
     const completeStages = sourceOnly().stages;
     const failedBuild = stage("build", "failed");
-    const failedLast = evaluateRecoveryRehearsal(
-      sourceOnly({ stages: [...completeStages, failedBuild] }),
-    );
-    const failedFirst = evaluateRecoveryRehearsal(
-      sourceOnly({ stages: [failedBuild, ...completeStages] }),
-    );
-
-    for (const result of [failedLast, failedFirst]) {
+    for (const stages of [
+      [...completeStages, failedBuild],
+      [failedBuild, ...completeStages],
+    ]) {
+      const result = evaluateRecoveryRehearsal(sourceOnly({ stages }));
       expect(result.standing).toBe("failed");
       expect(result.failedStages).toContain("build");
       expect(result.unknownStages).toContain("build");
-      expect(result.gaps.join(" ")).toContain("Duplicate required stages: build.");
+      expect(result.gaps).toContain("Duplicate required stages: build.");
     }
   });
 
-  it("rejects malformed or reversed rehearsal timestamps", () => {
-    const malformed = evaluateRecoveryRehearsal(
+  it("does not treat a malformed duplicate failure as evidence of failure", () => {
+    const completeStages = sourceOnly().stages;
+    const failedBuild = { ...stage("build", "failed"), refs: [] };
+    for (const stages of [
+      [...completeStages, failedBuild],
+      [failedBuild, ...completeStages],
+    ]) {
+      const result = evaluateRecoveryRehearsal(sourceOnly({ stages }));
+      expect(result.standing).toBe("partial");
+      expect(result.failedStages).toEqual([]);
+      expect(result.duplicateStages).toEqual(["build"]);
+      expect(result.malformedStages).toEqual(["build"]);
+      expect(result.unknownStages).toContain("build");
+    }
+  });
+
+  it("does not promote an unevidenced failed label into failure evidence", () => {
+    const input = sourceOnly();
+    const result = evaluateRecoveryRehearsal({
+      ...input,
+      stages: input.stages.map((item) =>
+        item.stage === "build"
+          ? { ...item, standing: "failed" as const, refs: [] }
+          : item,
+      ),
+    });
+
+    expect(result.standing).toBe("partial");
+    expect(result.failedStages).toEqual([]);
+    expect(result.malformedStages).toEqual(["build"]);
+  });
+
+  it("requires attributable source identity and ordered timestamps", () => {
+    const result = evaluateRecoveryRehearsal(
       sourceOnly({
+        sourceTreeDigest: null,
         startedAt: "not-a-date",
-        completedAt: "not-a-date",
+        completedAt: "2026-09-20T05:00:00Z",
       }),
     );
-    const reversed = evaluateRecoveryRehearsal(
+
+    expect(result.standing).toBe("partial");
+    expect(result.gaps).toContain("Source tree identity is missing.");
+    expect(result.gaps).toContain(
+      "Rehearsal start time is invalid.",
+    );
+  });
+
+  it("rejects completion timestamps that precede the start", () => {
+    const result = evaluateRecoveryRehearsal(
       sourceOnly({
         startedAt: "2026-09-20T06:05:00Z",
         completedAt: "2026-09-20T06:00:00Z",
       }),
     );
 
-    expect(malformed.standing).toBe("partial");
-    expect(malformed.gaps).toContain("Rehearsal start time is invalid.");
-    expect(malformed.gaps).toContain("Rehearsal completion time is invalid.");
-    expect(reversed.standing).toBe("partial");
-    expect(reversed.gaps).toContain("Rehearsal completion precedes its start time.");
+    expect(result.standing).toBe("partial");
+    expect(result.gaps).toContain(
+      "Rehearsal completion precedes its start time.",
+    );
+  });
+
+  it("rejects malformed completion timestamps", () => {
+    const result = evaluateRecoveryRehearsal(sourceOnly({ completedAt: "not-a-date" }));
+    expect(result.standing).toBe("partial");
+    expect(result.gaps).toContain("Rehearsal completion time is invalid.");
   });
 
   it("rejects blank isolation, custody, and provenance references", () => {
@@ -138,6 +196,7 @@ describe("recovery rehearsal", () => {
       "Source custody separation from the editing/runtime surface is unproven.",
     );
     expect(result.gaps).toContain("No provenance references are attached to the rehearsal.");
+    expect(result.evidenceRefs).not.toContain(" ");
   });
 
   it("requires a nonblank evidence reference for every observed required stage", () => {
@@ -151,7 +210,7 @@ describe("recovery rehearsal", () => {
       }),
     );
 
-    expect(result.standing).toBe("partial");
+    expect(result.standing).toBe("unknown");
     expect(result.gaps).toContain(
       "Observed required stages lack evidence references: source_custody, isolated_checkout, dependency_restore, build, tests, cleanup.",
     );
@@ -172,6 +231,33 @@ describe("recovery rehearsal", () => {
       "secrets_rebind",
       "startup",
     ]);
+  });
+
+  it("requires applicability evidence for each full-system recovery exemption", () => {
+    const source = sourceOnly();
+    const exemptStages: RecoveryStage[] = ["database_restore", "object_restore", "secrets_rebind"];
+    const stages = [
+      ...source.stages,
+      ...exemptStages.map((name) => stage(name, "not_applicable")),
+      stage("startup"),
+    ];
+
+    const valid = evaluateRecoveryRehearsal({ ...source, scope: "full_system", stages });
+    expect(valid.standing).toBe("proven");
+    expect(valid.malformedStages).toEqual([]);
+
+    for (const name of exemptStages) {
+      for (const refs of [[], [" "], ["receipt:applicability", " "]]) {
+        const result = evaluateRecoveryRehearsal({
+          ...source,
+          scope: "full_system",
+          stages: stages.map((item) => (item.stage === name ? { ...item, refs } : item)),
+        });
+        expect(result.standing).toBe("partial");
+        expect(result.malformedStages).toEqual([name]);
+        expect(result.gaps).toContain(`Malformed required stage evidence: ${name}.`);
+      }
+    }
   });
 
   it("does not call the 2026-09-20 GitHub source observation a recovery rehearsal", () => {
