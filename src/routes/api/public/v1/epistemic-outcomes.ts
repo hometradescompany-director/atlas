@@ -34,9 +34,13 @@ export const Route = createFileRoute("/api/public/v1/epistemic-outcomes")({
         let body: Record<string, unknown> = {};
         return serveGateway(
           request,
-          async () => {
+          async (ctx) => {
             body = await readJson(request);
-            return { verb: "observe" as const, subjectKind: "proposition_outcome" };
+            return {
+              verb: "observe" as const,
+              subjectKind: "proposition_outcome",
+              scope: { kind: "client" as const, id: ctx.client.id },
+            };
           },
           async (ctx) => {
             const parsed = outcomeSubmissionSchema.safeParse({
@@ -70,7 +74,11 @@ export const Route = createFileRoute("/api/public/v1/epistemic-outcomes")({
         const url = new URL(request.url);
         return serveGateway(
           request,
-          { verb: "read" as const, subjectKind: "proposition_outcome" },
+          (ctx) => ({
+            verb: "read" as const,
+            subjectKind: "proposition_outcome",
+            scope: { kind: "client" as const, id: ctx.client.id },
+          }),
           async (ctx) => {
             const parsed = outcomeQuerySchema.safeParse({
               propositionId: url.searchParams.get("proposition_id") ?? undefined,

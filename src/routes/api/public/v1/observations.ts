@@ -4,7 +4,7 @@
 // its source client; no registry row is created or changed.
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  optionalString, readJson, requireString, serveGateway,
+  optionalString, readJson, requireString, resolveGatewayTenantScope, serveGateway,
 } from "@/modules/gateway/lib/pipeline.server";
 
 export const Route = createFileRoute("/api/public/v1/observations")({
@@ -14,9 +14,20 @@ export const Route = createFileRoute("/api/public/v1/observations")({
         let body: Record<string, unknown> = {};
         return serveGateway(
           request,
-          async () => {
+          async (ctx) => {
             body = await readJson(request);
-            return { verb: "observe" as const, subjectKind: "observation" };
+            const subjectKind = optionalString(body, "subject_kind", 60);
+            const subjectId = optionalString(body, "subject_id", 100);
+            const scope = subjectKind || subjectId
+              ? subjectKind && subjectId
+                ? await resolveGatewayTenantScope(ctx.admin, subjectKind, subjectId)
+                : null
+              : { kind: "client" as const, id: ctx.client.id };
+            return {
+              verb: "observe" as const,
+              subjectKind: "observation",
+              scope,
+            };
           },
           async (ctx) => {
             const summary = requireString(body, "summary", 2000);

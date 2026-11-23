@@ -19,10 +19,14 @@ export const Route = createFileRoute("/api/public/v1/knowledge-outcomes")({
 
         return serveGateway(
           request,
-          async () => {
+          async (ctx) => {
             body = await readJson(request);
             const domain = requireString(body, "domain", 60);
-            return { verb: "observe" as const, subjectKind: `knowledge.${domain}` };
+            return {
+              verb: "observe" as const,
+              subjectKind: `knowledge.${domain}`,
+              scope: { kind: "knowledge" as const, id: domain },
+            };
           },
           async (ctx) => {
             const claimId = requireString(body, "claim_id", 60);

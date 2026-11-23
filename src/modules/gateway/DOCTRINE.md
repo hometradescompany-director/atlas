@@ -11,7 +11,7 @@ This is enforced in code, not documentation. No gateway endpoint mutates a regis
 
 ## Structure
 
-1. **Capability registry** — `gateway_clients`, `gateway_capabilities`, `gateway_tokens`. Every external caller is a first-class identity holding short-lived, scoped, revocable grants. Default posture is deny; a caller with no matching grant receives a structured refusal naming the missing capability.
+1. **Capability registry** — `gateway_clients`, `gateway_capabilities`, `gateway_tokens`. Every external caller is a first-class identity holding short-lived, scoped, revocable grants. A scope is exactly `{ kind, id }`: `client` is the authenticated gateway-client UUID, `tenant` is the organisation resolved from `entity_scope(kind, id)`, and `knowledge` is a knowledge-domain slug. The capability and resolved resource scope must match exactly; absent, malformed, unknown, global, and unresolved scopes are denied. Legacy grants with empty or unsupported scopes fail closed and must be reissued with an explicit scope. Default posture is deny; a caller with no matching grant receives a structured refusal naming the missing capability.
 2. **Gateway API** — `/api/public/v1/*`. One stable versioned surface, bearer capability tokens verified inside every handler.
 3. **Context capsules** — bounded, redacted, provenance-carrying packages. Never a database dump. Every capsule handed out is recorded.
 4. **Proposal queue** — external submissions are evaluated, and important ones wait for a human.

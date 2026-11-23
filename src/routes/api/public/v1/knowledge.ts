@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/public/v1/knowledge")({
 
         return serveGateway(
           request,
-          async () => {
+          async (ctx) => {
             const body = await readJson(request);
             try {
               parsed = parseKnowledgeRequest(body);
@@ -29,7 +29,11 @@ export const Route = createFileRoute("/api/public/v1/knowledge")({
               }
               throw error;
             }
-            return { verb: "read" as const, subjectKind: `knowledge.${parsed.domain}` };
+            return {
+              verb: "read" as const,
+              subjectKind: `knowledge.${parsed.domain}`,
+              scope: { kind: "knowledge" as const, id: parsed.domain },
+            };
           },
           async (ctx) => {
             const { queryKnowledge } = await import("@/modules/knowledge/lib/query.server");

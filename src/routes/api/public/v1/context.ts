@@ -5,7 +5,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { buildCapsule, recordCapsule } from "@/modules/gateway/lib/capsule.server";
 import {
-  clampLimit, optionalString, readJson, requireString, serveGateway,
+  clampLimit, optionalString, readJson, requireString, resolveGatewayTenantScope, serveGateway,
 } from "@/modules/gateway/lib/pipeline.server";
 
 export const Route = createFileRoute("/api/public/v1/context")({
@@ -15,9 +15,12 @@ export const Route = createFileRoute("/api/public/v1/context")({
         let body: Record<string, unknown> = {};
         return serveGateway(
           request,
-          async () => {
+          async (ctx) => {
             body = await readJson(request);
-            return { verb: "read" as const, subjectKind: requireString(body, "subject_kind", 60) };
+            const subjectKind = requireString(body, "subject_kind", 60);
+            const subjectId = optionalString(body, "subject_id", 100);
+            const scope = await resolveGatewayTenantScope(ctx.admin, subjectKind, subjectId);
+            return { verb: "read" as const, subjectKind, scope };
           },
           async (ctx, meta) => {
             const capsule = await buildCapsule({

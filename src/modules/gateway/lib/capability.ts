@@ -1,5 +1,10 @@
 // Capability matching — pure, testable, deny-by-default.
-import type { GatewayCapabilityRow, GatewayVerb, RefusalShape } from "../types";
+import type {
+  GatewayCapabilityRow,
+  GatewayResourceScope,
+  GatewayVerb,
+  RefusalShape,
+} from "../types";
 
 export function capabilityLabel(verb: string, subjectKind: string): string {
   return `${verb}:${subjectKind}`;
@@ -11,20 +16,50 @@ export function isCapabilityActive(cap: GatewayCapabilityRow, now = new Date()):
   return true;
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function isGatewayResourceScope(value: unknown): value is GatewayResourceScope {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const scope = value as Record<string, unknown>;
+  if (
+    Object.keys(scope).length !== 2 ||
+    typeof scope["id"] !== "string" ||
+    !scope["id"].trim() ||
+    scope["id"] !== scope["id"].trim()
+  ) {
+    return false;
+  }
+  if (scope["kind"] === "client" || scope["kind"] === "tenant") {
+    return UUID_PATTERN.test(scope["id"]);
+  }
+  return scope["kind"] === "knowledge" && /^[a-z][a-z0-9_.-]{0,59}$/.test(scope["id"]);
+}
+
+function sameScope(capabilityScope: unknown, resourceScope: unknown): boolean {
+  return (
+    isGatewayResourceScope(capabilityScope) &&
+    isGatewayResourceScope(resourceScope) &&
+    capabilityScope.kind === resourceScope.kind &&
+    capabilityScope.id === resourceScope.id
+  );
+}
+
 /**
- * A grant matches when the verb is exact and the subject kind is exact or `*`.
- * There is no implicit widening: `read` never implies `observe` or `propose`.
+ * A grant matches only when verb, subject kind and the single explicit resource
+ * scope match exactly. Missing, malformed and unknown scopes never match.
  */
 export function matchCapability(
   caps: GatewayCapabilityRow[],
   verb: GatewayVerb,
   subjectKind: string,
+  resourceScope: GatewayResourceScope | null | undefined,
   now = new Date(),
 ): GatewayCapabilityRow | null {
+  if (!isGatewayResourceScope(resourceScope)) return null;
   const active = caps.filter((c) => isCapabilityActive(c, now) && c.verb === verb);
   return (
-    active.find((c) => c.subject_kind === subjectKind) ??
-    active.find((c) => c.subject_kind === "*") ??
+    active.find((c) => c.subject_kind === subjectKind && sameScope(c.scope, resourceScope)) ??
+    active.find((c) => c.subject_kind === "*" && sameScope(c.scope, resourceScope)) ??
     null
   );
 }
@@ -52,7 +87,9 @@ export const SEALED_SUBJECT_KINDS = [
 
 export function isSealedSubject(subjectKind: string): boolean {
   const k = subjectKind.toLowerCase();
-  return SEALED_SUBJECT_KINDS.some((s) => k === s || k.startsWith(`${s}.`) || k.startsWith(`${s}_`));
+  return SEALED_SUBJECT_KINDS.some(
+    (s) => k === s || k.startsWith(`${s}.`) || k.startsWith(`${s}_`),
+  );
 }
 
 /** Proposal kinds no external caller may ever submit. */

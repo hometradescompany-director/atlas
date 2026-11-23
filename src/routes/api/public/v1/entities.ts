@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/public/v1/entities")({
 
         return serveGateway(
           request,
-          async () => {
+          async (ctx) => {
             const body = await readJson(request);
             try {
               parsed = parseEntityRegistration(body);
@@ -32,7 +32,11 @@ export const Route = createFileRoute("/api/public/v1/entities")({
               }
               throw error;
             }
-            return { verb: "observe" as const, subjectKind: "entity_map" };
+            return {
+              verb: "observe" as const,
+              subjectKind: "entity_map",
+              scope: { kind: "client" as const, id: ctx.client.id },
+            };
           },
           async (ctx) => {
             const { registerExternalEntity } = await import(
