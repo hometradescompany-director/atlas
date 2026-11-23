@@ -137,7 +137,7 @@ function isWellFormedStageEvidence(
     return true;
   }
 
-  return evidence.stage === "cleanup" && !input.isolatedEnvironmentRef;
+  return evidence.stage === "cleanup" && !input.isolatedEnvironmentRef?.trim();
 }
 
 /**
@@ -164,29 +164,18 @@ export function evaluateRecoveryRehearsal(
     const evidence = grouped.get(stage);
     return evidence?.length === 1 ? evidence[0] : undefined;
   };
-  const malformedStages = required.filter((stage) => {
-    const evidence = soleStage(stage);
-    return evidence
-      ? !isWellFormedStageEvidence(evidence, input)
-      : false;
-  });
+  const malformedStages = required.filter((stage) =>
+    grouped.get(stage)?.some((evidence) => !isWellFormedStageEvidence(evidence, input)),
+  );
   const failedStages = required.filter(
-    (stage) => {
-      const evidence = soleStage(stage);
-      return (
-        evidence?.standing === "failed" &&
-        isWellFormedStageEvidence(evidence, input)
-      );
-    },
+    (stage) => grouped.get(stage)?.some(
+      (evidence) => evidence.standing === "failed" && isWellFormedStageEvidence(evidence, input),
+    ),
   );
   const unknownStages = required.filter(
-    (stage) => {
-      const evidence = soleStage(stage);
-      return (
-        evidence?.standing === "unknown" &&
-        isWellFormedStageEvidence(evidence, input)
-      );
-    },
+    (stage) => duplicateStages.includes(stage) || grouped.get(stage)?.some(
+      (evidence) => evidence.standing === "unknown" && isWellFormedStageEvidence(evidence, input),
+    ),
   );
 
   const gaps: string[] = [];
@@ -197,35 +186,41 @@ export function evaluateRecoveryRehearsal(
   if (!input.sourceTreeDigest?.trim()) {
     gaps.push("Source tree identity is missing.");
   }
-  if (!isTimestamp(input.startedAt)) {
-    gaps.push("Rehearsal start time is missing or invalid.");
-  }
-  if (!isTimestamp(input.completedAt)) {
-    gaps.push("Rehearsal completion time is missing or invalid.");
-  }
+  if (!input.startedAt) gaps.push("Rehearsal start time is unknown.");
+  else if (!isTimestamp(input.startedAt)) gaps.push("Rehearsal start time is invalid.");
+  if (!input.completedAt) gaps.push("Rehearsal completion time is unknown.");
+  else if (!isTimestamp(input.completedAt)) gaps.push("Rehearsal completion time is invalid.");
   if (
     isTimestamp(input.startedAt) &&
     isTimestamp(input.completedAt) &&
     Date.parse(input.completedAt) < Date.parse(input.startedAt)
   ) {
-    gaps.push("Rehearsal completion precedes its start.");
+    gaps.push("Rehearsal completion precedes its start time.");
   }
-  if (!input.isolatedEnvironmentRef) {
+  if (!input.isolatedEnvironmentRef?.trim()) {
     gaps.push("No isolated restore environment is evidenced.");
   }
-  if (!input.custodySeparationRef) {
+  if (!input.custodySeparationRef?.trim()) {
     gaps.push("Source custody separation from the editing/runtime surface is unproven.");
   }
-  if (input.provenanceRefs.length === 0) {
+  if (!input.provenanceRefs.some((ref) => ref.trim())) {
     gaps.push("No provenance references are attached to the rehearsal.");
+  }
+  const unreferencedObservedStages = required.filter((stage) =>
+    grouped.get(stage)?.some(
+      (evidence) => evidence.standing === "observed" && !evidence.refs.some((ref) => ref.trim()),
+    ),
+  );
+  if (unreferencedObservedStages.length > 0) {
+    gaps.push(
+      `Observed required stages lack evidence references: ${unreferencedObservedStages.join(", ")}.`,
+    );
   }
   if (missingStages.length > 0) {
     gaps.push(`Missing required stages: ${missingStages.join(", ")}.`);
   }
   if (duplicateStages.length > 0) {
-    gaps.push(
-      `Duplicate required stages are ambiguous: ${duplicateStages.join(", ")}.`,
-    );
+    gaps.push(`Duplicate required stages: ${duplicateStages.join(", ")}.`);
   }
   if (malformedStages.length > 0) {
     gaps.push(
@@ -238,10 +233,10 @@ export function evaluateRecoveryRehearsal(
 
   const refs = [
     ...new Set([
-      ...input.provenanceRefs.filter((ref) => ref.trim()),
+      ...input.provenanceRefs,
       ...input.stages.flatMap((stage) => stage.refs),
       ...(input.custodySeparationRef ? [input.custodySeparationRef] : []),
-    ]),
+    ].filter((ref) => ref.trim())),
   ];
 
   let standing: RecoveryRehearsalStanding;
