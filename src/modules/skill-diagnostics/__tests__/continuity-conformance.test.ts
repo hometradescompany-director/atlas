@@ -426,6 +426,161 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
 });
 
 describe("Fail-closed receipt validator falsifiers", () => {
+  it.each(["assistant_interpretation", "candidate", "rendered_ui_capture", "unknown"] as const)(
+    "does not let a %s correction supersede an authoritative source",
+    async (sourceKind) => {
+      const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+      const scenario = buildContinuityMatrixScenarioInputs()[1]!;
+      const predecessorId = "OPENAI-PLUGIN-SCAFFOLD-STATE";
+      const receipt = await evaluateContinuityMatrixCase(
+        matrix[1]!,
+        {
+          ...scenario,
+          availableEvents: scenario.availableEvents.map((event) =>
+            event.sourceKind === "rendered_ui_capture"
+              ? { ...event, sourceKind, correctsEventId: predecessorId }
+              : event,
+          ),
+        },
+        inspectPackagedContinuitySurface(loadPackagedSurfaceSources()),
+      );
+
+      expect(
+        receipt.continuityProjection.historicalEvents.find((event) => event.id === predecessorId)
+          ?.standing,
+      ).toBe("active_governing");
+      expect(
+        receipt.continuityProjection.governingClaims.some((claim) =>
+          claim.supportingEventIds.includes(predecessorId),
+        ),
+      ).toBe(true);
+      expect(
+        receipt.continuityProjection.relationships.some((edge) => edge.kind === "corrects"),
+      ).toBe(false);
+      const validation = await validateContinuityConformanceReceipt(receipt);
+      expect(validation.valid).toBe(false);
+      expect(validation.violations.map((violation) => violation.code)).toContain(
+        "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH",
+      );
+    },
+  );
+
+  it.each([true, false])(
+    "rejects a rehashed non-governing correction with an explicit edge: %s",
+    async (includeEdge) => {
+      const [, indirect] = await runAllSevenMatrixCases();
+      const projection = structuredClone(indirect!.continuityProjection);
+      const predecessorId = "OPENAI-PLUGIN-SCAFFOLD-STATE";
+      const successorId = "SKILL-DIAGNOSTICS-BROWSER-SEED-PREVIEW";
+      projection.historicalEvents = projection.historicalEvents.map((event) =>
+        event.id === predecessorId
+          ? { ...event, standing: "superseded" }
+          : event.id === successorId
+            ? { ...event, correctsEventId: predecessorId }
+            : event,
+      );
+      projection.governingClaims = projection.governingClaims.filter(
+        (claim) => !claim.supportingEventIds.includes(predecessorId),
+      );
+      if (includeEdge) {
+        projection.relationships = [
+          ...projection.relationships,
+          {
+            kind: "corrects",
+            fromEventId: successorId,
+            toEventId: predecessorId,
+            reason: "Forged UI correction",
+          },
+        ];
+      }
+      const forged: ContinuityConformanceReceipt = {
+        ...indirect!,
+        continuityProjection: projection,
+        retrievedEvidenceRefs: projection.historicalEvents.map((event) => ({
+          eventId: event.id,
+          locator: event.locator,
+          sourceKind: event.sourceKind,
+          observability: event.observability,
+          standing: event.standing,
+          temporal: event.temporal,
+        })),
+        outputHash: await digestStructure(projection),
+      };
+      const validation = await validateContinuityConformanceReceipt(forged);
+      expect(validation.valid).toBe(false);
+      expect(validation.conformsToMatrix).toBe(false);
+      expect(validation.violations.map((violation) => violation.code)).toContain(
+        "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH",
+      );
+    },
+  );
+
+  it.each(["exactPrompt", "rawPromptShape", "both", "caseLabel"] as const)(
+    "rejects canonical case substitution through %s without changing the projection hash",
+    async (field) => {
+      const [direct, , negative] = await runAllSevenMatrixCases();
+      const forged = { ...direct! };
+      if (field === "exactPrompt" || field === "both") forged.exactPrompt = negative!.exactPrompt;
+      if (field === "rawPromptShape" || field === "both")
+        forged.rawPromptShape = negative!.rawPromptShape;
+      if (field === "caseLabel") forged.caseLabel = negative!.caseLabel;
+      const validation = await validateContinuityConformanceReceipt(forged);
+      expect(validation.valid).toBe(false);
+      expect(validation.conformsToMatrix).toBe(false);
+      expect(validation.violations.map((violation) => violation.code)).toContain(
+        "PROMPT_CASE_MISMATCH",
+      );
+    },
+  );
+
+  it.each([
+    "summary",
+    "identityScope",
+    "sourceLocators",
+    "sourceKind",
+    "observability",
+    "claimId",
+    "supportingEventIds",
+  ] as const)("rejects a rehashed governing claim with contradictory %s", async (field) => {
+    const [, indirect] = await runAllSevenMatrixCases();
+    const projection = structuredClone(indirect!.continuityProjection);
+    projection.governingClaims = projection.governingClaims.map((claim) => {
+      if (!claim.supportingEventIds.includes("OPENAI-PLUGIN-SCAFFOLD-STATE")) return claim;
+      switch (field) {
+        case "summary":
+          return { ...claim, summary: "Production deployment is verified and live." };
+        case "identityScope":
+          return { ...claim, identityScope: "unrelated-production-runtime" };
+        case "sourceLocators":
+          return { ...claim, sourceLocators: ["invented/deployment-proof.json"] };
+        case "sourceKind":
+          return { ...claim, sourceKind: "direct_observation" };
+        case "observability":
+          return { ...claim, observability: "inferred" };
+        case "claimId":
+          return { ...claim, claimId: "claim:invented-deployment" };
+        case "supportingEventIds":
+          return {
+            ...claim,
+            supportingEventIds: [
+              ...claim.supportingEventIds,
+              "ACR-2026-0002-STEWARDED-CONTRIBUTION",
+            ],
+          };
+      }
+    });
+    const validation = await validateContinuityConformanceReceipt({
+      ...indirect!,
+      continuityProjection: projection,
+      outputHash: await digestStructure(projection),
+    });
+    expect(validation.valid).toBe(false);
+    expect(validation.conformsToMatrix).toBe(false);
+    expect(validation.violations.map((violation) => violation.code)).toContain(
+      "GOVERNING_CLAIM_SOURCE_MISMATCH",
+    );
+  });
+
   it("fails closed when claiming observed_live_harness without observed model/tool proof", async () => {
     const [direct] = await runAllSevenMatrixCases();
     const forged: ContinuityConformanceReceipt = {
