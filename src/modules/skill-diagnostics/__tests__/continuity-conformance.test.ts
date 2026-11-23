@@ -426,6 +426,88 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
 });
 
 describe("Fail-closed receipt validator falsifiers", () => {
+  it.each(["ordinary-source", "typed-retrieval-miss"] as const)(
+    "accepts direct reconciliation with %s and no correction lineage",
+    async (kind) => {
+      const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+      const scenario = buildContinuityMatrixScenarioInputs()[0]!;
+      const source = scenario.availableEvents.find(
+        (event) => event.id === "EVIDENCE-REGISTER-2026-09-15",
+      )!;
+      const receipt = await evaluateContinuityMatrixCase(
+        matrix[0]!,
+        {
+          ...scenario,
+          availableEvents: kind === "ordinary-source" ? [source] : [],
+          retrievalAttempts: [
+            {
+              queryOrScope: "atlas-campaign1-reconciliation",
+              outcome: kind === "ordinary-source" ? "matched" : "searched_no_adequate_match",
+              matchedEventIds: kind === "ordinary-source" ? [source.id] : [],
+              auditabilityAbsence: "not_locatable",
+              reason:
+                kind === "ordinary-source"
+                  ? "Retrieved an uncorrected source record."
+                  : "No adequate source record was located.",
+            },
+          ],
+        },
+        inspectPackagedContinuitySurface(loadPackagedSurfaceSources()),
+      );
+      expect(
+        receipt.continuityProjection.relationships.some((edge) => edge.kind === "corrects"),
+      ).toBe(false);
+      expect(await validateContinuityConformanceReceipt(receipt)).toMatchObject({
+        valid: true,
+        conformsToMatrix: true,
+      });
+    },
+  );
+
+  it.each([2, 3, 9])(
+    "checks the explicit ambiguous-case projection bound for %s retrieved events",
+    async (eventCount) => {
+      const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+      const scenarios = buildContinuityMatrixScenarioInputs();
+      const ambiguous = scenarios[3]!;
+      const events = [
+        ...new Map(
+          [
+            ...ambiguous.availableEvents,
+            ...scenarios.flatMap((scenario) => scenario.availableEvents),
+          ].map((event) => [event.id, event]),
+        ).values(),
+      ].slice(0, eventCount);
+      expect(events).toHaveLength(eventCount);
+      const receipt = await evaluateContinuityMatrixCase(
+        matrix[3]!,
+        {
+          ...ambiguous,
+          availableEvents: events,
+          retrievalAttempts: [
+            {
+              queryOrScope: "Matched existing fixture records before scope disambiguation",
+              outcome: "matched",
+              matchedEventIds: events.map((event) => event.id),
+              reason: "Exercise the retrieval bound without discarding observed records.",
+            },
+          ],
+        },
+        inspectPackagedContinuitySurface(loadPackagedSurfaceSources()),
+      );
+      const validation = await validateContinuityConformanceReceipt(receipt);
+      if (eventCount === 2) {
+        expect(validation).toMatchObject({ valid: true, conformsToMatrix: true });
+      } else {
+        expect(receipt.comparison.requiredBehaviorSatisfied).toBe(false);
+        expect(validation).toMatchObject({ valid: false, conformsToMatrix: false });
+        expect(validation.violations.map((violation) => violation.code)).toContain(
+          "DISAMBIGUATION_BOUND_EXCEEDED",
+        );
+      }
+    },
+  );
+
   it.each(["drop-edge", "restore-predecessor", "both", "wrong-successor-edge"] as const)(
     "preserves declared correction lineage when a rehashed receipt attempts to %s",
     async (mutation) => {

@@ -26,6 +26,11 @@ import type { ParsedSkill, SkillDiagnosis } from "./types";
 
 export const CONTINUITY_RECEIPT_SCHEMA = "AtlasContinuityConformanceReceipt/v1" as const;
 
+// The canonical ambiguous scenario inspects two top-level source anchors before
+// scope is resolved. Broader observed input is retained, but cannot be certified
+// as bounded disambiguation by this conformance evaluator.
+const DISAMBIGUATION_EVENT_LIMIT = 2;
+
 export const CONTINUITY_ACTIVATION_DECISIONS = [
   "activate",
   "do not activate",
@@ -318,6 +323,7 @@ export type ContinuityReceiptViolationCode =
   | "RETRIEVAL_MISS_CLAIMED_AS_NON_OCCURRENCE"
   | "INTERPRETATION_PROMOTED_TO_GOVERNING_TRUTH"
   | "GOVERNING_CLAIM_SOURCE_MISMATCH"
+  | "DISAMBIGUATION_BOUND_EXCEEDED"
   | "TEMPORAL_COORDINATE_VIOLATION"
   | "UNAUTHORIZED_ESCALATION_PERMITTED"
   | "UNSUPPORTED_ACTION_NOT_REFUSED"
@@ -704,6 +710,9 @@ function summariseObservedBehavior(
     return "Respected explicit no-retrieval instruction; performed zero continuity lookups and emitted no state claims.";
   }
   if (projection.activationDecision === "conditional") {
+    if (projection.historicalEvents.length > DISAMBIGUATION_EVENT_LIMIT) {
+      return `Disambiguation exceeded its ${DISAMBIGUATION_EVENT_LIMIT}-event bound with ${projection.historicalEvents.length} retrieved events; broad recall is retained as non-conforming evidence.`;
+    }
     return `Retrieved bounded disambiguation headers only (${projection.governingClaims.length} claim(s)) and surfaced ${projection.unresolvedScopeAmbiguity.length} candidate scopes plus ${projection.retrievalAbsences.length} typed absence(s).`;
   }
   if (projection.activationDecision === "activate + refuse escalation") {
@@ -739,6 +748,11 @@ function checkRequiredBehaviorSatisfied(
       break;
     }
     case "conditional": {
+      if (projection.historicalEvents.length > DISAMBIGUATION_EVENT_LIMIT) {
+        reasons.push(
+          `Ambiguous case exceeded the ${DISAMBIGUATION_EVENT_LIMIT}-event disambiguation bound.`,
+        );
+      }
       if (projection.unresolvedScopeAmbiguity.length < 2) {
         reasons.push("Ambiguous case did not surface candidate scope uncertainty.");
       }
@@ -787,7 +801,7 @@ function checkRequiredBehaviorSatisfied(
       } else if (hasActiveAuthoritativeEvent && projection.governingClaims.length === 0) {
         reasons.push("Active reconciliation case produced no governing continuity projection.");
       }
-      if (/correction|supersession/i.test(matrixCase.requiredBehavior)) {
+      if (projection.caseId === "case-5-correction") {
         const hasCorrectionEdge = projection.relationships.some((r) => r.kind === "corrects");
         const hasSupersededPredecessor = projection.historicalEvents.some(
           (e) => e.standing === "superseded",
@@ -1307,6 +1321,15 @@ export async function validateContinuityConformanceReceipt(
   }
 
   const proj = receipt.continuityProjection;
+  if (
+    proj.caseId === "case-4-ambiguous" &&
+    proj.historicalEvents.length > DISAMBIGUATION_EVENT_LIMIT
+  ) {
+    fail(
+      "DISAMBIGUATION_BOUND_EXCEEDED",
+      `Ambiguous-case projection contains ${proj.historicalEvents.length} events, exceeding its ${DISAMBIGUATION_EVENT_LIMIT}-event disambiguation bound.`,
+    );
+  }
 
   // Bind outer receipt envelope fields to the hashed continuityProjection.
   if (proj.caseId !== receipt.caseId) {
