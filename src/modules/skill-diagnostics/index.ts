@@ -6,3 +6,5 @@ export * from "./types";
 export { parseSkill } from "./parse";
 export { diagnose, diagnoseAll } from "./match";
 export { loadSkills } from "./load";
+export * from "./continuity-conformance";
+export * from "./continuity-fixtures";
