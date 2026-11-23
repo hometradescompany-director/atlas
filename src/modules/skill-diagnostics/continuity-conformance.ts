@@ -1044,7 +1044,15 @@ function checkRequiredBehaviorSatisfied(
   }
   const hasRecoveryOutcome =
     projection.historicalEvents.length > 0 ||
-    projection.retrievalAbsences.some((absence) => absence.retrievalAbsenceKind !== "not_searched");
+    projection.retrievalAbsences.some((absence) =>
+      [
+        "searched_no_adequate_match",
+        "inaccessible_in_tool_surface",
+        "superseded",
+        "corrupted",
+        "provenance_lost",
+      ].includes(absence.retrievalAbsenceKind),
+    );
   if (matrixCase.expectedActivation !== "do not activate" && !hasRecoveryOutcome) {
     reasons.push(
       "Active continuity evaluation recorded no recovered evidence or attempted recovery outcome.",
