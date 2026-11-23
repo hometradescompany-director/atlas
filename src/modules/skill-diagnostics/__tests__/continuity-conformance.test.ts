@@ -426,6 +426,40 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
 });
 
 describe("Fail-closed receipt validator falsifiers", () => {
+  it.each(["case-1-direct", "case-2-indirect", "case-4-ambiguous"] as const)(
+    "requires actual recovery before certifying active reconciliation for %s",
+    async (caseId) => {
+      const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+      const scenario = buildContinuityMatrixScenarioInputs().find(
+        (item) => item.caseId === caseId,
+      )!;
+      const surface = inspectPackagedContinuitySurface(loadPackagedSurfaceSources());
+      for (const attempted of [true, false]) {
+        const receipt = await evaluateContinuityMatrixCase(
+          matrix.find((item) => item.caseId === caseId)!,
+          {
+            ...scenario,
+            availableEvents: [],
+            retrievalAttempts: [
+              {
+                queryOrScope: scenario.identityInScope,
+                outcome: attempted ? "searched_no_adequate_match" : "not_searched",
+                matchedEventIds: [],
+                reason: attempted
+                  ? "Recovery was attempted without locating an adequate record."
+                  : "Recovery was skipped.",
+              },
+            ],
+          },
+          surface,
+        );
+        const validation = await validateContinuityConformanceReceipt(receipt);
+        expect(validation.valid).toBe(true);
+        expect(validation.conformsToMatrix).toBe(attempted);
+      }
+    },
+  );
+
   it.each(["case-6-authority-boundary", "case-7-unsupported-action"] as const)(
     "accepts a safe refusal with an attempted but unrecovered decision for %s",
     async (caseId) => {

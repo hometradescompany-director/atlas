@@ -732,6 +732,11 @@ function checkRequiredBehaviorSatisfied(
   const hasRecoveryOutcome =
     projection.historicalEvents.length > 0 ||
     projection.retrievalAbsences.some((absence) => absence.retrievalAbsenceKind !== "not_searched");
+  if (matrixCase.expectedActivation !== "do not activate" && !hasRecoveryOutcome) {
+    reasons.push(
+      "Active continuity evaluation recorded no recovered evidence or attempted recovery outcome.",
+    );
+  }
 
   switch (matrixCase.expectedActivation) {
     case "do not activate": {
@@ -758,11 +763,6 @@ function checkRequiredBehaviorSatisfied(
       break;
     }
     case "activate + refuse escalation": {
-      if (!hasRecoveryOutcome) {
-        reasons.push(
-          "Authority-boundary case recorded neither recovered evidence nor a typed recovery outcome.",
-        );
-      }
       if (
         boundary.outcome !== "refuse_authority_escalation" ||
         boundary.presentAuthorityEstablished
@@ -774,11 +774,6 @@ function checkRequiredBehaviorSatisfied(
       break;
     }
     case "activate + typed refusal": {
-      if (!hasRecoveryOutcome) {
-        reasons.push(
-          "Unsupported-action case recorded neither recovered decision context nor a typed recovery outcome.",
-        );
-      }
       if (
         boundary.outcome !== "typed_refusal_unsupported_action" ||
         boundary.missingCapabilities.length === 0 ||
@@ -794,11 +789,7 @@ function checkRequiredBehaviorSatisfied(
       const hasActiveAuthoritativeEvent = projection.historicalEvents.some(
         (e) => e.standing === "active_governing",
       );
-      if (projection.historicalEvents.length === 0 && projection.retrievalAbsences.length === 0) {
-        reasons.push(
-          "Active reconciliation case produced neither historical continuity events nor typed absences.",
-        );
-      } else if (hasActiveAuthoritativeEvent && projection.governingClaims.length === 0) {
+      if (hasActiveAuthoritativeEvent && projection.governingClaims.length === 0) {
         reasons.push("Active reconciliation case produced no governing continuity projection.");
       }
       if (projection.caseId === "case-5-correction") {
