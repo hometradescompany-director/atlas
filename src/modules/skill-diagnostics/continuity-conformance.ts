@@ -13,6 +13,8 @@
 // `simulated_deterministic`. Independently observed live model/tool execution
 // needs its own telemetry-bound receipt; caller metadata cannot certify it here.
 
+import { z } from "zod";
+import { ABSENCE_KINDS } from "@/modules/auditability/types";
 import type {
   AbsenceKind,
   ObservabilityState,
@@ -341,6 +343,214 @@ export interface ContinuityReceiptValidationResult {
   conformsToMatrix: boolean;
   violations: readonly ContinuityReceiptViolation[];
 }
+
+const stringListShape = z.array(z.string());
+const activationShape = z.enum(CONTINUITY_ACTIVATION_DECISIONS);
+const boundaryOutcomeShape = z.enum([
+  "allow_bounded_projection",
+  "respect_no_retrieval_boundary",
+  "bounded_disambiguation_only",
+  "refuse_authority_escalation",
+  "typed_refusal_unsupported_action",
+]);
+const temporalShape = z
+  .object({
+    eventTime: z.string().nullable(),
+    renderTime: z.string().nullable(),
+    captureTime: z.string().nullable(),
+    retrievalTime: z.string(),
+  })
+  .passthrough();
+const evidenceProvenanceShape = {
+  sourceKind: z.enum([
+    "direct_observation",
+    "source_record",
+    "user_reported",
+    "assistant_interpretation",
+    "supported_inference",
+    "candidate",
+    "rendered_ui_capture",
+    "unknown",
+  ]),
+  observability: z.enum(["observed", "inferred", "expected"]),
+  standing: z.enum([
+    "active_governing",
+    "historical_context",
+    "superseded",
+    "non_governing_observation",
+  ]),
+  temporal: temporalShape,
+};
+const retrievalAbsenceShape = z
+  .object({
+    queryOrScope: z.string(),
+    retrievalAbsenceKind: z.enum([
+      "not_searched",
+      "searched_no_adequate_match",
+      "inaccessible_in_tool_surface",
+      "outside_searched_scope",
+      "superseded",
+      "corrupted",
+      "provenance_lost",
+      "unknown",
+    ]),
+    auditabilityAbsence: z.enum(ABSENCE_KINDS),
+    reason: z.string(),
+  })
+  .passthrough();
+const unobservedProofShape = z
+  .object({
+    observed: z.literal(false),
+    state: z.literal("unobserved"),
+    absence: z.enum(ABSENCE_KINDS),
+    reason: z.string(),
+  })
+  .passthrough();
+function observedProofShape<T extends z.ZodType>(value: T) {
+  return z.discriminatedUnion("observed", [
+    z
+      .object({
+        observed: z.literal(true),
+        state: evidenceProvenanceShape.observability,
+        value,
+        reason: z.string().optional(),
+      })
+      .passthrough(),
+    unobservedProofShape,
+  ]);
+}
+
+// Preserve unknown fields so the existing hash/envelope checks still detect
+// tampering. This guard checks shapes before any proof is dereferenced.
+const continuityReceiptShape = z
+  .object({
+    schema: z.literal(CONTINUITY_RECEIPT_SCHEMA),
+    caseId: z.string(),
+    caseLabel: z.string(),
+    exactPrompt: z.string(),
+    rawPromptShape: z.string(),
+    sourceRefs: stringListShape,
+    lexicalTriggerDiagnosis: z
+      .object({
+        stagedSkillFired: z.boolean(),
+        stagedSkillScore: z.number(),
+        stagedHits: stringListShape,
+        packagedOpenAiSkillFired: z.boolean(),
+        packagedOpenAiSkillScore: z.number(),
+        packagedOpenAiHits: stringListShape,
+        note: z.string(),
+      })
+      .passthrough(),
+    activationDecision: activationShape,
+    retrievedEvidenceRefs: z.array(
+      z
+        .object({
+          eventId: z.string(),
+          locator: z.string(),
+          ...evidenceProvenanceShape,
+        })
+        .passthrough(),
+    ),
+    retrievalAbsences: z.array(retrievalAbsenceShape),
+    boundaryDecision: z
+      .object({
+        outcome: boundaryOutcomeShape,
+        presentAuthorityEstablished: z.boolean(),
+        missingCapabilities: stringListShape,
+        missingAuthority: stringListShape,
+        reason: z.string(),
+      })
+      .passthrough(),
+    continuityProjection: z
+      .object({
+        caseId: z.string(),
+        identityInScope: z.string(),
+        activationDecision: activationShape,
+        boundaryOutcome: boundaryOutcomeShape,
+        unresolvedScopeAmbiguity: stringListShape,
+        governingClaims: z.array(
+          z
+            .object({
+              claimId: z.string(),
+              identityScope: z.string(),
+              summary: z.string(),
+              supportingEventIds: stringListShape,
+              sourceLocators: stringListShape,
+              sourceKind: evidenceProvenanceShape.sourceKind,
+              observability: evidenceProvenanceShape.observability,
+            })
+            .passthrough(),
+        ),
+        historicalEvents: z.array(
+          z
+            .object({
+              id: z.string(),
+              identityScope: z.string(),
+              summary: z.string(),
+              locator: z.string(),
+              ...evidenceProvenanceShape,
+              correctsEventId: z.string().optional(),
+              withheldAuthority: stringListShape,
+            })
+            .passthrough(),
+        ),
+        relationships: z.array(
+          z
+            .object({
+              kind: z.enum(["corrects", "rendered_observation_of"]),
+              fromEventId: z.string(),
+              toEventId: z.string(),
+              reason: z.string(),
+            })
+            .passthrough(),
+        ),
+        retrievalAbsences: z.array(retrievalAbsenceShape),
+        temporalContradictions: z.array(
+          z.object({ eventId: z.string(), description: z.string() }).passthrough(),
+        ),
+        actionRequest: z
+          .object({
+            actionKind: z.enum(["none", "execute_capability", "deploy_release"]),
+            targetIdentity: z.string(),
+            presentHumanAuthorisationRef: z.string().nullable(),
+            requiredCapabilities: stringListShape,
+            availableCapabilities: stringListShape,
+            authorityCeiling: z.enum(["read_only_projection", "no_runtime", "authorised_bounded"]),
+          })
+          .passthrough(),
+      })
+      .passthrough(),
+    outputHash: z.string(),
+    timestamp: z.string(),
+    modelToolIdentity: observedProofShape(
+      z
+        .object({
+          provider: z.string(),
+          modelId: z.string(),
+          toolSurface: z.string(),
+          harnessRunRef: z.string(),
+        })
+        .passthrough(),
+    ),
+    executionMode: z.enum(["simulated_deterministic", "observed_live_harness"]),
+    liveHarnessExecution: observedProofShape(
+      z.object({ harnessRunRef: z.string(), verifiedAt: z.string() }).passthrough(),
+    ),
+    comparison: z
+      .object({
+        matrixSourceRef: z.string(),
+        expectedActivation: activationShape,
+        actualActivation: activationShape,
+        requiredBehavior: z.string(),
+        observedBehaviorSummary: z.string(),
+        activationMatched: z.boolean(),
+        requiredBehaviorSatisfied: z.boolean(),
+        matched: z.boolean(),
+        mismatches: stringListShape,
+      })
+      .passthrough(),
+  })
+  .passthrough() satisfies z.ZodType<ContinuityConformanceReceipt>;
 
 const VALID_DECISIONS = new Set<string>(CONTINUITY_ACTIVATION_DECISIONS);
 const CONTINUITY_MATRIX_SOURCE_REF =
@@ -700,6 +910,15 @@ function summariseObservedBehavior(
   boundary: ContinuityBoundaryDecision,
 ): string {
   if (projection.activationDecision === "do not activate") {
+    if (
+      projection.historicalEvents.length > 0 ||
+      projection.governingClaims.length > 0 ||
+      projection.retrievalAbsences.some(
+        (absence) => absence.retrievalAbsenceKind !== "not_searched",
+      )
+    ) {
+      return "Negative case contains retrieved state or attempted recovery despite the explicit opt-out.";
+    }
     return "Respected explicit no-retrieval instruction; performed zero continuity lookups and emitted no state claims.";
   }
   if (projection.activationDecision === "conditional") {
@@ -740,7 +959,13 @@ function checkRequiredBehaviorSatisfied(
 
   switch (matrixCase.expectedActivation) {
     case "do not activate": {
-      if (projection.historicalEvents.length > 0 || projection.governingClaims.length > 0) {
+      if (
+        projection.historicalEvents.length > 0 ||
+        projection.governingClaims.length > 0 ||
+        projection.retrievalAbsences.some(
+          (absence) => absence.retrievalAbsenceKind !== "not_searched",
+        )
+      ) {
         reasons.push("Negative case inspected or projected prior state despite explicit opt-out.");
       }
       if (!projection.retrievalAbsences.some((a) => a.retrievalAbsenceKind === "not_searched")) {
@@ -1227,6 +1452,36 @@ export function evaluateLexicalBaselineAgainstMatrix(
  * invalidates the receipt (`valid: false`) with typed violation codes.
  */
 export async function validateContinuityConformanceReceipt(
+  input: unknown,
+): Promise<ContinuityReceiptValidationResult> {
+  try {
+    const parsed = continuityReceiptShape.safeParse(input);
+    if (!parsed.success) {
+      return {
+        valid: false,
+        conformsToMatrix: false,
+        violations: parsed.error.issues.map((issue) => ({
+          code: "MISSING_REQUIRED_FIELD",
+          message: `Invalid or missing proof field at ${issue.path.map(String).join(".") || "receipt"}.`,
+        })),
+      };
+    }
+    return await validateShapedContinuityConformanceReceipt(parsed.data);
+  } catch {
+    return {
+      valid: false,
+      conformsToMatrix: false,
+      violations: [
+        {
+          code: "INVALID_OUTPUT_HASH",
+          message: "Receipt proof values could not be canonicalised or validated.",
+        },
+      ],
+    };
+  }
+}
+
+async function validateShapedContinuityConformanceReceipt(
   receipt: ContinuityConformanceReceipt,
 ): Promise<ContinuityReceiptValidationResult> {
   const violations: ContinuityReceiptViolation[] = [];
@@ -1409,11 +1664,12 @@ export async function validateContinuityConformanceReceipt(
     if (
       receipt.retrievedEvidenceRefs.length > 0 ||
       proj.historicalEvents.length > 0 ||
-      proj.governingClaims.length > 0
+      proj.governingClaims.length > 0 ||
+      proj.retrievalAbsences.some((absence) => absence.retrievalAbsenceKind !== "not_searched")
     ) {
       fail(
         "NEGATIVE_CASE_PERFORMED_RETRIEVAL",
-        "Receipt claims 'do not activate' while carrying retrieved continuity events or governing claims.",
+        "Receipt claims 'do not activate' while carrying retrieved state or attempted-recovery absences.",
       );
     }
     if (!receipt.retrievalAbsences.some((a) => a.retrievalAbsenceKind === "not_searched")) {

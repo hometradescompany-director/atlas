@@ -426,6 +426,98 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
 });
 
 describe("Fail-closed receipt validator falsifiers", () => {
+  it.each([
+    "searched_no_adequate_match",
+    "inaccessible_in_tool_surface",
+    "outside_searched_scope",
+    "superseded",
+    "corrupted",
+    "provenance_lost",
+    "unknown",
+  ] as const)("rejects attempted %s retrieval in an opt-out receipt", async (kind) => {
+    const receipts = await runAllSevenMatrixCases();
+    const negative = receipts.find((receipt) => receipt.caseId === "case-3-negative")!;
+    const absences = [
+      ...negative.retrievalAbsences,
+      {
+        queryOrScope: "prior state",
+        retrievalAbsenceKind: kind,
+        auditabilityAbsence: "unknown" as const,
+        reason: "A recovery attempt occurred despite the explicit opt-out.",
+      },
+    ];
+    const projection = { ...negative.continuityProjection, retrievalAbsences: absences };
+    const validation = await validateContinuityConformanceReceipt({
+      ...negative,
+      retrievalAbsences: absences,
+      continuityProjection: projection,
+      outputHash: await digestStructure(projection),
+    });
+    expect(validation).toMatchObject({ valid: false, conformsToMatrix: false });
+    expect(validation.violations.map((violation) => violation.code)).toContain(
+      "NEGATIVE_CASE_PERFORMED_RETRIEVAL",
+    );
+  });
+
+  describe.each([
+    "liveHarnessExecution",
+    "modelToolIdentity",
+    "continuityProjection",
+    "comparison",
+    "boundaryDecision",
+    "lexicalTriggerDiagnosis",
+    "retrievedEvidenceRefs",
+    "retrievalAbsences",
+    "continuityProjection.actionRequest",
+    "continuityProjection.historicalEvents.0.temporal",
+    "retrievedEvidenceRefs.0.temporal",
+    "continuityProjection.governingClaims.0.supportingEventIds",
+    "continuityProjection.relationships",
+    "continuityProjection.retrievalAbsences",
+    "continuityProjection.temporalContradictions",
+    "modelToolIdentity.observed",
+  ])("Malformed proof field %s", (path) => {
+    it.each(["missing", "null"])("returns a typed failure when %s", async (kind) => {
+      const [direct] = await runAllSevenMatrixCases();
+      const malformed = structuredClone(direct) as unknown as Record<string, unknown>;
+      const segments = path.split(".");
+      let target = malformed;
+      for (const segment of segments.slice(0, -1))
+        target = target[segment] as Record<string, unknown>;
+      const field = segments.at(-1)!;
+      if (kind === "missing") delete target[field];
+      else target[field] = null;
+      const validation = await validateContinuityConformanceReceipt(malformed);
+      expect(validation).toMatchObject({ valid: false, conformsToMatrix: false });
+      expect(validation.violations.map((violation) => violation.code)).toContain(
+        "MISSING_REQUIRED_FIELD",
+      );
+    });
+  });
+
+  it.each([null, undefined, [], 42])(
+    "returns a typed failure for non-receipt input %j",
+    async (input) => {
+      const validation = await validateContinuityConformanceReceipt(input);
+      expect(validation).toMatchObject({ valid: false, conformsToMatrix: false });
+      expect(validation.violations.map((violation) => violation.code)).toContain(
+        "MISSING_REQUIRED_FIELD",
+      );
+    },
+  );
+
+  it("returns a typed failure for a proof value that cannot be canonicalised", async () => {
+    const [direct] = await runAllSevenMatrixCases();
+    const malformed = {
+      ...direct!,
+      continuityProjection: { ...direct!.continuityProjection, unsupportedValue: 1n },
+    };
+    expect(await validateContinuityConformanceReceipt(malformed)).toMatchObject({
+      valid: false,
+      conformsToMatrix: false,
+    });
+  });
+
   it.each(["case-1-direct", "case-2-indirect", "case-4-ambiguous"] as const)(
     "requires actual recovery before certifying active reconciliation for %s",
     async (caseId) => {
