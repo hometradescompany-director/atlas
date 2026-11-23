@@ -2,6 +2,10 @@
 
 ## Active
 
+- [ ] Swarm live hand-off — blocked: no deployed Swarm Home Hub ingress (POST /swarm-home/events) exists to point SWARM_HANDOFF_URL at.
+- [x] Codex corpus pages, glossary, campaign-lens projection (2026-10-06).
+- [x] Submit example Codex document and confirm it lands in Documents.
+
 - Enable Google Cloud for Atlas (Vertex, BigQuery, Cloud Storage, Cloud Run, Secret Manager, Drive, Maps) using existing connectors/secrets where possible.
 
 
@@ -43,3 +47,33 @@
 - [ ] (Held, requires authority) TestBrush dry-run report — parsed payload not present in
       this environment; recorded as a typed absence.
 - [ ] (Held, requires authority) Live reconciliation of the 42 customer pairs.
+
+## Compass lineage reconciliation (2026-09-15)
+
+- [x] Declare the three unregistered workspace projects with typed unknowns.
+- [x] Correct the Diamond Shield Suite project id; prior claim preserved as superseded.
+- [x] Record the Reaction Studio / Skills Foundry display-name drift by id.
+- [x] Compass maturity ladder mapped to federation edge states (derivation one-way).
+- [x] Federation + compass-status tests (245 in the software suite) and typecheck.
+- [ ] (Held, requires authority) Inspect Diamond Shield Suite and Causal Trajectory.
+- [ ] (Held, requires authority) Correct the Compass-side claims (Property Hubs BUILT,
+      Tradie Onboarding BUILT, Stewardship PLANNED) at their source.
+- [ ] (Held, requires authority) GitHub push of this reconciliation pass.
+
+## Five-part pass + authority architecture (2026-10-05)
+
+- [x] Parse TestBrush / TestFlow / TestBuilt books; zero-write dry-run (TFP 1,070 and TBM 807 would insert cleanly; TBP blocked by 556 stale mappings + 2 changed customers).
+- [ ] Live fixture loads — blocked: needs user approval after dry-run reports; TBP needs reconciliation first.
+- [x] Steward reference tables locked to admin/owner reads; induction reads narrowed server-side.
+- [x] MCP manifest regenerated from registered tools (29).
+- [x] Atlas -> Swarm hand-off contract + server functions (fail closed).
+- [x] Align Atlas hand-off with Swarm PR #416 ingress (top-level fields, 202 ack + correlation check)
+- [x] Canonical spec docs/integration/atlas-swarm-handoff-v1.md (#416 merged; distinct from #417 peer handshake)
+- [x] Gateway client swarm-home-hub + observe:event narrowed to swarm.work.result (enforced in events route)
+- [x] Swarm return reporter (swarm.work.result) written + tested locally; pushed to PR #417 branch with CI typecheck fix
+- [x] Swarm Atlas gateway token issued (hash in DB; raw in Atlas secret SWARM_ATLAS_GATEWAY_TOKEN, prefixed atlas_gw_); authenticated result delivery verified
+- [ ] Swarm live round trip — blocked: no deployed Swarm host; SWARM_HANDOFF_URL/SWARM_HANDOFF_TOKEN unset.
+- [x] Branch checkpoint dry-run vs GitHub main (39 new, 18 changed, 1 GitHub-only).
+- [ ] Push checkpoint branch — blocked: user approval of dry-run.
+- [x] Authority/identity/capability inspection + staged plan written.
+- [ ] Authority stages 1–6 — blocked: user approval per stage.
