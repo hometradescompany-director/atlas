@@ -426,6 +426,158 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
 });
 
 describe("Fail-closed receipt validator falsifiers", () => {
+  it.each(["replace-with-duplicate", "omit-source", "duplicate-source", "no-claims"] as const)(
+    "rejects an incomplete or non-unique rehashed claim collection: %s",
+    async (mutation) => {
+      const [, indirect] = await runAllSevenMatrixCases();
+      const projection = structuredClone(indirect!.continuityProjection);
+      const first = projection.governingClaims[0]!;
+      if (mutation === "replace-with-duplicate") projection.governingClaims = [first, first];
+      if (mutation === "omit-source") projection.governingClaims = [first];
+      if (mutation === "duplicate-source")
+        projection.governingClaims = [...projection.governingClaims, first];
+      if (mutation === "no-claims") projection.governingClaims = [];
+      const validation = await validateContinuityConformanceReceipt({
+        ...indirect!,
+        continuityProjection: projection,
+        outputHash: await digestStructure(projection),
+        comparison: {
+          ...indirect!.comparison,
+          observedBehaviorSummary: indirect!.comparison.observedBehaviorSummary.replace(
+            /\d+ governing claim\(s\)/,
+            `${projection.governingClaims.length} governing claim(s)`,
+          ),
+        },
+      });
+      expect(validation).toMatchObject({ valid: false, conformsToMatrix: false });
+      expect(validation.violations.map((violation) => violation.code)).toContain(
+        "GOVERNING_CLAIM_SOURCE_MISMATCH",
+      );
+    },
+  );
+
+  it.each([2, 3])("does not accept a %s-event correction cycle", async (size) => {
+    const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+    const scenario = buildContinuityMatrixScenarioInputs()[0]!;
+    const events = scenario.availableEvents
+      .filter((event) =>
+        [
+          "PROM-DIAMOND-2026-09-08",
+          "PROM-DIAMOND-IFACE-2026-09-09",
+          "RES-RC-DIAMOND-002-2026-09-10",
+        ].includes(event.id),
+      )
+      .slice(0, size);
+    expect(events).toHaveLength(size);
+    const cyclic = events.map((event, index) => ({
+      ...event,
+      correctsEventId: events[(index + 1) % size]!.id,
+    }));
+    const receipt = await evaluateContinuityMatrixCase(
+      matrix[0]!,
+      {
+        ...scenario,
+        availableEvents: cyclic,
+        retrievalAttempts: [
+          {
+            queryOrScope: "correction lineage",
+            outcome: "matched",
+            matchedEventIds: cyclic.map((event) => event.id),
+            reason: "Exercise contradictory circular corrections.",
+          },
+        ],
+      },
+      inspectPackagedContinuitySurface(loadPackagedSurfaceSources()),
+    );
+    expect(receipt.continuityProjection.historicalEvents).toHaveLength(size);
+    expect(
+      receipt.continuityProjection.historicalEvents.every(
+        (event) => event.standing === "superseded",
+      ),
+    ).toBe(false);
+    expect(receipt.continuityProjection.governingClaims).toHaveLength(0);
+    expect(receipt.comparison.requiredBehaviorSatisfied).toBe(false);
+    const validation = await validateContinuityConformanceReceipt(receipt);
+    expect(validation).toMatchObject({ valid: false, conformsToMatrix: false });
+    expect(validation.violations.map((violation) => violation.code)).toContain(
+      "CYCLIC_CORRECTION_LINEAGE",
+    );
+  });
+
+  it("retains a valid three-event acyclic correction chain", async () => {
+    const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+    const scenario = buildContinuityMatrixScenarioInputs()[0]!;
+    const events = scenario.availableEvents
+      .filter((event) =>
+        [
+          "PROM-DIAMOND-2026-09-08",
+          "PROM-DIAMOND-IFACE-2026-09-09",
+          "RES-RC-DIAMOND-002-2026-09-10",
+        ].includes(event.id),
+      )
+      .slice(0, 3);
+    expect(events).toHaveLength(3);
+    const chain = events.map((event, index) => ({
+      ...event,
+      ...(index > 0 ? { correctsEventId: events[index - 1]!.id } : {}),
+    }));
+    const receipt = await evaluateContinuityMatrixCase(
+      matrix[0]!,
+      {
+        ...scenario,
+        availableEvents: chain,
+        retrievalAttempts: [
+          {
+            queryOrScope: "correction lineage",
+            outcome: "matched",
+            matchedEventIds: chain.map((event) => event.id),
+            reason: "Exercise preserved acyclic correction history.",
+          },
+        ],
+      },
+      inspectPackagedContinuitySurface(loadPackagedSurfaceSources()),
+    );
+    expect(
+      receipt.continuityProjection.historicalEvents.filter(
+        (event) => event.standing === "superseded",
+      ),
+    ).toHaveLength(2);
+    expect(
+      receipt.continuityProjection.governingClaims.map((claim) => claim.supportingEventIds),
+    ).toEqual([[chain[2]!.id]]);
+    expect(await validateContinuityConformanceReceipt(receipt)).toMatchObject({
+      valid: true,
+      conformsToMatrix: true,
+    });
+  });
+
+  it("rejects duplicate historical identities even when the claim set is internally consistent", async () => {
+    const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+    const scenario = buildContinuityMatrixScenarioInputs()[1]!;
+    const event = scenario.availableEvents[0]!;
+    const receipt = await evaluateContinuityMatrixCase(
+      matrix[1]!,
+      {
+        ...scenario,
+        availableEvents: [event, event],
+        retrievalAttempts: [
+          {
+            queryOrScope: "duplicate identity",
+            outcome: "matched",
+            matchedEventIds: [event.id],
+            reason: "Exercise ambiguous duplicate source identity.",
+          },
+        ],
+      },
+      inspectPackagedContinuitySurface(loadPackagedSurfaceSources()),
+    );
+    const validation = await validateContinuityConformanceReceipt(receipt);
+    expect(validation).toMatchObject({ valid: false, conformsToMatrix: false });
+    expect(validation.violations.map((violation) => violation.code)).toContain(
+      "DUPLICATE_EVIDENCE_ID",
+    );
+  });
+
   it.each([
     "searched_no_adequate_match",
     "inaccessible_in_tool_surface",
