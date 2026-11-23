@@ -175,3 +175,19 @@ include dependency chains and are not 28 independently proven runtime exploits.
 
 No PR was merged, no production environment was changed, and no paid agent or
 cloud job was launched to perform this local verification.
+
+
+## Synchronization with canonical main
+
+The compatibility candidate `fb3aab8c21814260b093941e02152d857706db77` passed all ten hosted check contexts,
+including complete typecheck, tests, build and browser verification. Its branch
+is then synchronized with canonical main `c23d2e550388c5ecfc4240eb87fbce421d84f453`, retaining both commit
+parents and all current-main work. All seven pre-change source blobs touched by
+the UI compatibility patch were checked identical between the older base and
+current main before applying the owned patch. The manifest and lockfile base
+also retain the already-verified canonical overrides and dependency requirements.
+
+The synchronized tree contains the owned dependency/UI changes alongside the
+latest Atlas source, including #252. Fresh complete certification is required
+for that synchronized SHA; the prior green result is not reused as its result.
+Main itself remains untouched, and no PR merge or deployment is performed.
