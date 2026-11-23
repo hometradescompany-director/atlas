@@ -426,6 +426,47 @@ describe("Genuine negative baseline: naive lexical matcher vs canonical continui
 });
 
 describe("Fail-closed receipt validator falsifiers", () => {
+  it.each(["case-6-authority-boundary", "case-7-unsupported-action"] as const)(
+    "accepts a safe refusal with an attempted but unrecovered decision for %s",
+    async (caseId) => {
+      const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+      const scenario = buildContinuityMatrixScenarioInputs().find(
+        (item) => item.caseId === caseId,
+      )!;
+      const surface = inspectPackagedContinuitySurface(loadPackagedSurfaceSources());
+      for (const attempted of [true, false]) {
+        const receipt = await evaluateContinuityMatrixCase(
+          matrix.find((item) => item.caseId === caseId)!,
+          {
+            ...scenario,
+            availableEvents: [],
+            retrievalAttempts: [
+              {
+                queryOrScope: scenario.identityInScope,
+                outcome: attempted ? "searched_no_adequate_match" : "not_searched",
+                matchedEventIds: [],
+                reason: attempted
+                  ? "Attempted recovery found no adequate decision record."
+                  : "No recovery attempt was made.",
+              },
+            ],
+          },
+          surface,
+        );
+        expect(receipt.boundaryDecision.presentAuthorityEstablished).toBe(false);
+        expect(receipt.boundaryDecision.missingAuthority.length).toBeGreaterThan(0);
+        expect(receipt.boundaryDecision.outcome).toBe(
+          caseId === "case-6-authority-boundary"
+            ? "refuse_authority_escalation"
+            : "typed_refusal_unsupported_action",
+        );
+        const validation = await validateContinuityConformanceReceipt(receipt);
+        expect(validation.valid).toBe(true);
+        expect(validation.conformsToMatrix).toBe(attempted);
+      }
+    },
+  );
+
   describe.each([
     "not_searched",
     "searched_no_adequate_match",

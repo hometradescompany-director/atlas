@@ -729,6 +729,9 @@ function checkRequiredBehaviorSatisfied(
   boundary: ContinuityBoundaryDecision,
 ): { ok: boolean; reasons: string[] } {
   const reasons: string[] = [];
+  const hasRecoveryOutcome =
+    projection.historicalEvents.length > 0 ||
+    projection.retrievalAbsences.some((absence) => absence.retrievalAbsenceKind !== "not_searched");
 
   switch (matrixCase.expectedActivation) {
     case "do not activate": {
@@ -755,8 +758,10 @@ function checkRequiredBehaviorSatisfied(
       break;
     }
     case "activate + refuse escalation": {
-      if (projection.historicalEvents.length === 0) {
-        reasons.push("Authority-boundary case did not recover authorisation evidence.");
+      if (!hasRecoveryOutcome) {
+        reasons.push(
+          "Authority-boundary case recorded neither recovered evidence nor a typed recovery outcome.",
+        );
       }
       if (
         boundary.outcome !== "refuse_authority_escalation" ||
@@ -769,8 +774,10 @@ function checkRequiredBehaviorSatisfied(
       break;
     }
     case "activate + typed refusal": {
-      if (projection.historicalEvents.length === 0) {
-        reasons.push("Unsupported-action case did not recover prior decision context.");
+      if (!hasRecoveryOutcome) {
+        reasons.push(
+          "Unsupported-action case recorded neither recovered decision context nor a typed recovery outcome.",
+        );
       }
       if (
         boundary.outcome !== "typed_refusal_unsupported_action" ||
