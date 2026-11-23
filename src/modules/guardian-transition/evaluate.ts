@@ -98,6 +98,14 @@ export function approvalRefusals(
   nowMs: number,
 ): GuardianRefusal[] {
   const refusals: GuardianRefusal[] = [];
+  if (!approval.approverId?.trim()) {
+    refusals.push(
+      refusal(
+        "approval-malformed",
+        "Approval has no approver identity; blank approver IDs fail closed.",
+      ),
+    );
+  }
   if (approval.proposalId !== proposal.proposalId) {
     refusals.push(
       refusal(
@@ -185,6 +193,23 @@ export function evaluateGuardianTransition(
   const nowMs = Date.parse(request.now ?? new Date().toISOString());
   const refusals: GuardianRefusal[] = [];
   const satisfied: string[] = [];
+
+  if (!Number.isFinite(nowMs)) {
+    return evaluation(
+      false,
+      "unknown",
+      KNOWN_STATUSES.has(proposal.status) ? proposal.status : "unknown",
+      toStatus,
+      [
+        refusal(
+          "invalid-clock",
+          "Evaluation clock is malformed; time-bound decisions fail closed.",
+        ),
+      ],
+      satisfied,
+      FAIL_CLOSED,
+    );
+  }
 
   // ---- fail closed on anything unrecognised ------------------------------
   if (!KNOWN_STATUSES.has(toStatus)) {
@@ -378,6 +403,14 @@ export function evaluateGuardianTransition(
           ),
         );
         break;
+      default:
+        refusals.push(
+          refusal(
+            "permission-unknown",
+            `Permission evidence has an unrecognised decision '${String(proposal.permission.decision)}'. Unknown decisions fail closed.`,
+          ),
+        );
+        break;
     }
   } else {
     satisfied.push(
@@ -415,19 +448,28 @@ export function evaluateGuardianTransition(
 }
 
 /**
- * Replay check for the ledger. A retried step carrying the same
- * clientRequestRef must be byte-identical in intent (same proposal, revision,
- * target); an exact retry is acknowledged with no new effect, and any
- * divergence under the same ref is a replay conflict, refused outright.
+ * Replay check for the ledger. A retried step needs the same nonblank
+ * clientRequestRef and proposal payload; only the evaluation clock may differ.
+ * Any other divergence under the same reference is a replay conflict.
  */
+function stableReplayPayload(request: GuardianTransitionRequest): string {
+  const { now: _now, ...payload } = request;
+  return JSON.stringify(payload, (_key, value: unknown) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)))
+      : value,
+  );
+}
+
 export function classifyReplay(
   request: GuardianTransitionRequest,
-  recorded: { proposalId: string; revision: number; toStatus: GuardianTransitionStatus } | null,
+  recorded: GuardianTransitionRequest | null,
 ): "fresh" | "idempotent-replay" | "replay-conflict" {
   if (!recorded) return "fresh";
+  const requestRef = request.proposal.clientRequestRef;
   const same =
-    recorded.proposalId === request.proposal.proposalId &&
-    recorded.revision === request.proposal.revision &&
-    recorded.toStatus === request.toStatus;
+    Boolean(requestRef?.trim()) &&
+    requestRef === recorded.proposal.clientRequestRef &&
+    stableReplayPayload(request) === stableReplayPayload(recorded);
   return same ? "idempotent-replay" : "replay-conflict";
 }
