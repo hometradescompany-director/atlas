@@ -134,7 +134,7 @@ function isWellFormedStageEvidence(
     evidence.stage === "object_restore" ||
     evidence.stage === "secrets_rebind"
   ) {
-    return true;
+    return evidence.refs.length > 0;
   }
 
   return evidence.stage === "cleanup" && !input.isolatedEnvironmentRef?.trim();

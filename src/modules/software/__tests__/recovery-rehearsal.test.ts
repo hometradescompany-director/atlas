@@ -233,6 +233,33 @@ describe("recovery rehearsal", () => {
     ]);
   });
 
+  it("requires applicability evidence for each full-system recovery exemption", () => {
+    const source = sourceOnly();
+    const exemptStages: RecoveryStage[] = ["database_restore", "object_restore", "secrets_rebind"];
+    const stages = [
+      ...source.stages,
+      ...exemptStages.map((name) => stage(name, "not_applicable")),
+      stage("startup"),
+    ];
+
+    const valid = evaluateRecoveryRehearsal({ ...source, scope: "full_system", stages });
+    expect(valid.standing).toBe("proven");
+    expect(valid.malformedStages).toEqual([]);
+
+    for (const name of exemptStages) {
+      for (const refs of [[], [" "], ["receipt:applicability", " "]]) {
+        const result = evaluateRecoveryRehearsal({
+          ...source,
+          scope: "full_system",
+          stages: stages.map((item) => (item.stage === name ? { ...item, refs } : item)),
+        });
+        expect(result.standing).toBe("partial");
+        expect(result.malformedStages).toEqual([name]);
+        expect(result.gaps).toContain(`Malformed required stage evidence: ${name}.`);
+      }
+    }
+  });
+
   it("does not call the 2026-09-20 GitHub source observation a recovery rehearsal", () => {
     expect(ATLAS_SOURCE_RECOVERY_STANDING_2026_09_20.standing).toBe("partial");
     expect(ATLAS_SOURCE_RECOVERY_STANDING_2026_09_20.unknownStages).toContain(
