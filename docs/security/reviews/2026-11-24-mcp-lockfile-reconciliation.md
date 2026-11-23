@@ -7,6 +7,25 @@ Observed 24 November 2026 (Australia/Brisbane), starting at PR #241 head
 Status: **draft; stack merge hold remains**. Frozen-install success does not
 complete the OAuth origin, integrated application or dependency-audit gates.
 
+## Latest compiler compatibility: unknown route errors
+
+The coherent graph repaired the server/build mismatch. Hosted certification then
+identified six route error views that assumed the Router always supplied an
+`Error`; the patched Router correctly declares thrown values as `unknown`.
+
+The root, Diamond and Software error-component signatures now use the Router's
+actual `ErrorComponentProps`. Their views, document intake and the quote portal
+use one small formatter in the existing `error-page` module. Genuine Error
+messages are preserved; unknown values and failing getters/proxies produce a
+generic retry message instead of failing the fallback itself. No route authority,
+handler, normal data view, permission or transport behavior is changed here.
+
+Eleven formatter cases were observed failing before implementation and now pass.
+Together with the thirteen dependency/parity/runtime cases, **24 focused tests
+pass**, with focused strict TypeScript checks. The dependency files remain the
+same coherent graph already verified by clean installs and 137 exact-main
+diagnostics cases. Fresh complete hosted CI must verify this compatibility patch.
+
 ## Latest verification: shared TanStack graph
 
 Hosted CI at `d96146e88b9c6f0fc6f7c7ce832d601924a98975` exposed a Bun-specific
