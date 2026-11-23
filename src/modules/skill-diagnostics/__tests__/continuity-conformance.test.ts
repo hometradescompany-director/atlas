@@ -791,6 +791,102 @@ describe("Fail-closed receipt validator falsifiers", () => {
     },
   );
 
+  it.each([
+    ["not_searched", false],
+    ["outside_searched_scope", false],
+    ["unknown", false],
+    ["searched_no_adequate_match", true],
+    ["inaccessible_in_tool_surface", true],
+    ["superseded", true],
+    ["corrupted", true],
+    ["provenance_lost", true],
+  ] as const)("requires established recovery evidence for %s", async (outcome, attempted) => {
+    const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+    const scenarios = buildContinuityMatrixScenarioInputs();
+    const surface = inspectPackagedContinuitySurface(loadPackagedSurfaceSources());
+    for (const index of [0, 1]) {
+      const receipt = await evaluateContinuityMatrixCase(
+        matrix[index]!,
+        {
+          ...scenarios[index]!,
+          availableEvents: [],
+          retrievalAttempts: [
+            {
+              queryOrScope: "Relevant continuity",
+              outcome,
+              matchedEventIds: [],
+              reason: "Exercise the evidence required for an attempted search.",
+            },
+          ],
+        },
+        surface,
+      );
+      expect(receipt.comparison.requiredBehaviorSatisfied).toBe(attempted);
+      expect(receipt.comparison.matched).toBe(attempted);
+      expect(await validateContinuityConformanceReceipt(receipt)).toMatchObject({
+        valid: true,
+        conformsToMatrix: attempted,
+      });
+      if (!attempted) {
+        expect(receipt.comparison.mismatches).toContain(
+          "Active continuity evaluation recorded no recovered evidence or attempted recovery outcome.",
+        );
+        const forged = {
+          ...receipt,
+          comparison: {
+            ...receipt.comparison,
+            requiredBehaviorSatisfied: true,
+            matched: true,
+            mismatches: [],
+          },
+        };
+        const validation = await validateContinuityConformanceReceipt(forged);
+        expect(validation).toMatchObject({ valid: false, conformsToMatrix: false });
+        expect(validation.violations.map((violation) => violation.code)).toContain(
+          "MISMATCH_MASKED_AS_PASSING",
+        );
+      }
+    }
+  });
+
+  it.each(["outside_searched_scope", "unknown"] as const)(
+    "accepts %s alongside independently established recovery",
+    async (outcome) => {
+      const matrix = parseContinuityActivationMatrix(readRepoFile(MATRIX_REF), MATRIX_REF);
+      const scenario = buildContinuityMatrixScenarioInputs()[1]!;
+      const surface = inspectPackagedContinuitySurface(loadPackagedSurfaceSources());
+      const absence = {
+        queryOrScope: "Additional scope",
+        outcome,
+        matchedEventIds: [],
+        reason: "This scope does not itself establish a search.",
+      };
+      for (const retrievalAttempts of [
+        [...scenario.retrievalAttempts, absence],
+        [
+          absence,
+          {
+            queryOrScope: "Relevant continuity",
+            outcome: "searched_no_adequate_match" as const,
+            matchedEventIds: [],
+            reason: "The relevant scope was searched.",
+          },
+        ],
+      ]) {
+        const receipt = await evaluateContinuityMatrixCase(
+          matrix[1]!,
+          { ...scenario, retrievalAttempts },
+          surface,
+        );
+        expect(receipt.comparison.requiredBehaviorSatisfied).toBe(true);
+        expect(await validateContinuityConformanceReceipt(receipt)).toMatchObject({
+          valid: true,
+          conformsToMatrix: true,
+        });
+      }
+    },
+  );
+
   describe.each([
     "not_searched",
     "searched_no_adequate_match",
