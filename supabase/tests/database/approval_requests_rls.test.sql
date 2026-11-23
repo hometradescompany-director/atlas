@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(10);
+SELECT plan(12);
 
 INSERT INTO auth.users (id, email) VALUES
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'approval-owner@example.test'),
@@ -35,21 +35,32 @@ SELECT set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaa
 UPDATE public.approval_requests
 SET status = 'approved', approver_id = auth.uid(), decided_at = now()
 WHERE id = '11111111-1111-4111-8111-111111111111';
+-- Exercise an actor admitted by the original staff INSERT policy, so these
+-- negatives prove pending-only checks rather than an unrelated staff denial.
+SELECT set_config('request.jwt.claim.sub', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', true);
+SELECT set_config('request.jwt.claims', '{"sub":"dddddddd-dddd-4ddd-8ddd-dddddddddddd","role":"authenticated"}', true);
+SELECT ok(public.is_staff(auth.uid()), 'INSERT cases use a baseline-authorized staff actor');
+SELECT lives_ok(
+  $$INSERT INTO public.approval_requests (id, requested_by, permission_key)
+    VALUES ('66666666-6666-4666-8666-666666666666',
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'legitimate.pending')$$,
+  'staff can insert a legitimate pending request'
+);
 -- Direct authenticated INSERT must not manufacture an approved decision.
 SELECT throws_ok(
-  $INSERT INTO public.approval_requests
+  $$INSERT INTO public.approval_requests
     (id, requested_by, permission_key, status, approver_id, decided_at)
     VALUES ('44444444-4444-4444-8444-444444444444',
-      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'forged.approval',
-      'approved', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', now())$,
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'forged.approval',
+      'approved', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', now())$$,
   '42501', NULL, 'direct forged approved INSERT is denied'
 );
 SELECT throws_ok(
-  $INSERT INTO public.approval_requests
+  $$INSERT INTO public.approval_requests
     (id, requested_by, permission_key, status, decision_reason)
     VALUES ('55555555-5555-4555-8555-555555555555',
-      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'forged.reason',
-      'pending', 'prewritten decision')$,
+      'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'forged.reason',
+      'pending', 'prewritten decision')$$,
   '42501', NULL, 'pending INSERT cannot prewrite decision fields'
 );
 RESET ROLE;
