@@ -7,6 +7,34 @@ Observed 24 November 2026 (Australia/Brisbane), starting at PR #241 head
 Status: **draft; stack merge hold remains**. Frozen-install success does not
 complete the OAuth origin, integrated application or dependency-audit gates.
 
+## Latest verification: shared TanStack graph
+
+Hosted CI at `d96146e88b9c6f0fc6f7c7ce832d601924a98975` exposed a Bun-specific
+split after the incremental Start update: old root Router/Core/Store versions
+remained beside newer nested copies. Full typecheck lost the route `server`
+augmentation, the production build lacked `makeSerovalPlugin` at the root, and
+the browser server failed. This failed result is retained, not called green.
+
+The Bun lock is now migrated again from the verified npm lock after the Start
+patch. The npm manifest and lock remain byte-identical to the verified npm
+install/audit. There are no hand-edited resolutions or private cache references.
+
+- **13/13 focused cases pass**, covering every npm security resolution, public
+  retrieval, the Start patch, six shared TanStack singleton versions across both
+  managers, and the actual installed serializer export used by the server build.
+- The split-lock counterexample fails exactly the four Router/Core/Store parity
+  cases. The old installed root also fails the serializer-export regression.
+- A fresh clean Bun frozen install succeeds with lifecycle scripts disabled:
+  **833 packages**. The verified npm frozen install remains **842 packages**.
+- **137 exact-main diagnostics tests pass again** with the coherent graph and
+  actual root **Zod 4.6.7**. Focused strict TypeScript checks pass.
+- Production audit remains **21 affected package records: 0 critical, 11 high,
+  8 moderate, 2 low**, from the unchanged npm lock. Fresh full hosted CI must
+  certify this repaired head before this gate can be completed.
+
+The earlier phases below document the initial candidates and their own results;
+their counts and green SHAs are historical, not substituted for the latest head.
+
 ## Final follow-up: upstream critical server-function patch
 
 The first lockfile candidate, commit

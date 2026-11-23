@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import ts from "typescript";
 
 const read = (path: string) =>
   readFileSync(new URL(`../../../../${path}`, import.meta.url), "utf8");
@@ -11,6 +12,10 @@ const lock = JSON.parse(read("package-lock.json")) as {
   packages: Record<string, { version?: string; resolved?: string }>;
 };
 const bunLock = read("bun.lock");
+const bunPackages = ts.parseConfigFileTextToJson("bun.lock", bunLock).config.packages as Record<
+  string,
+  [string, ...unknown[]]
+>;
 
 describe("combined MCP dependency reconciliation", () => {
   it.each([
@@ -42,5 +47,35 @@ describe("combined MCP dependency reconciliation", () => {
     expect(lock.packages["node_modules/@tanstack/start-server-core"].version).toBe("1.169.39");
     expect(bunLock.includes('["@tanstack/react-start@1.168.60",')).toBe(true);
     expect(bunLock.includes('["@tanstack/start-server-core@1.169.39",')).toBe(true);
+  });
+
+  it.each([
+    "@tanstack/react-start",
+    "@tanstack/start-server-core",
+    "@tanstack/react-router",
+    "@tanstack/router-core",
+    "@tanstack/react-store",
+    "@tanstack/store",
+  ])("keeps %s on one shared version across both package managers", (name) => {
+    const npmVersions = new Set(
+      Object.entries(lock.packages)
+        .filter(
+          ([path]) => path === `node_modules/${name}` || path.endsWith(`/node_modules/${name}`),
+        )
+        .map(([, dependency]) => dependency.version),
+    );
+    const bunVersions = new Set(
+      Object.values(bunPackages)
+        .map(([locator]) => locator)
+        .filter((locator) => locator.startsWith(`${name}@`))
+        .map((locator) => locator.slice(name.length + 1)),
+    );
+    expect(npmVersions.size).toBe(1);
+    expect([...bunVersions].sort()).toEqual([...npmVersions].sort());
+  });
+
+  it("exports the installed router serialization seam required by Start", async () => {
+    const serialization = await import("@tanstack/router-core/ssr/client");
+    expect(typeof serialization.makeSerovalPlugin).toBe("function");
   });
 });
