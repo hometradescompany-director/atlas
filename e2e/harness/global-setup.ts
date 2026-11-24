@@ -1,6 +1,13 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import type { TestProject } from "vitest/node";
 import { BASE_URL } from "./page";
 import { startSupabaseFixture } from "./supabase-fixture";
+
+declare module "vitest" {
+  export interface ProvidedContext {
+    e2eSupabaseUrl: string;
+  }
+}
 
 async function reachable(url: string) {
   try {
@@ -12,8 +19,9 @@ async function reachable(url: string) {
 }
 
 /** Reuse a running dev server (the Lovable sandbox keeps :8080 up); otherwise start one. */
-export default async function setup() {
+export default async function setup(project: TestProject) {
   const supabase = await startSupabaseFixture();
+  project.provide("e2eSupabaseUrl", supabase.url);
   process.env["SUPABASE_URL"] = supabase.url;
   process.env["SUPABASE_PUBLISHABLE_KEY"] = "sb_publishable_e2e";
   process.env["VITE_SUPABASE_URL"] = supabase.url;

@@ -9,25 +9,12 @@
 //
 // Both are stubbed at the network/storage boundary, never by patching app
 // code. The app under test is unmodified.
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { inject } from "vitest";
 import type { Page } from "../harness";
 
 export type Role = "admin" | "tradie" | "customer";
 
-function readEnv(key: string): string {
-  const fromProcess = process.env[key];
-  if (fromProcess) return fromProcess;
-  try {
-    const raw = readFileSync(resolve(process.cwd(), ".env"), "utf8");
-    const line = raw.split("\n").find((l) => l.trim().startsWith(`${key}=`));
-    return line ? line.slice(line.indexOf("=") + 1).trim().replace(/^["']|["']$/g, "") : "";
-  } catch {
-    return "";
-  }
-}
-
-export const SUPABASE_URL = readEnv("VITE_SUPABASE_URL");
+export const SUPABASE_URL = inject("e2eSupabaseUrl");
 
 /** supabase-js persists under `sb-<project-ref>-auth-token`. */
 export function storageKey(): string {

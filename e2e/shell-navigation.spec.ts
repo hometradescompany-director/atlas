@@ -57,7 +57,7 @@ test.describe("authenticated shell navigation", () => {
   test("the command palette opens from the shell", async ({ page }) => {
     await gotoSettled(page, "/atlas/hub");
     await page.getByRole("button", { name: /search atlas/i }).click();
-    await expect(page.getByPlaceholder(/search/i).first()).toBeVisible();
+    await expect(page.getByPlaceholder("Jump to anything… (⌘K)")).toBeVisible();
   });
 
   test("legacy URLs resolve into their Atlas destinations", async ({ page }) => {
