@@ -183,10 +183,21 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
   { path: "src/cropzero", name: "CropZero SDK", klass: "C", product: "cropzero", truthOwner: "product", interfaceMode: "read_only", rationale: "Bounded media SDK. Release lifecycle undeclared; not extracted in this pass." },
 
   // ---------------- D · incubation seed ----------------
+  {
+    path: "src/modules/triadic-registry",
+    name: "Experimental triadic lineage registry",
+    klass: "D",
+    truthOwner: "atlas",
+    interfaceMode: "internal_only",
+    rationale:
+      "Pure lineage candidate experiment with explicit opt-in event history. No public surface, governing authority or automatic runtime activation.",
+  },
   { path: "src/modules/holonarchy/seeds", name: "Deferred-seed register", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Diamond runtime expansion, Threshold Guardian, Ethical Review Panel, Traffic live control, AR HUD." },
   { path: "src/modules/companions", name: "Companions", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Reconciled into Holons; retained as a maturing surface, not a second truth." },
+  { path: "src/modules/guardian-transition", name: "Guardian transition contract (G-ST-001)", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
+    rationale: "Pure adjudication contract for identity/domain transition proposals. No storage, no promotion, no authority; Elysium stays a proposed domain." },
   { path: "src/modules/ip-archive", name: "IP archive", klass: "D", truthOwner: "atlas", interfaceMode: "read_only", rationale: "Preserved material awaiting a governing contract." },
 
   // ---------------- E · historical / superseded ----------------

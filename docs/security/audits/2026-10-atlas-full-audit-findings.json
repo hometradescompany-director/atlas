@@ -1,0 +1,374 @@
+{
+  "schema": "atlas-security-findings/v1",
+  "audit": {
+    "repository": "hometradescompany-director/atlas",
+    "date": "2026-10-13",
+    "baseline_ref": "main",
+    "baseline_sha": "f723a2aea147970ea07fab7716137f6b93709e1a",
+    "phase": "first-phase",
+    "status": "draft",
+    "report": "docs/security/audits/2026-10-atlas-full-audit.md",
+    "production_testing": false,
+    "remediation_branch": "copilot/full-defensive-security-audit"
+  },
+  "dependency_audit": {
+    "lockfile": "package-lock.json",
+    "npm_audit": {
+      "total": 24,
+      "critical": 2,
+      "high": 15,
+      "moderate": 6,
+      "low": 1,
+      "packages": {
+        "critical": [
+          {
+            "name": "proxy-addr",
+            "version": "2.0.7",
+            "advisory": "GHSA-jqcg-44mw-7w3h",
+            "production_dependency": true,
+            "fix_available": true
+          },
+          {
+            "name": "shell-quote",
+            "version": "1.10.0",
+            "advisory": "GHSA-pqg4-j6r4-53mv",
+            "production_dependency": false,
+            "fix_available": true
+          }
+        ],
+        "high": [
+          "@cloudflare/vite-plugin",
+          "@lovable.dev/mcp-js",
+          "@modelcontextprotocol/sdk",
+          "brace-expansion",
+          "env-runner",
+          "fast-uri",
+          "js-yaml",
+          "miniflare",
+          "nanoid",
+          "nitro",
+          "seroval",
+          "sharp",
+          "source-map-js",
+          "undici",
+          "wrangler"
+        ],
+        "moderate": [
+          "@vitest/coverage-v8",
+          "@vitest/mocker",
+          "hono",
+          "ip-address",
+          "qs",
+          "vitest"
+        ],
+        "low": [
+          "esbuild"
+        ]
+      }
+    },
+    "production_only_counts": {
+      "total": 19,
+      "critical": 1,
+      "high": 14,
+      "moderate": 3,
+      "low": 1
+    }
+  },
+  "findings": [
+    {
+      "id": "ATL-GUARD-001",
+      "classification": "confirmed-logic-defect",
+      "severity": "medium",
+      "status": "remediated-on-audit-branch",
+      "title": "Malformed evaluation clock could bypass approval time checks",
+      "affected_paths": [
+        "src/modules/guardian-transition/evaluate.ts",
+        "src/modules/guardian-transition/types.ts",
+        "src/modules/guardian-transition/__tests__/guardian-transition.test.ts"
+      ],
+      "baseline_evidence": "At baseline, Date.parse(request.now) could return NaN and issue/expiry comparisons against NaN would both be false.",
+      "exploitability": "No runtime caller or durable ledger was found; remote reachability is not established.",
+      "safe_reproduction": "Pure local call with an otherwise valid approval and now='not-a-clock'; baseline could permit the step.",
+      "remediation": "Reject a non-finite evaluation clock before adjudication and return invalid-clock.",
+      "owner": "Guardian transition maintainers",
+      "follow_up": "Keep clock construction in a trusted caller when a runtime ledger is added.",
+      "validation": "Guardian transition suite: 54 tests passed."
+    },
+    {
+      "id": "ATL-GUARD-002",
+      "classification": "confirmed-logic-defect",
+      "severity": "medium",
+      "status": "remediated-on-audit-branch",
+      "title": "Blank approver IDs passed approval validation",
+      "affected_paths": [
+        "src/modules/guardian-transition/evaluate.ts",
+        "src/modules/guardian-transition/__tests__/guardian-transition.test.ts"
+      ],
+      "baseline_evidence": "Approval validation compared approverId for self-approval but did not require a nonblank value.",
+      "exploitability": "No runtime caller or durable approval source was found. This does not authenticate nonblank approver IDs.",
+      "safe_reproduction": "Pass an otherwise-valid approval with approverId='   ' to approvalRefusals.",
+      "remediation": "Treat blank/whitespace approver IDs as approval-malformed.",
+      "owner": "Guardian transition maintainers",
+      "follow_up": "Bind the approver to a verified, authorized identity before any runtime use.",
+      "validation": "Guardian transition suite: 54 tests passed."
+    },
+    {
+      "id": "ATL-GUARD-003",
+      "classification": "confirmed-logic-defect",
+      "severity": "medium",
+      "status": "remediated-on-audit-branch",
+      "title": "Unrecognized runtime permission decision fell through",
+      "affected_paths": [
+        "src/modules/guardian-transition/evaluate.ts",
+        "src/modules/guardian-transition/__tests__/guardian-transition.test.ts"
+      ],
+      "baseline_evidence": "The permission decision switch handled declared variants but had no default refusal for runtime values outside the TypeScript union.",
+      "exploitability": "No runtime deserialization/caller path into this pure evaluator was found.",
+      "safe_reproduction": "Supply permission.decision='unexpected' with an otherwise valid approval.",
+      "remediation": "Add a default permission-unknown refusal for unrecognized runtime values.",
+      "owner": "Guardian transition maintainers",
+      "follow_up": "Validate persisted permission evidence at the future storage boundary.",
+      "validation": "Guardian transition suite: 54 tests passed."
+    },
+    {
+      "id": "ATL-GUARD-004",
+      "classification": "confirmed-logic-defect",
+      "severity": "medium",
+      "status": "remediated-on-audit-branch",
+      "title": "Replay classification ignored changed request intent",
+      "affected_paths": [
+        "src/modules/guardian-transition/evaluate.ts",
+        "src/modules/guardian-transition/__tests__/guardian-transition.test.ts"
+      ],
+      "baseline_evidence": "classifyReplay compared only proposal ID, revision and destination status, so other changed proposal fields could be reported as an exact replay.",
+      "exploitability": "No caller/ledger was found. Any future caller that trusts idempotent-replay could acknowledge changed intent.",
+      "safe_reproduction": "Keep proposal ID, revision and destination status fixed while changing kind, subject, organisation scope, request ref, reason, supersession or approval evidence.",
+      "remediation": "Require a matching nonblank request ref and canonical full request payload; ignore only the evaluation clock.",
+      "owner": "Guardian transition maintainers",
+      "follow_up": "Persist the canonical request payload/digest atomically with the eventual ledger row.",
+      "validation": "Guardian transition suite: 54 tests passed."
+    },
+    {
+      "id": "ATL-AUTH-001",
+      "classification": "confirmed-approval-integrity-gap",
+      "severity": "medium",
+      "status": "open",
+      "title": "Approval request decision lacks requester separation and pending-only transition",
+      "affected_paths": [
+        "src/modules/permissions/lib/permissions.functions.ts:131-160",
+        "supabase/migrations/20260704085729_c38b4c22-eccc-4587-bec5-4874a01fbd61.sql"
+      ],
+      "baseline_evidence": "approve/reject updates the request without checking requested_by differs from userId or filtering status=pending; the RLS update policy is owner/admin-only but lacks either condition.",
+      "exploitability": "A signed-in owner/admin can self-decide and repeat decisions. No execution path consuming the request as executable authority was found, so escalation is not confirmed.",
+      "safe_reproduction": "In a disposable local Supabase fixture, have an owner/admin decide their own pending request, then submit a second decision.",
+      "remediation": "Use independent requester/approver identities and atomically update only pending rows under current authorized role standing.",
+      "owner": "Permissions and database maintainers",
+      "follow_up": "Review/rebase open PR #69; no policy or endpoint change was made in this audit PR."
+    },
+    {
+      "id": "ATL-AUTH-002",
+      "classification": "suspected-actor-attribution-gap",
+      "severity": "medium",
+      "status": "needs-caller-validation",
+      "title": "Privileged triadic RPC receives caller-supplied actor identity",
+      "affected_paths": [
+        "src/modules/triadic-registry/persistence.server.ts:14-16,39-52",
+        "supabase/migrations/20261012201500_triadic_registry_history.sql"
+      ],
+      "baseline_evidence": "A server-only writer forwards request.actorUserId to a service-role RPC that checks staff membership for that claimed actor. Search found no non-test application caller.",
+      "exploitability": "No route/createServerFn caller was found, so no external exploit path is confirmed. A future user-facing caller could misattribute a privileged write if it passes caller-controlled IDs.",
+      "safe_reproduction": "Mock an authenticated nonstaff caller and assert a forged staff ID is not passed to the RPC.",
+      "remediation": "Derive attribution from verified claims at the trusted request boundary rather than the request payload.",
+      "owner": "Triadic registry maintainers",
+      "follow_up": "Review/rebase open PR #208 and prove actor binding before adding a caller."
+    },
+    {
+      "id": "ATL-GW-001",
+      "classification": "confirmed-enforcement-mismatch",
+      "severity": "medium",
+      "status": "needs-end-to-end-validation",
+      "title": "Gateway capability scope is not enforced by the matcher",
+      "affected_paths": [
+        "src/modules/gateway/lib/capability.ts:14-29",
+        "src/modules/gateway/types.ts:52-62",
+        "src/modules/gateway/lib/admin.functions.ts:83-115",
+        "src/contracts/product-federation/v0/atlas-provider.ts:57-65"
+      ],
+      "baseline_evidence": "matchCapability receives verb and subjectKind but no resource scope; the admin grant input does not accept scope. The provider declaration claims out-of-scope knowledge reads are refused.",
+      "exploitability": "A declaration/runtime mismatch is confirmed; whether a route permits an out-of-scope or cross-tenant data read depends on downstream filters and was not tested.",
+      "safe_reproduction": "Pure matcher call with a capability row whose scope JSON differs from the resource requested; matcher has no resource-scope parameter.",
+      "remediation": "Define and enforce resource/tenant scope end-to-end or label scope as descriptive and narrow provider claims.",
+      "owner": "Gateway and federation maintainers",
+      "follow_up": "Add scope-mismatch and cross-tenant regression tests in a separate focused change."
+    },
+    {
+      "id": "ATL-FED-001",
+      "classification": "declarative-evidence-limitation",
+      "severity": "low",
+      "status": "informational-before-runtime-consumption",
+      "title": "Federation evidence receipts do not authenticate issuer or freshness",
+      "affected_paths": [
+        "src/contracts/product-federation/v0/human-agency-evidence.ts:48-54,94-102",
+        "src/contracts/product-federation/v0/index.ts:1-15,110-115"
+      ],
+      "baseline_evidence": "Receipt has softwareId, generatedAt and evidence references; validation checks timestamp parsing but no issuer/signature/audience/expiry. Contract explicitly says it is not runtime authority.",
+      "exploitability": "No current authorization consumer was found; not an authority bypass as declared. Stale/forged evidence would matter only if a future consumer trusts the receipt as live proof.",
+      "safe_reproduction": "Construct a structurally valid receipt with an old parseable generatedAt; the type has no expiration field to reject.",
+      "remediation": "Before runtime trust, define authenticated issuer, audience/scope, issuance time, expiry, revocation/freshness, and verification.",
+      "owner": "Federation contract maintainers",
+      "follow_up": "No Council federation PR could be identified from Atlas #18/#19; request corrected references."
+    },
+    {
+      "id": "ATL-MCP-001",
+      "classification": "suspected-ingress-trust-dependency",
+      "severity": "medium",
+      "status": "deployment-verification-required",
+      "title": "MCP OAuth origin trusts forwarded host headers",
+      "affected_paths": [
+        "src/routes/mcp.ts:12-16",
+        "src/routes/[.well-known]/oauth-protected-resource.ts:12-16",
+        "src/routes/[.]mcp/list-tools.ts",
+        "src/routes/[.]mcp/invoke-tool/$tool.ts"
+      ],
+      "baseline_evidence": "MCP handlers set trustForwardedHost=true. Installed MCP SDK rewrites its derived public origin from X-Forwarded-Host when enabled; its contract assumes a trusted proxy overwrites that header.",
+      "exploitability": "Conditional on whether the deployment ingress overwrites untrusted forwarded headers. No deployment config or live request was tested.",
+      "safe_reproduction": "In a local handler test only, supply a forged X-Forwarded-Host and inspect generated OAuth resource metadata/challenge origin.",
+      "remediation": "Verify ingress overwrite; otherwise disable forwarded-host trust or validate against configured public origins.",
+      "owner": "MCP and deployment maintainers",
+      "follow_up": "Verify proxy behavior without probing production."
+    },
+    {
+      "id": "ATL-SCA-001",
+      "classification": "confirmed-lockfile-advisory",
+      "severity": "critical",
+      "status": "open-runtime-triage",
+      "title": "Critical production transitive proxy-addr advisory",
+      "affected_paths": [
+        "package-lock.json",
+        "package.json"
+      ],
+      "baseline_evidence": "npm audit reports proxy-addr@2.0.7, GHSA-jqcg-44mw-7w3h, affected range >=1.1.0 <2.0.8. npm explain traces it through express 5.2.1 → @modelcontextprotocol/sdk 1.28.0 → @lovable.dev/mcp-js 0.26.1.",
+      "exploitability": "Production dependency graph is affected; a reachable vulnerable proxy/IP-trust code path was not established.",
+      "safe_reproduction": "Run npm audit --omit=dev --json and npm explain proxy-addr; no service traffic is needed.",
+      "remediation": "Update to a fixed compatible version and test MCP/proxy behavior in isolation.",
+      "owner": "Dependency/MCP maintainers",
+      "follow_up": "Prioritize a separate dependency-remediation PR."
+    },
+    {
+      "id": "ATL-SCA-002",
+      "classification": "confirmed-lockfile-advisory",
+      "severity": "critical",
+      "status": "open-development-only-triage",
+      "title": "Critical development-only shell-quote advisory",
+      "affected_paths": [
+        "package-lock.json",
+        "package.json"
+      ],
+      "baseline_evidence": "npm audit reports shell-quote@1.10.0, GHSA-pqg4-j6r4-53mv, affected range >=1.8.4 <1.11.0; npm explain traces it through launch-editor and TanStack devtools.",
+      "exploitability": "Development-only dependency; untrusted input reachability was not established.",
+      "safe_reproduction": "Run npm audit and npm explain shell-quote; no command-injection payload or shell execution is required.",
+      "remediation": "Update the transitive dependency and review command construction in the development-only consumer.",
+      "owner": "Build-tool maintainers",
+      "follow_up": "Address with the broader lockfile advisory triage."
+    },
+    {
+      "id": "ATL-SCA-003",
+      "classification": "confirmed-lockfile-advisory",
+      "severity": "high",
+      "status": "open-runtime-triage",
+      "title": "MCP SDK and direct MCP package high advisories",
+      "affected_paths": [
+        "package-lock.json",
+        "package.json"
+      ],
+      "baseline_evidence": "npm audit reports @modelcontextprotocol/sdk@1.28.0 with GHSA-6qxp-vccf-f47h (affected range >=1.12.0 <1.31.0) and @lovable.dev/mcp-js@0.26.1 affected by a high advisory with no fix available in the audit result.",
+      "exploitability": "The SDK advisory describes an OAuth-client path; Atlas configures a resource issuer and no affected client path was demonstrated.",
+      "safe_reproduction": "Run npm audit --json and inspect the locked MCP versions; no live OAuth interaction is needed.",
+      "remediation": "Coordinate an upstream-compatible update and verify the affected code path in Atlas.",
+      "owner": "MCP/dependency maintainers",
+      "follow_up": "Track separately from the Guardian patch."
+    },
+    {
+      "id": "ATL-SCA-004",
+      "classification": "confirmed-lockfile-advisory-set",
+      "severity": "high",
+      "status": "open-triage",
+      "title": "Remaining npm audit advisories",
+      "affected_paths": [
+        "package-lock.json",
+        "package.json"
+      ],
+      "baseline_evidence": "Besides ATL-SCA-001 through ATL-SCA-003, npm audit reports high advisories for @cloudflare/vite-plugin, brace-expansion, env-runner, fast-uri, js-yaml, miniflare, nanoid, nitro, seroval, sharp, source-map-js, undici and wrangler; six moderate advisories for @vitest/coverage-v8, @vitest/mocker, hono, ip-address, qs and vitest; and one low advisory for esbuild. This represents 20 advisories.",
+      "exploitability": "Lockfile presence is confirmed; runtime reachability, affected configurations and fix compatibility were not analyzed for every package.",
+      "safe_reproduction": "Run npm audit --json or npm audit --omit=dev --json against the committed lockfile.",
+      "remediation": "Prioritize by runtime reachability and update constraints; avoid unreviewed bulk upgrades.",
+      "owner": "Dependency maintainers",
+      "follow_up": "Create separate focused dependency updates with lockfile and regression checks."
+    }
+  ],
+  "validation": {
+    "commands": [
+      {
+        "command": "npm ci --ignore-scripts --no-audit --no-fund",
+        "result": "passed"
+      },
+      {
+        "command": "npm test -- src/modules/guardian-transition/__tests__/guardian-transition.test.ts",
+        "result": "passed",
+        "tests": 54
+      },
+      {
+        "command": "npm run test:security:manifest",
+        "result": "passed",
+        "tests": 22
+      },
+      {
+        "command": "npm test -- src/contracts/product-federation src/contracts/atlas-snapshot-adapter src/modules/software/__tests__",
+        "result": "passed",
+        "tests": 300
+      },
+      {
+        "command": "npm run typecheck",
+        "result": "passed"
+      },
+      {
+        "command": "NODE_OPTIONS=--max-old-space-size=4096 npm run build",
+        "result": "passed with inputValidator deprecation warnings in untouched routes"
+      },
+      {
+        "command": "npx eslint src/modules/guardian-transition/evaluate.ts src/modules/guardian-transition/types.ts src/modules/guardian-transition/__tests__/guardian-transition.test.ts",
+        "result": "passed after formatting"
+      },
+      {
+        "command": "npm audit --json",
+        "result": "24 advisories: 2 critical, 15 high, 6 moderate, 1 low"
+      },
+      {
+        "command": "npm audit --omit=dev --json",
+        "result": "19 advisories: 1 critical, 14 high, 3 moderate, 1 low"
+      }
+    ],
+    "not_run": [
+      "full Vitest suite",
+      "live security suite",
+      "browser DAST",
+      "deployed header checks",
+      "Supabase CLI/database policy tests",
+      "live MCP or webhook tests"
+    ]
+  },
+  "coverage_limits": {
+    "not_tested": [
+      "live cross-tenant RLS or service-role call-site completeness",
+      "OAuth/session expiry, revocation, and approval identity proof",
+      "replay under concurrent writers",
+      "MCP prompt injection and tool-output trust",
+      "SSRF destinations, XSS/injection, CORS/CSP, rate limits, and storage authorization",
+      "deployment security headers, ingress forwarded-host behavior, branch protection, action pinning, and artifact attestations",
+      "secret rotation, event/Witness retention, backup restore, disaster recovery, and rollback rehearsal"
+    ],
+    "no_production_database_mutation": true,
+    "no_credential_rotation": true,
+    "no_deployment": true
+  }
+}

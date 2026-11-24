@@ -7,7 +7,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle } from "lucide-react";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Chip, FieldValue, KV } from "@/components/software/primitives";
-import { FEDERATION_REGISTRY, federationViolations } from "@/modules/software/federation";
+import {
+  FEDERATION_REGISTRY,
+  federationFrontDoorUrl,
+  federationViolations,
+} from "@/modules/software/federation";
 import type { EdgeState, EmbodimentRef, FederationClassification } from "@/contracts/product-federation/v0";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +61,9 @@ function label(value: string) {
 }
 
 function EdgeBlock({ title, ref: edge }: { title: string; ref: EmbodimentRef }) {
+  const frontDoor =
+    edge.entry.kind === "known" ? federationFrontDoorUrl(edge.entry.value) : null;
+
   return (
     <KV label={title}>
       <div className="space-y-1">
@@ -64,6 +71,16 @@ function EdgeBlock({ title, ref: edge }: { title: string; ref: EmbodimentRef }) 
         <div className="text-[12px]">
           <FieldValue field={edge.entry} />
         </div>
+        {frontDoor && (
+          <a
+            href={frontDoor}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] text-primary underline underline-offset-2"
+          >
+            Open front door
+          </a>
+        )}
         <div className="text-[11.5px] text-muted-foreground">
           Contract: <FieldValue field={edge.contract} />
         </div>

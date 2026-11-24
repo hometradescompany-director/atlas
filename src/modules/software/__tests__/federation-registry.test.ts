@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   FEDERATION_REGISTRY,
+  federationFrontDoorUrl,
   federationProjects,
   federationViolations,
   getFederationDeclaration,
@@ -18,6 +19,7 @@ const LOVABLE_PROJECT_IDS: Record<string, string> = {
   "mythic-companions": "3bf0067a-15dc-4a8e-b246-935d307bcbc6",
   "atlas-harmony-hub": "9daa321e-f5ed-4dfc-a51e-7ca72ae5680c",
   "hub-architect-helper": "7560b936-c217-4100-bfe3-c0492b41c5fe",
+  "diamond-defend-fortify": "bec95c8f-0369-45c6-80bb-9dfb0fea11ba",
 };
 
 describe("federation registry", () => {
@@ -25,9 +27,9 @@ describe("federation registry", () => {
     expect(federationViolations()).toEqual([]);
   });
 
-  it("declares the nine current Lovable projects with exact ids", () => {
+  it("declares the ten current Lovable projects with exact ids", () => {
     const projects = federationProjects();
-    expect(projects).toHaveLength(9);
+    expect(projects).toHaveLength(10);
     for (const [softwareId, id] of Object.entries(LOVABLE_PROJECT_IDS)) {
       const d = getFederationDeclaration(softwareId);
       expect(d, softwareId).toBeDefined();
@@ -66,6 +68,32 @@ describe("federation registry", () => {
     expect(d.eventHandoff.direction).toBe("none");
     expect(d.uncertainty.join(" ")).toContain("runtime-expansion");
     expect(d.lineage).toContain("Diamond bounded interface (seed.diamond-bounded-interface)");
+  });
+
+  it("keeps the Diamond app, core, and Atlas-local surfaces as distinct identities", () => {
+    const app = getFederationDeclaration("diamond-defend-fortify")!;
+    const core = getFederationDeclaration("diamond-security-suite")!;
+    const atlas = getFederationDeclaration("diamond")!;
+
+    expect(app.lovableProjectId).toEqual(
+      expect.objectContaining({ kind: "known", value: "bec95c8f-0369-45c6-80bb-9dfb0fea11ba" }),
+    );
+    expect(app.standalone.entry).toEqual(
+      expect.objectContaining({
+        kind: "known",
+        value: expect.stringContaining("diamond-defend-fortify"),
+      }),
+    );
+    expect(new Set([app.softwareId, core.softwareId, atlas.softwareId]).size).toBe(3);
+    expect(app.standalone.note).toContain("Distinct from Atlas-local");
+    expect(app.atlasMount.state).toBe("unknown");
+    expect(core.standalone.entry).toEqual(
+      expect.objectContaining({
+        kind: "known",
+        value: expect.stringContaining("diamond-security-suite"),
+      }),
+    );
+    expect(atlas.atlasMount.state).toBe("implemented");
   });
 
   it("declares Diamond Academia as planned only", () => {
@@ -117,16 +145,72 @@ describe("federation registry", () => {
     expect(swarm.canonicalTruthOwner).toBe("product");
     expect(swarm.embodimentState).toBe("standalone_only");
     expect(swarm.capabilitiesConsumed.map((cap) => cap.scope)).toContain("authority.swarm.residence");
-    expect(swarm.eventHandoff.direction).toBe("none");
+    expect(swarm.eventHandoff.direction).toBe("outbound");
   });
 
-  it("maps Media Forge repository custody onto the existing World Weaver identity", () => {
+  it("records existing workbench front doors without inventing owners or Atlas connections", () => {
+    const evidence = getFederationDeclaration("evidence-drift-workbench")!;
+    const readiness = getFederationDeclaration("readiness-board")!;
+
+    expect(evidence.standalone.entry).toEqual(
+      expect.objectContaining({
+        kind: "known",
+        value: expect.stringContaining("appgprj_6afacab99840819184bd4c132a181375"),
+      }),
+    );
+    expect(evidence.standalone.entry).toEqual(
+      expect.objectContaining({
+        value: expect.stringContaining(
+          "endless-project-evidence-workbench.gracefulalchemist.chatgpt.site",
+        ),
+      }),
+    );
+    expect(evidence.canonicalTruthOwner).toBe("unresolved");
+    expect(evidence.atlasMount.state).toBe("unknown");
+    expect(readiness.standalone.entry).toEqual(
+      expect.objectContaining({
+        kind: "known",
+        value: expect.stringContaining("appgprj_6afb50bcb5c48191863021e1efe71686"),
+      }),
+    );
+    expect(readiness.standalone.entry).toEqual(
+      expect.objectContaining({ value: expect.stringContaining("no live URL returned") }),
+    );
+    expect(readiness.atlasMount.state).toBe("unknown");
+  });
+
+  it("only exposes credential-free HTTPS front-door links", () => {
+    expect(
+      federationFrontDoorUrl(
+        "Site https://endless-project-evidence-workbench.gracefulalchemist.chatgpt.site",
+      ),
+    ).toBe("https://endless-project-evidence-workbench.gracefulalchemist.chatgpt.site/");
+    expect(federationFrontDoorUrl("saved version 1; no live URL returned")).toBeNull();
+    expect(federationFrontDoorUrl("http://example.com")).toBeNull();
+    expect(federationFrontDoorUrl("javascript:alert(1)")).toBeNull();
+  });
+
+  it("maps the World Weaver app source separately from Media Forge core", () => {
     const d = getFederationDeclaration("world-weaver")!;
     expect(d.standalone.entry.kind).toBe("known");
     if (d.standalone.entry.kind === "known") {
-      expect(d.standalone.entry.value).toContain("media-forge");
+      expect(d.standalone.entry.value).toContain("neural-forge-scape");
     }
+    expect(d.standalone.note).toContain("Media Forge is a separate core repository");
     expect(d.lineage).toContain("Media Forge");
+  });
+
+  it("records the Swarm Chromium workbench as local-only, not an Atlas integration", () => {
+    const d = getFederationDeclaration("swarm-home-hub")!;
+    expect(d.standalone.evidence).toContainEqual(
+      expect.objectContaining({
+        source: "hometradescompany-director/Swarm-Home-Hub PR #509 (merged 2026-11-23)",
+        kind: "code",
+      }),
+    );
+    expect(d.standalone.note).toContain("synthetic local workshop");
+    expect(d.standalone.note).toContain("hosted Atlas/World Weaver integration is not claimed");
+    expect(d.atlasMount.state).toBe("unavailable");
   });
 
   it("tags every declaration with the v0 contract", () => {

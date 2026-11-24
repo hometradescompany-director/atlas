@@ -7186,6 +7186,18 @@ export type Database = {
       }
     }
     Functions: {
+      triadic_registry_history: { Args: Record<PropertyKey, never>; Returns: Json }
+      triadic_registry_write: {
+        Args: {
+          _operation: string
+          _request_id: string
+          _actor_user_id: string
+          _evidence_refs: string[]
+          _parent_id: string | null
+          _segment: number | null
+        }
+        Returns: Json
+      }
       active_organisation_id: { Args: { _user_id: string }; Returns: string }
       allocate_entity_number: { Args: { _culture: string }; Returns: number }
       assert_same_organisation: {
