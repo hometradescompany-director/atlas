@@ -23,7 +23,7 @@ test.describe("authenticated shell navigation", () => {
 
   test("shell chrome persists across lens switches", async ({ page }) => {
     await gotoSettled(page, "/atlas/hub");
-    const search = page.getByRole("button", { name: /search everything/i });
+    const search = page.getByRole("button", { name: /search atlas/i });
     await expect(search).toBeVisible();
     await page.getByRole("link", { name: "Map", exact: true }).first().click();
     await expect(page).toHaveURL(/\/atlas\/map/);
@@ -56,13 +56,13 @@ test.describe("authenticated shell navigation", () => {
 
   test("the command palette opens from the shell", async ({ page }) => {
     await gotoSettled(page, "/atlas/hub");
-    await page.getByRole("button", { name: /search everything/i }).click();
+    await page.getByRole("button", { name: /search atlas/i }).click();
     await expect(page.getByPlaceholder(/search/i).first()).toBeVisible();
   });
 
-  test("legacy URLs resolve into the new lenses", async ({ page }) => {
+  test("legacy URLs resolve into their Atlas destinations", async ({ page }) => {
     await page.goto("/dashboard");
-    await expect(page).toHaveURL(/\/atlas\/hub/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/atlas\/?$/, { timeout: 15_000 });
 
     await page.goto("/more/cosmos");
     await expect(page).toHaveURL(/\/atlas\/map/, { timeout: 15_000 });

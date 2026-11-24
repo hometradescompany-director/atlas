@@ -14,6 +14,7 @@ import type {
   RouteHandler,
   Viewport,
 } from "./engine";
+import { retryAfterNavigation } from "./navigation-retry";
 
 const MODIFIERS = new Set(["Control", "Shift", "Alt", "Meta"]);
 
@@ -87,7 +88,9 @@ class PuppeteerPage implements PageDriver {
   }
 
   async evaluate<T>(expression: string): Promise<T> {
-    return (await this.page.evaluate(expression)) as T;
+    return retryAfterNavigation(
+      async () => (await this.page.evaluate(expression)) as T,
+    );
   }
 
   async addInitScript(source: string) {

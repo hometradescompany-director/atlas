@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { BASE_URL } from "./page";
+import { startSupabaseFixture } from "./supabase-fixture";
 
 async function reachable(url: string) {
   try {
@@ -12,17 +13,27 @@ async function reachable(url: string) {
 
 /** Reuse a running dev server (the Lovable sandbox keeps :8080 up); otherwise start one. */
 export default async function setup() {
-  if (await reachable(BASE_URL)) return;
-  const server: ChildProcess = spawn("bun", ["run", "dev"], { stdio: "inherit", env: process.env });
+  const supabase = await startSupabaseFixture();
+  process.env["SUPABASE_URL"] = supabase.url;
+  process.env["SUPABASE_PUBLISHABLE_KEY"] = "sb_publishable_e2e";
+  process.env["VITE_SUPABASE_URL"] = supabase.url;
+  process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] = "sb_publishable_e2e";
+
+  let server: ChildProcess | undefined;
+  if (!(await reachable(BASE_URL))) {
+    server = spawn("bun", ["run", "dev"], { stdio: "inherit", env: process.env });
+  }
   const deadline = Date.now() + 120_000;
   while (!(await reachable(BASE_URL))) {
     if (Date.now() > deadline) {
-      server.kill();
+      server?.kill();
+      await supabase.close();
       throw new Error(`Dev server did not answer at ${BASE_URL} within 120s`);
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
-  return () => {
-    server.kill();
+  return async () => {
+    server?.kill();
+    await supabase.close();
   };
 }
