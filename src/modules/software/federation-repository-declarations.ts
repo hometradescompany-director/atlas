@@ -1,8 +1,8 @@
-// Repository-backed federation identities observed after the original account map.
+// Repository-backed and steward-declared federation identities added after the original account map.
 //
 // These declarations extend ProductFederationContract/v0. They do not create
 // runtime seams, transfer product truth to Atlas, or infer implementation from
-// repository existence.
+// repository existence or a source-map declaration.
 
 import {
   PRODUCT_FEDERATION_CONTRACT,
@@ -198,8 +198,9 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
       evidence: [
         { source: "hometradescompany-director/Swarm-Home-Hub README.md", kind: "doc" },
         { source: "hometradescompany-director/Swarm-Home-Hub src/integrations/atlas/http-gateway.ts", kind: "code" },
+        { source: "hometradescompany-director/Swarm-Home-Hub PR #509 (merged 2026-11-23)", kind: "code" },
       ],
-      note: "Independent residence/readiness product boundary. Atlas supplies narrow identity and authority services; Swarm keeps local habitat and lifecycle policy.",
+      note: "Independent residence/readiness product boundary. Atlas supplies narrow identity and authority services; Swarm keeps local habitat and lifecycle policy. The bounded Chromium workbench in PR #509 runs only its synthetic local workshop; hosted Atlas/World Weaver integration is not claimed.",
     },
     atlasMount: {
       state: "unavailable",
@@ -251,5 +252,165 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
       "Repository delivery semantics are implemented and CI-verified, but production durability still depends on the host supplying durable EventJournal and AtlasDeliveryLedger adapters.",
       "No production gateway token or deployment pairing is asserted by repository wiring alone.",
     ],
-  }
+  },
+  {
+    contract: PRODUCT_FEDERATION_CONTRACT,
+    softwareId: "evidence-drift-workbench",
+    displayName: "Evidence & Drift Workbench",
+    lovableProjectId: u("never-existed", "No Lovable project identity is declared."),
+    classification: "operator_tool",
+    embodimentState: "standalone_only",
+    canonicalTruthOwner: "unresolved",
+    truthOwnerNote: u(
+      "status-unknown",
+      "The workbench's product owner and canonical evidence custodian are not established here.",
+    ),
+    standalone: {
+      state: "declared",
+      entry: k(
+        "Site appgprj_6afacab99840819184bd4c132a181375 — https://endless-project-evidence-workbench.gracefulalchemist.chatgpt.site",
+        declared("production delivery plan #254 (2026-11-24)"),
+      ),
+      contract: u("not-yet-declared"),
+      evidence: [{ source: "Production delivery plan #254 (2026-11-24)", kind: "human" }],
+      note: "The plan describes a published manual evidence app; current availability and Atlas roundtrip are not verified here.",
+    },
+    atlasMount: {
+      state: "unknown",
+      entry: u("status-unknown", "No Atlas mount or receiving endpoint is evidenced here."),
+      contract: u("not-yet-declared"),
+      evidence: [],
+      note: "The earlier audit did not establish an Atlas roundtrip; absence of evidence is not proof of no transport.",
+    },
+    capabilitiesOffered: [],
+    capabilitiesConsumed: [],
+    sharedServicesConsumed: [],
+    authority: DEFAULT_FEDERATION_AUTHORITY,
+    provenance: {
+      attribution: k(
+        "Site identity and purpose are transcribed from the delivery plan; no evidence is ingested by this declaration.",
+        declared("production delivery plan #254 (2026-11-24)"),
+      ),
+      pseudonymousOnly: true,
+      supersedes: [],
+    },
+    eventHandoff: { contracts: [], direction: "none", idempotency: u("not-yet-declared") },
+    health: u("status-unknown", "The live site was not checked in this pass."),
+    compatibility: u("not-yet-declared"),
+    releaseStatus: "unknown",
+    lineage: [],
+    uncertainty: [
+      "The site identity and URL are declared from the delivery plan, not independently revalidated.",
+      "Canonical ownership and any Atlas transport remain unverified.",
+    ],
+  },
+  {
+    contract: PRODUCT_FEDERATION_CONTRACT,
+    softwareId: "readiness-board",
+    displayName: "Readiness Board",
+    lovableProjectId: u("never-existed", "No Lovable project identity is declared."),
+    classification: "operator_tool",
+    embodimentState: "standalone_only",
+    canonicalTruthOwner: "unresolved",
+    truthOwnerNote: u(
+      "status-unknown",
+      "The board's product owner and readiness-data custodian are not established here.",
+    ),
+    standalone: {
+      state: "declared",
+      entry: k(
+        "Site appgprj_6afb50bcb5c48191863021e1efe71686 — saved version 1; no live URL returned",
+        declared("production delivery plan #254 (2026-11-24)"),
+      ),
+      contract: u("not-yet-declared"),
+      evidence: [{ source: "Production delivery plan #254 (2026-11-24)", kind: "human" }],
+      note: "Reuse the existing view; do not create another workbench to replace the unresolved live front door.",
+    },
+    atlasMount: {
+      state: "unknown",
+      entry: u("status-unknown", "No Atlas mount or receiving endpoint is evidenced here."),
+      contract: u("not-yet-declared"),
+      evidence: [],
+      note: "No live URL or Atlas roundtrip was returned by the delivery-plan inspection.",
+    },
+    capabilitiesOffered: [],
+    capabilitiesConsumed: [],
+    sharedServicesConsumed: [],
+    authority: DEFAULT_FEDERATION_AUTHORITY,
+    provenance: {
+      attribution: k(
+        "Saved Site identity is transcribed from the delivery plan; no readiness state is ingested by this declaration.",
+        declared("production delivery plan #254 (2026-11-24)"),
+      ),
+      pseudonymousOnly: true,
+      supersedes: [],
+    },
+    eventHandoff: { contracts: [], direction: "none", idempotency: u("not-yet-declared") },
+    health: u("status-unknown", "No live URL or runtime health was returned."),
+    compatibility: u("not-yet-declared"),
+    releaseStatus: "unknown",
+    lineage: [],
+    uncertainty: [
+      "The saved Site identity is declared from the delivery plan; its live URL and availability are unknown.",
+      "Canonical ownership and any Atlas transport remain unverified.",
+    ],
+  },
+  {
+    contract: PRODUCT_FEDERATION_CONTRACT,
+    softwareId: "diamond-defend-fortify",
+    displayName: "Diamond Defensive App",
+    lovableProjectId: k(
+      "bec95c8f-0369-45c6-80bb-9dfb0fea11ba",
+      declared("production delivery plan #254 (2026-11-24)"),
+    ),
+    classification: "specialisation",
+    embodimentState: "standalone_only",
+    canonicalTruthOwner: "unresolved",
+    truthOwnerNote: u(
+      "status-unknown",
+      "The app's domain-truth ownership relative to Diamond Security Suite and Atlas is not established here.",
+    ),
+    standalone: {
+      state: "declared",
+      entry: k(
+        "https://github.com/hometradescompany-director/diamond-defend-fortify (Lovable project bec95c8f-0369-45c6-80bb-9dfb0fea11ba)",
+        declared("production delivery plan #254 (2026-11-24)"),
+      ),
+      contract: u("not-yet-declared", "The app's own source/runtime contract was not inspected."),
+      evidence: [{ source: "Production delivery plan #254 (2026-11-24)", kind: "human" }],
+      note: "Distinct from Atlas-local softwareId diamond and the standalone diamond-security-suite core repository.",
+    },
+    atlasMount: {
+      state: "unknown",
+      entry: u("status-unknown", "No authenticated Atlas app mount was established here."),
+      contract: u("not-yet-declared"),
+      evidence: [],
+      note: "The app is not equated with the Atlas-local Diamond surface or the Diamond Security Suite core.",
+    },
+    capabilitiesOffered: [],
+    capabilitiesConsumed: [],
+    sharedServicesConsumed: [],
+    authority: DEFAULT_FEDERATION_AUTHORITY,
+    provenance: {
+      attribution: k(
+        "App project and repository references are declared from the delivery plan; source contents were not retrievable in this pass.",
+        declared("production delivery plan #254 (2026-11-24)"),
+      ),
+      pseudonymousOnly: true,
+      supersedes: [],
+    },
+    eventHandoff: { contracts: [], direction: "none", idempotency: u("not-yet-declared") },
+    health: u(
+      "status-unknown",
+      "The app source and runtime were not independently retrievable in this pass.",
+    ),
+    compatibility: u("not-yet-declared"),
+    releaseStatus: "unknown",
+    lineage: [],
+    uncertainty: [
+      "The project ID and repository are declared from the delivery plan and were not independently retrievable in this pass.",
+      "Any relationship between this app and Diamond Security Suite beyond their shared name is unverified.",
+      "No production deployment or Atlas event transport is asserted.",
+    ],
+  },
 ];
