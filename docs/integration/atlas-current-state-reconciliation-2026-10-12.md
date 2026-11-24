@@ -36,3 +36,93 @@ The earlier runner-allocation incidents [#125](https://github.com/hometradescomp
 - Relationships: summaries reference their governing articles; historical declarations are related to later observations without deletion.
 
 Revert the documentation patch to reverse these summaries. No schema, storage, permission, deployment, token, doctrine promotion or capability changes require rollback.
+
+## Recovery update — 2026-11-24
+
+This append-only recovery note preserves every 2026-10-12 section above. The
+original pull-request head was
+`46fb92ebec03db31d2f225a4d6d29ac896e421b4` (`46fb92e`). Current main was
+`e7846a8c0b4857f701ce0dfddbd4715592b5faba` (`e7846a8`) after
+[#273](https://github.com/hometradescompany-director/atlas/pull/273). The
+recovery branch merged that current main without rewriting the original
+documentation commits at
+`459acd659c0f93434fc081fe3407586c350c9be3` (`459acd6`).
+
+### Evidence added after the original reconciliation
+
+[#230](https://github.com/hometradescompany-director/atlas/pull/230) and
+[#232](https://github.com/hometradescompany-director/atlas/pull/232) merged the
+[2026-10-13 Atlas–Diamond federation verification](diamond-federation-verification-2026-10-13.md).
+Their exact main merge commits were `7f377ce2d02023e64097e6120fb21772fb108f07`
+and `fbd6031dd4e03fd2bbc49d768f90ca68b8f214bd`, respectively. That document
+inspected Atlas at base `bfa111a` and found declarations and guards, but no
+Atlas-side `AtlasDiamondHandoff/v1` producer, receiver, schema or parser; no
+service identity, audience, expiry or revocation binding; and no
+Diamond-specific receipt ingestion. Its targeted suite passed 24 files and 412
+tests. It assessed complete operational wiring as unverified and authenticated
+transport as absent. Those findings remain SHA- and date-bounded evidence, not
+a fresh audit of this recovery merge.
+
+Current-main declarations now distinguish three Diamond-related identities:
+
+- Atlas-local `diamond`, the bounded-interface lineage identity;
+- repository-backed `diamond-security-suite`, the standalone defensive core;
+- steward-declared `diamond-defend-fortify`, a separate application identity
+  added through #273 from production-delivery source material.
+
+The application source/runtime was not independently retrieved in #273, and its
+relationship to the core beyond their declared names remains unverified. These
+identity declarations do not prove deployment, code-transfer completeness,
+authenticated transport, token configuration, federation readiness or
+authority.
+
+### Current-facing contradictions resolved
+
+- README now treats Release 1 "Hello, World" as the historical 2026-08-09
+  doctrinal compilation, not proof of current runtime, deployment, token,
+  approved-claim or federation state.
+- `mem/index.md` says Atlas has a stable constitutional process, matching
+  [Stage One Close](../../mem/doctrine/stage-one-close.md), rather than claiming
+  a permanently stable constitution.
+- The 2026-09-10 `declared_planned` Diamond observation remains dated history,
+  while the current summary relates it to the later Atlas-local, core-repository
+  and application declarations without promoting any of them into deployment,
+  transport or authority proof.
+
+### Superseded assumptions and remaining unknowns
+
+The original main base `4a42ddb`, its branch-specific execution evidence, and
+the assumption that the standalone Diamond repository was only planned no
+longer describe the current repository graph. The 2026-10-13 verification also
+preserves its original inability to inspect Diamond source; later repository
+metadata access does not retroactively make that source audit successful.
+
+Still unknown are current deployment health; live token and approved-claim
+state; Atlas↔Diamond authenticated transport and end-to-end receipt ingestion;
+code-transfer completeness; the application/core relationship; and whether any
+current production federation is authorised. The old PR-head failures and the
+successful full-suite run on `e7846a8` apply to different exact SHAs. Exact
+targeted checks, full-suite results and GitHub checks for the final recovery
+head remain pending under the dependent validation work; textual mergeability
+and this documentation check do not establish combined readiness.
+
+### Production-delivery context
+
+[#254](https://github.com/hometradescompany-director/atlas/issues/254) is linked
+only as production-delivery context for the identities declared through #273.
+It is not doctrine, federation authority or completion proof. GitHub records
+the issue as closed/completed on 2026-11-24, while its embedded live queue
+checkpoint still records `skills-foundry-consumption`,
+`diamond-working-parity`, `diamond-formations`, `diamond-training-loop`,
+`diamond-remediation-retest` and `diamond-atlas-witness` as `queued`. Both
+states are preserved; this reconciliation does not silently convert the queued
+work into delivery or reopen/modify the issue.
+
+### Validation and rollback
+
+This todo validates only the documentation diff with `git diff --check`.
+Recovery-head suites and exact GitHub checks remain for the dependent validation
+todo. Revert the recovery documentation commit to roll back these current-facing
+summaries. The historical doctrine, original 2026-10-12 sections, recovery
+merge, runtime, schema, migrations, permissions, tokens, deployments and issue
+#254 remain unchanged.
