@@ -24,6 +24,13 @@ async function camera(page: Page): Promise<Camera> {
   }, CAMERA_KEY);
 }
 
+async function renderedCamera(page: Page) {
+  const raw = await page.getByTestId("atlas-camera").getAttribute("data-camera");
+  if (!raw) throw new Error("atlas camera exposed no rendered geometry");
+  const [x, y, zoom] = raw.split("|").map(Number);
+  return { x, y, zoom };
+}
+
 async function openMap(page: Page) {
   await gotoSettled(page, "/atlas?view=spatial");
   const stage = page.getByTestId("atlas-spatial-stage");
@@ -311,6 +318,8 @@ test.describe("Atlas Home spatial map", () => {
     await page.mouse.down();
     await page.mouse.move(c.x + 90, c.y + 60, { steps: 6 });
     await page.mouse.up();
+    const rendered = await renderedCamera(page);
+    await expect.poll(() => camera(page)).toMatchObject(rendered);
     const panned = await camera(page);
 
     const id = (await page.locator("[data-atlas-body]").first().getAttribute("data-atlas-body"))!;

@@ -30,7 +30,7 @@ async function assertResolves(page: import("./harness").Page, href: string) {
   expect(status, `${href} returned HTTP ${status}`).toBeLessThan(400);
 
   // Give the client router and auth guard time to settle.
-  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: 2_000 }).catch(() => {});
   await page.waitForTimeout(400);
 
   expect(await isErrorSurface(page), `${href} rendered an error surface`).toBe(false);
