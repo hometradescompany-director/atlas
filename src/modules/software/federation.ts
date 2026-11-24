@@ -210,12 +210,17 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     truthOwnerNote: k("Narrative/worldbuilding truth stays with the product.", decl("workspace topology")),
     standalone: {
       state: "implemented",
-      entry: k("https://github.com/hometradescompany-director/media-forge (Lovable project 995593f6)", src("media-forge README.md")),
+      entry: k(
+        "https://github.com/hometradescompany-director/neural-forge-scape (Lovable project 995593f6)",
+        decl("production delivery plan #254, source map (2026-11-24)"),
+      ),
       contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
       evidence: [
+        { source: "Production delivery plan #254 source map (2026-11-24)", kind: "human" },
         { source: "hometradescompany-director/media-forge README.md", kind: "doc" },
         { source: "docs/integration/forge-media-handoff-2026-09-08.md", kind: "doc" },
       ],
+      note: "The Lovable app source is declared as neural-forge-scape. Media Forge is a separate core repository in the World Weaver lineage.",
     },
     atlasMount: {
       state: "declared",
@@ -260,7 +265,8 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     lineage: ["Media Forge", "The Forge", "MindForge"],
     uncertainty: [
       "Federation is declared only; no endpoint, token or runtime transport exists in this repository.",
-      "The media-forge repository is observed; Forge-side runtime behaviour was not independently re-tested in this pass.",
+      "The neural-forge-scape source binding is declared in the production delivery plan and was not independently retrievable in this pass.",
+      "The Media Forge core repository is separate; Forge-side runtime behaviour was not independently re-tested in this pass.",
       "Campaign-identity membership (ALICE) is a steward declaration and changes no truth ownership.",
     ],
   },
@@ -739,6 +745,19 @@ export function federationViolations(): FederationViolation[] {
 
 export function getFederationDeclaration(softwareId: string): ProductFederationDeclaration | undefined {
   return FEDERATION_REGISTRY.find((d) => d.softwareId === softwareId);
+}
+
+export function federationFrontDoorUrl(entry: string): string | null {
+  const candidate = entry.match(/https:\/\/[^\s)]+/)?.[0];
+  if (!candidate) return null;
+
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
 }
 
 /** Declarations that hold a real Lovable project id, in workspace order. */
