@@ -22,10 +22,10 @@ test("distinguishes exact retries, conflicting ids, and liveness floods", () => 
   expect(admit(raw(), 1, verify)).toEqual({ outcome: "duplicate" });
   expect(admit(raw({ contentRef: "changed" }), 1, verify))
     .toEqual({ outcome: "refused", reason: "replay" });
-  const duplicateCount = Array.from({ length: 10_000 }, (_, i) =>
+  const coalescedCount = Array.from({ length: 10_000 }, (_, i) =>
     admit(raw({ id: `ping-${i}` }), 1, verify).outcome,
-  ).filter((outcome) => outcome === "duplicate").length;
-  expect(duplicateCount).toBe(10_000);
+  ).filter((outcome) => outcome === "coalesced").length;
+  expect(coalescedCount).toBe(10_000);
 });
 
 test("bounds admission and releases expired entries", () => {

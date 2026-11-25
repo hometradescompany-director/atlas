@@ -13,7 +13,7 @@ export interface MessageEnvelopeV1 {
 export type MessageReceiptState = "accepted" | "delivered" | "observed" | "acted";
 export type EnvelopeRefusal = "invalid" | "oversize" | "expired" | "unverified" | "replay" | "backpressure";
 export type EnvelopeDecision =
-  | { readonly outcome: "eligible" | "duplicate" }
+  | { readonly outcome: "eligible" | "duplicate" | "coalesced" }
   | { readonly outcome: "refused"; readonly reason: EnvelopeRefusal };
 
 const maxTtlMs = 300_000;
@@ -81,7 +81,7 @@ export function createEnvelopeAdmission() {
     const livenessKey = envelope.purpose === "liveness"
       ? JSON.stringify([envelope.actorRef, envelope.recipientRef])
       : undefined;
-    if (livenessKey !== undefined && liveness.has(livenessKey)) return { outcome: "duplicate" };
+    if (livenessKey !== undefined && liveness.has(livenessKey)) return { outcome: "coalesced" };
     if (ids.size >= maxEntries) return { outcome: "refused", reason: "backpressure" };
     ids.set(key, { raw, expiresAtMs: envelope.expiresAtMs, livenessKey });
     if (livenessKey !== undefined) liveness.add(livenessKey);

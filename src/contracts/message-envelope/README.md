@@ -4,4 +4,4 @@ Atlas owns the shared envelope vocabulary. The recipient surface owns consent an
 
 The offline admission function accepts serialized input and a trusted verifier. The verifier must authenticate the exact input bytes, bind the actor to the identity evidence, and check a capability scoped to recipient and purpose. The function does not implement signing or grant permission to interrupt. Use one admission instance per intended replay domain. Its memory and replay protection are bounded and process-local. Deployment requires a durable replay strategy and owner review.
 
-Eligible and duplicate are admission results. Accepted, delivered, observed and acted are separate receipt vocabulary. This slice does not issue receipts. No federation transport or dispatch is wired.
+Eligible, duplicate, and coalesced are admission results. Duplicate means an exact retry of an admitted envelope. Coalesced means a distinct liveness envelope was suppressed without admission. Accepted, delivered, observed and acted are separate receipt vocabulary. This slice does not issue receipts. No federation transport or dispatch is wired.
