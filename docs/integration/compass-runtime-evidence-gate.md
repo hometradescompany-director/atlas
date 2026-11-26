@@ -1,0 +1,7 @@
+# Compass runtime evidence gate — proposed, not activated
+
+Follow-up to #279, canonical source a50e5918a2591eb4837b69f5ad629561d0a01e95. The maturity projection remains one-way: ProductFederationContract/v0 -> Compass. Embodiment labels are ceilings, not evidence. The special case of explicitly planned identity with both embodiments known absent records intent only.
+
+Before LIVE may be derived, a separately reviewed runtime-evidence contract must bind a trusted observation to the canonical software identity, exact embodiment and deployment/environment, observed operation, observation time and expiry/freshness policy, provenance receipt/source, observer authority and integrity verification. Absence, stale evidence, conflicting observations, unverifiable sources and non-production demos must not establish LIVE. A manual Compass claim, repository publication, health declaration, or runtime-labelled reference alone is insufficient. Historical/tooling and prototype ceilings still apply. No new runtime service, credentials, authority grant, deployment or reverse federation mutation is authorized by this proposal.
+
+Acceptance: valid current evidence for the correct deployment only; negative cases for mismatched identity, environment, stale/absent/revoked evidence, conflict, and manual claims. Until such a contract is ratified and implemented, LIVE remains unreachable in compassStatusFor.

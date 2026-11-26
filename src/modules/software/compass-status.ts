@@ -66,9 +66,16 @@ function strongestEdge(d: ProductFederationDeclaration): EdgeState {
     unavailable: 1,
     unknown: 0,
   };
-  return rank[d.standalone.state] >= rank[d.atlasMount.state]
-    ? d.standalone.state
-    : d.atlasMount.state;
+  // A claimed implementation, test or demo without an evidence reference
+  // is not a stronger edge than an explicitly declared plan.
+  const evidencedState = (ref: ProductFederationDeclaration["standalone"]): EdgeState =>
+    (ref.state === "implemented" || ref.state === "tested" || ref.state === "degraded") &&
+    !ref.evidence.some(item => item.source.trim().length > 0)
+      ? "unknown"
+      : ref.state;
+  const standalone = evidencedState(d.standalone);
+  const mount = evidencedState(d.atlasMount);
+  return rank[standalone] >= rank[mount] ? standalone : mount;
 }
 
 const EMBODIMENT_CEILING: Partial<Record<EmbodimentState, CompassStatus>> = {
@@ -86,21 +93,28 @@ const EMBODIMENT_CEILING: Partial<Record<EmbodimentState, CompassStatus>> = {
  */
 export function compassStatusFor(d: ProductFederationDeclaration): CompassStatus {
   const ceiling = EMBODIMENT_CEILING[d.embodimentState];
-  if (ceiling) return ceiling;
-
   const edge = strongestEdge(d);
   let status: CompassStatus;
   if (edge === "tested" || edge === "implemented") {
     status = "BUILT";
   } else if (edge === "degraded") {
     status = "DEMONSTRATED";
-  } else if (edge === "declared") {
+  } else if (edge === "declared" || (
+    d.embodimentState === "declared_planned" &&
+    d.standalone.state === "unavailable" && d.atlasMount.state === "unavailable"
+  )) {
+    // The explicit planned declaration with both embodiments known absent is
+    // evidence of intent only (e.g. Diamond Academia), not of implementation.
     status = "PLANNED";
   } else {
     status = "UNKNOWN";
   }
 
-  if (d.classification === "research_programme") return "RESEARCH";
+  const cap = (value: CompassStatus, limit: CompassStatus): CompassStatus =>
+    COMPASS_STATUS_ORDER.indexOf(value) < COMPASS_STATUS_ORDER.indexOf(limit) ? limit : value;
+  // Ceilings can only weaken a derived claim; they never manufacture evidence.
+  if (ceiling) status = cap(status, ceiling);
+  if (d.classification === "research_programme") status = cap(status, "RESEARCH");
   return status;
 }
 

@@ -41,6 +41,44 @@ describe("compass status mapping", () => {
     expect(compassStatusFor(getFederationDeclaration("diamond-academia")!)).toBe("PLANNED");
   });
 
+  it("never upgrades unknown or unavailable prototype edges to demonstrated", () => {
+    const d = getFederationDeclaration("alice-chess")!;
+    for (const state of ["unknown", "unavailable"] as const) {
+      const edge = { ...d.standalone, state, evidence: [] };
+      expect(compassStatusFor({ ...d, embodimentState: "prototype", standalone: edge, atlasMount: edge })).toBe("UNKNOWN");
+    }
+  });
+
+  it("caps evidenced prototype and planned embodiments without inflating declared edges", () => {
+    const d = getFederationDeclaration("alice-chess")!;
+    const declared = { ...d.standalone, state: "declared" as const };
+    expect(compassStatusFor({ ...d, embodimentState: "prototype" })).toBe("DEMONSTRATED");
+    expect(compassStatusFor({ ...d, embodimentState: "declared_planned" })).toBe("PLANNED");
+    expect(compassStatusFor({ ...d, embodimentState: "prototype", standalone: declared, atlasMount: declared })).toBe("PLANNED");
+  });
+
+  it("keeps unknown planned or research embodiments unknown", () => {
+    const d = getFederationDeclaration("alice-chess")!;
+    const edge = { ...d.standalone, state: "unknown" as const, evidence: [] };
+    expect(compassStatusFor({ ...d, embodimentState: "declared_planned", standalone: edge, atlasMount: edge })).toBe("UNKNOWN");
+    expect(compassStatusFor({ ...d, classification: "research_programme", standalone: edge, atlasMount: edge })).toBe("UNKNOWN");
+  });
+
+  it("does not accept unevidenced implementation, test or degraded declarations", () => {
+    const d = getFederationDeclaration("alice-chess")!;
+    for (const state of ["implemented", "tested", "degraded"] as const) {
+      const edge = { ...d.standalone, state, evidence: [] };
+      expect(compassStatusFor({ ...d, standalone: edge, atlasMount: edge })).toBe("UNKNOWN");
+      expect(compassStatusFor({ ...d, standalone: edge, atlasMount: { ...edge, state: "declared" } })).toBe("PLANNED");
+    }
+  });
+
+  it("never derives LIVE even from a runtime-labelled declaration", () => {
+    const d = getFederationDeclaration("alice-chess")!;
+    const edge = { ...d.standalone, state: "tested" as const, evidence: [{ kind: "runtime" as const, source: "example:unverified-runtime" }] };
+    expect(compassStatusFor({ ...d, standalone: edge })).toBe("BUILT");
+  });
+
   it("treats a hand-authored Compass claim as declared, never as evidence", () => {
     expect(edgeStateForCompassClaim("LIVE")).toBe("declared");
     expect(edgeStateForCompassClaim("BUILT")).toBe("declared");
