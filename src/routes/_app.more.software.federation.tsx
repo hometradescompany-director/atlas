@@ -7,6 +7,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle } from "lucide-react";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { Chip, FieldValue, KV } from "@/components/software/primitives";
+import { compassStatusFor } from "@/modules/software/compass-status";
 import {
   FEDERATION_REGISTRY,
   federationFrontDoorUrl,
@@ -140,6 +141,7 @@ function FederationPage() {
             <Chip className={cn(CLASS_TONE[d.classification])}>{label(d.classification)}</Chip>
             <Chip>{label(d.embodimentState)}</Chip>
             <Chip>{label(d.releaseStatus)}</Chip>
+            <Chip>Compass: {label(compassStatusFor(d).toLowerCase())}</Chip>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
