@@ -212,6 +212,16 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     capabilitiesOffered: [
       { verb: "read", scope: "residence.ready_handoff", note: "Product-owned readiness projection." },
       { verb: "observe", scope: "residence.events", note: "Product-owned lifecycle events can be replayed through atlas-event/v1 from the journal-derived outbox." },
+      {
+        verb: "host",
+        scope: "browser_workbench.local",
+        displayName: "Swarm Chromium Workbench",
+        entry: k(
+          "https://github.com/hometradescompany-director/Swarm-Home-Hub/blob/f7a0b8e3cdfe6e7c4960da5924db78c25263f2a7/docs/BROWSER_WORKBENCH.md",
+          observed("Swarm Home Hub PR #509 merge and runbook inspected 2026-11-27"),
+        ),
+        note: "Swarm-owned, local-only Chromium execution for the synthetic workshop. Open the source runbook for operator approval, startup and receipt replay. Hosted execution and World Weaver/Atlas roundtrips remain unverified.",
+      },
     ],
     capabilitiesConsumed: [
       { verb: "observe", scope: "entity_map", note: "Resolve-or-create opaque agent identity mappings." },
@@ -269,11 +279,11 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
       state: "declared",
       entry: k(
         "Site appgprj_6afacab99840819184bd4c132a181375 — https://endless-project-evidence-workbench.gracefulalchemist.chatgpt.site",
-        declared("production delivery plan #254 (2026-11-24)"),
+        observed("Sites get_site metadata inspected 2026-11-27; version 1"),
       ),
       contract: u("not-yet-declared"),
-      evidence: [{ source: "Production delivery plan #254 (2026-11-24)", kind: "human" }],
-      note: "The plan describes a published manual evidence app; current availability and Atlas roundtrip are not verified here.",
+      evidence: [{ source: "Sites get_site metadata 2026-11-27; version 1", kind: "runtime" }],
+      note: "Manual evidence and drift comparison app. Sites reports a published version 1 at this URL; authenticated access and an Atlas event roundtrip remain unverified.",
     },
     atlasMount: {
       state: "unknown",
@@ -288,19 +298,19 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     authority: DEFAULT_FEDERATION_AUTHORITY,
     provenance: {
       attribution: k(
-        "Site identity and purpose are transcribed from the delivery plan; no evidence is ingested by this declaration.",
-        declared("production delivery plan #254 (2026-11-24)"),
+        "Published Site identity and URL were read from Sites metadata; product evidence stays in its existing home.",
+        observed("Sites get_site metadata inspected 2026-11-27; version 1"),
       ),
       pseudonymousOnly: true,
-      supersedes: [],
+      supersedes: ["2026-11-24 declaration based only on the delivery plan; current Site publication metadata inspected 2026-11-27."],
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("not-yet-declared") },
     health: u("status-unknown", "The live site was not checked in this pass."),
     compatibility: u("not-yet-declared"),
-    releaseStatus: "unknown",
+    releaseStatus: "published",
     lineage: [],
     uncertainty: [
-      "The site identity and URL are declared from the delivery plan, not independently revalidated.",
+      "Publication metadata is observed; authenticated access and runtime health are not established by it.",
       "Canonical ownership and any Atlas transport remain unverified.",
     ],
   },
@@ -319,19 +329,19 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     standalone: {
       state: "declared",
       entry: k(
-        "Site appgprj_6afb50bcb5c48191863021e1efe71686 — saved version 1; no live URL returned",
-        declared("production delivery plan #254 (2026-11-24)"),
+        "Site appgprj_6afb50bcb5c48191863021e1efe71686 — https://atlas-build-release-readiness-board.gracefulalchemist.chatgpt.site",
+        observed("Sites get_site metadata inspected 2026-11-27; version 1"),
       ),
       contract: u("not-yet-declared"),
-      evidence: [{ source: "Production delivery plan #254 (2026-11-24)", kind: "human" }],
-      note: "Reuse the existing view; do not create another workbench to replace the unresolved live front door.",
+      evidence: [{ source: "Sites get_site metadata 2026-11-27; version 1", kind: "runtime" }],
+      note: "Build and release readiness view. Sites reports a published version 1 at this URL; it is separate from the evidence workbench and Swarm Chromium execution.",
     },
     atlasMount: {
       state: "unknown",
       entry: u("status-unknown", "No Atlas mount or receiving endpoint is evidenced here."),
       contract: u("not-yet-declared"),
       evidence: [],
-      note: "No live URL or Atlas roundtrip was returned by the delivery-plan inspection.",
+      note: "The live Site URL is known; no authenticated Atlas roundtrip has been observed.",
     },
     capabilitiesOffered: [],
     capabilitiesConsumed: [],
@@ -339,19 +349,19 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     authority: DEFAULT_FEDERATION_AUTHORITY,
     provenance: {
       attribution: k(
-        "Saved Site identity is transcribed from the delivery plan; no readiness state is ingested by this declaration.",
-        declared("production delivery plan #254 (2026-11-24)"),
+        "Published Site identity and URL were read from Sites metadata; readiness state stays in its existing home.",
+        observed("Sites get_site metadata inspected 2026-11-27; version 1"),
       ),
       pseudonymousOnly: true,
-      supersedes: [],
+      supersedes: ["2026-11-24 declaration based only on the delivery plan; current Site publication metadata inspected 2026-11-27."],
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("not-yet-declared") },
-    health: u("status-unknown", "No live URL or runtime health was returned."),
+    health: u("status-unknown", "A live URL was returned by Sites; authenticated access and runtime health were not exercised."),
     compatibility: u("not-yet-declared"),
-    releaseStatus: "unknown",
+    releaseStatus: "published",
     lineage: [],
     uncertainty: [
-      "The saved Site identity is declared from the delivery plan; its live URL and availability are unknown.",
+      "The prior missing-URL observation is superseded by Sites publication metadata; authenticated availability remains unverified.",
       "Canonical ownership and any Atlas transport remain unverified.",
     ],
   },
@@ -414,3 +424,4 @@ export const REPOSITORY_FEDERATION_DECLARATIONS: readonly ProductFederationDecla
     ],
   },
 ];
+
