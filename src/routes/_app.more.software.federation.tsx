@@ -151,10 +151,10 @@ function FederationPage() {
       </HtcCard>
 
       {FEDERATION_REGISTRY.map((d) => (
-        <HtcCard key={d.softwareId} id={`federation-${d.softwareId}`} variant="glass" className="p-4 space-y-3 scroll-mt-20 [overflow-wrap:anywhere]">
+        <HtcCard key={d.softwareId} id={`federation-${d.softwareId}`} variant="glass" className="p-4 space-y-3 scroll-mt-44 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-semibold">{d.displayName}</p>
+            <div className="min-w-0 basis-full">
+              <h3 className="text-[15px] font-semibold">{d.displayName}</h3>
               <p className="text-[10px] font-mono text-muted-foreground">{d.softwareId}</p>
             </div>
             <Chip className={cn(CLASS_TONE[d.classification])}>{label(d.classification)}</Chip>
