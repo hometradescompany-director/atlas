@@ -106,10 +106,25 @@ function EdgeBlock({ title, edge }: { title: string; edge: EmbodimentRef }) {
 
 function FederationPage() {
   const violations = federationViolations();
+  const workbenches = FEDERATION_REGISTRY.filter((d) =>
+    ["evidence-drift-workbench", "readiness-board", "swarm-home-hub"].includes(d.softwareId),
+  );
 
   return (
     <div className="space-y-6 pb-6">
       <SectionHeader eyebrow="Topology" title="Product federation" />
+
+      <nav aria-label="Workbench directory" className="grid gap-2 sm:grid-cols-3">
+        {workbenches.map((d) => (
+          <a
+            key={d.softwareId}
+            href={`#federation-${d.softwareId}`}
+            className="min-w-0 rounded-lg border border-border/60 p-3 text-sm text-primary underline underline-offset-2"
+          >
+            {d.capabilitiesOffered.find((c) => c.scope === "browser_workbench.local")?.displayName ?? d.displayName}
+          </a>
+        ))}
+      </nav>
 
       <HtcCard variant="glass" className="p-4 space-y-2">
         <p className="text-[12px] leading-snug text-muted-foreground">
@@ -136,7 +151,7 @@ function FederationPage() {
       </HtcCard>
 
       {FEDERATION_REGISTRY.map((d) => (
-        <HtcCard key={d.softwareId} variant="glass" className="p-4 space-y-3">
+        <HtcCard key={d.softwareId} id={`federation-${d.softwareId}`} variant="glass" className="p-4 space-y-3 scroll-mt-20 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-start gap-2">
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold">{d.displayName}</p>
@@ -185,7 +200,20 @@ function FederationPage() {
                 {[...d.capabilitiesOffered.map((c) => ({ ...c, dir: "offers" })),
                   ...d.capabilitiesConsumed.map((c) => ({ ...c, dir: "consumes" }))].map((c, i) => (
                   <li key={i} className="text-[11.5px] text-muted-foreground">
+                    {c.displayName && <p className="font-medium text-foreground">{c.displayName}</p>}
                     {c.dir} <span className="text-foreground/80">{c.verb}</span>:{c.scope}
+                    {c.note && <p>{c.note}</p>}
+                    {c.entry && <div className="mt-1"><FieldValue field={c.entry} /></div>}
+                    {c.entry?.kind === "known" && federationFrontDoorUrl(c.entry.value) && (
+                      <a
+                        href={federationFrontDoorUrl(c.entry.value)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block py-2 text-primary underline underline-offset-2"
+                      >
+                        Open capability source
+                      </a>
+                    )}
                   </li>
                 ))}
                 {d.capabilitiesOffered.length + d.capabilitiesConsumed.length === 0 && (
@@ -239,3 +267,4 @@ function FederationPage() {
     </div>
   );
 }
+

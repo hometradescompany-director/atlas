@@ -173,9 +173,11 @@ describe("federation registry", () => {
         value: expect.stringContaining("appgprj_6afb50bcb5c48191863021e1efe71686"),
       }),
     );
-    expect(readiness.standalone.entry).toEqual(
-      expect.objectContaining({ value: expect.stringContaining("no live URL returned") }),
-    );
+    expect(readiness.standalone.entry.kind === "known" &&
+      federationFrontDoorUrl(readiness.standalone.entry.value)).toBe(
+        "https://atlas-build-release-readiness-board.gracefulalchemist.chatgpt.site/",
+      );
+    expect(readiness.releaseStatus).toBe("published");
     expect(readiness.atlasMount.state).toBe("unknown");
   });
 
@@ -216,4 +218,17 @@ describe("federation registry", () => {
   it("tags every declaration with the v0 contract", () => {
     for (const d of FEDERATION_REGISTRY) expect(d.contract).toBe(PRODUCT_FEDERATION_CONTRACT);
   });
+
+  it("opens the Chromium capability source under Swarm without creating a second product", () => {
+    const swarm = getFederationDeclaration("swarm-home-hub")!;
+    const browser = swarm.capabilitiesOffered.find((c) => c.scope === "browser_workbench.local");
+    expect(browser).toBeDefined();
+    expect(browser!.entry?.kind === "known" && federationFrontDoorUrl(browser!.entry.value)).toBe(
+      "https://github.com/hometradescompany-director/Swarm-Home-Hub/blob/f7a0b8e3cdfe6e7c4960da5924db78c25263f2a7/docs/BROWSER_WORKBENCH.md",
+    );
+    expect(browser!.note).toContain("local-only");
+    expect(swarm.atlasMount.state).toBe("unavailable");
+    expect(getFederationDeclaration("swarm-chromium-workbench")).toBeUndefined();
+  });
 });
+
