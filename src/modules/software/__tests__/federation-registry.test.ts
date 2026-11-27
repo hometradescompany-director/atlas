@@ -23,6 +23,17 @@ const LOVABLE_PROJECT_IDS: Record<string, string> = {
 };
 
 describe("federation registry", () => {
+  it("reports Forge receiver code without promoting an unverified live connection", () => {
+    const forge = getFederationDeclaration("world-weaver")!;
+    expect(forge.atlasMount.entry).toMatchObject({ kind: "known", value: expect.stringContaining("/api/public/v1/events") });
+    expect(forge.atlasMount.state).toBe("declared");
+    expect(forge.atlasMount.note).toContain("live authenticated producer/receiver roundtrip remains unverified");
+    expect(forge.eventHandoff.idempotency.kind).toBe("known");
+    expect(forge.eventHandoff.contracts).toContain("atlas-event/v1");
+    expect(forge.health.kind).toBe("unknown");
+    expect(forge.authority.grantsAuthority).toBe(false);
+    expect(forge.provenance.supersedes.join(" ")).toContain("no Atlas receiving endpoint exists");
+  });
   it("satisfies every contract invariant", () => {
     expect(federationViolations()).toEqual([]);
   });
