@@ -61,9 +61,12 @@ function label(value: string) {
   return value.replace(/_/g, " ");
 }
 
-function EdgeBlock({ title, ref: edge }: { title: string; ref: EmbodimentRef }) {
+function EdgeBlock({ title, edge }: { title: string; edge: EmbodimentRef }) {
   const frontDoor =
     edge.entry.kind === "known" ? federationFrontDoorUrl(edge.entry.value) : null;
+
+  const localRoute = edge.entry.kind === "known" && ["implemented", "tested"].includes(edge.state)
+    ? edge.entry.value.match(/^\/(?:more|atlas)\/[a-z0-9/-]+(?=\s|$)/)?.[0] : null;
 
   return (
     <KV label={title}>
@@ -72,6 +75,7 @@ function EdgeBlock({ title, ref: edge }: { title: string; ref: EmbodimentRef }) 
         <div className="text-[12px]">
           <FieldValue field={edge.entry} />
         </div>
+        {localRoute && <a href={localRoute} className="text-[11px] text-primary underline">Open Atlas surface</a>}
         {frontDoor && (
           <a
             href={frontDoor}
@@ -79,7 +83,7 @@ function EdgeBlock({ title, ref: edge }: { title: string; ref: EmbodimentRef }) 
             rel="noopener noreferrer"
             className="text-[11px] text-primary underline underline-offset-2"
           >
-            Open front door
+            Open declared external reference
           </a>
         )}
         <div className="text-[11.5px] text-muted-foreground">
@@ -148,6 +152,9 @@ function FederationPage() {
             <KV label="Lovable project">
               <div className="text-[11px] font-mono break-all">
                 <FieldValue field={d.lovableProjectId} />
+                {d.lovableProjectId.kind === "known" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(d.lovableProjectId.value) && (
+                  <a className="block text-primary underline" href={`https://lovable.dev/projects/${d.lovableProjectId.value}`} target="_blank" rel="noopener noreferrer">Open owner project (sign-in required)</a>
+                )}
               </div>
             </KV>
             <KV label="Canonical truth owner">
@@ -168,8 +175,8 @@ function FederationPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <EdgeBlock title="Standalone embodiment" ref={d.standalone} />
-            <EdgeBlock title="Atlas mount / projection" ref={d.atlasMount} />
+            <EdgeBlock title="Standalone embodiment" edge={d.standalone} />
+            <EdgeBlock title="Atlas mount / projection" edge={d.atlasMount} />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
