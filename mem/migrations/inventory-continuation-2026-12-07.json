@@ -1,0 +1,50 @@
+{
+  "schema": "atlas-migration-inventory/v1",
+  "generated_from": {
+    "branch": "copilot/harden-atlas-publication-blockers",
+    "corpus": "supabase/migrations/*.sql",
+    "migration_count": 1,
+    "generated_at": "2026-12-07T00:00:00Z",
+    "continuation_of": "mem/migrations/inventory-continuation-2026-10-13.json"
+  },
+  "interpretation": {
+    "rule": "Observed SQL and blob identity are factual. SHA-256 is a content digest, not a signature or authority claim.",
+    "open_debt": "No causal provenance claim is made by this continuation."
+  },
+  "entries": [
+    {
+      "id": "MIG-0084",
+      "path": "supabase/migrations/20261207000000_property_transfer_and_device_owner_guard.sql",
+      "git_blob_sha": "73488658213a920359528af86af07bbc64a3049f",
+      "content_sha256": "af08d9ab529cf2ddb97e779596a95195d10b7bdc3210cc12a4fe40f46f43f361",
+      "timestamp": "2026-12-07T00:00:00Z",
+      "purpose": "Constrain primary property transfers to the active organisation and device-owner updates to heartbeat fields.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "transfer_property_primary",
+          "transfer_property_primary_for_actor",
+          "guard_device_owner_heartbeat_update"
+        ],
+        "policies": [],
+        "triggers": [
+          "trg_devices_guard_owner_heartbeat"
+        ],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20261207000000_property_transfer_and_device_owner_guard.sql",
+        "Git blob: 73488658213a920359528af86af07bbc64a3049f"
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    }
+  ]
+}
