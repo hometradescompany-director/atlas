@@ -1,11 +1,41 @@
 // Property cell — server functions. Resolve/create, list, get, timeline,
 // link customer, update components. All authenticated.
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 import type {
   PropertyRow, CustomerPropertyRole, PropertyComponentKind,
   PropertyComponentCondition, PropertyRiskLevel, PropertyTimelineEntry,
 } from "../types";
+
+type AppRole = Database["public"]["Enums"]["app_role"];
+const PROPERTY_LINK_ROLES = [
+  "admin",
+  "tradie",
+  "owner",
+  "office",
+] as const satisfies readonly AppRole[];
+const PROPERTY_RESOLVE_ROLES = [
+  ...PROPERTY_LINK_ROLES,
+  "estimator",
+] as const satisfies readonly AppRole[];
+
+async function requireAnyRole(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  roles: readonly AppRole[],
+  action: string,
+): Promise<void> {
+  const checks = await Promise.all(
+    roles.map((role) => supabase.rpc("has_role", { _user_id: userId, _role: role })),
+  );
+  const error = checks.find((result) => result.error)?.error;
+  if (error) throw error;
+  if (!checks.some((result) => result.data === true)) {
+    throw new Error(`Forbidden — ${action}`);
+  }
+}
 
 interface ResolveInput {
   address_line1: string;
@@ -18,17 +48,23 @@ interface ResolveInput {
 export const resolveOrCreateProperty = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: ResolveInput) => d)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     if (!data.address_line1?.trim()) throw new Error("Address required");
-    // Privileged RPC (service-role only); reached through this authenticated
-    // server function rather than directly from the Data API.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: id, error } = await supabaseAdmin.rpc("resolve_or_create_property", {
-      _address_line1: data.address_line1,
-      _suburb: data.suburb ?? undefined,
-      _state: data.state ?? undefined,
-      _postcode: data.postcode ?? undefined,
-    });
+    await requireAnyRole(
+      context.supabase,
+      context.userId,
+      PROPERTY_RESOLVE_ROLES,
+      "property resolution requires a staff role",
+    );
+    const { data: id, error } = await context.supabase.rpc(
+      "resolve_or_create_property_for_active_org" as never,
+      {
+        _address_line1: data.address_line1,
+        _suburb: data.suburb ?? undefined,
+        _state: data.state ?? undefined,
+        _postcode: data.postcode ?? undefined,
+      } as never,
+    );
     if (error) throw error;
     return { propertyId: id as string };
   });
@@ -109,6 +145,23 @@ export const linkCustomerToProperty = createServerFn({ method: "POST" })
   }) => d)
   .handler(async ({ data, context }) => {
     const { supabase } = context;
+    await requireAnyRole(
+      supabase,
+      context.userId,
+      PROPERTY_LINK_ROLES,
+      "property-linking role required",
+    );
+
+    const [customerScope, propertyScope] = await Promise.all([
+      supabase.rpc("customer_in_active_org", { _customer_id: data.customer_id }),
+      supabase.rpc("property_in_active_org", { _property_id: data.property_id }),
+    ]);
+    if (customerScope.error) throw customerScope.error;
+    if (propertyScope.error) throw propertyScope.error;
+    if (customerScope.data !== true || propertyScope.data !== true) {
+      throw new Error("Forbidden — customer and property must belong to your active organisation");
+    }
+
     const role = data.role ?? "owner";
     const wantsPrimary = data.is_primary ?? (role === "owner");
 
@@ -131,7 +184,8 @@ export const linkCustomerToProperty = createServerFn({ method: "POST" })
       ownerChanged = !!row?.owner_changed;
       priorOwnerId = (row?.prior_owner_id as string | null | undefined) ?? null;
     } else {
-      const { error } = await supabase.from("customer_properties").insert({
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error } = await supabaseAdmin.from("customer_properties").insert({
         customer_id: data.customer_id,
         property_id: data.property_id,
         role,

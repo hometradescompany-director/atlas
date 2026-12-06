@@ -12,6 +12,7 @@ import { z } from "zod";
 const GATEWAY = "https://connector-gateway.lovable.dev/google_maps";
 
 const Input = z.object({
+  token: z.string().uuid(),
   address: z.string().trim().min(6).max(300),
   size: z.enum(["hero", "twin"]).optional(),
 });
@@ -21,8 +22,25 @@ export type PropertyHero =
   | { available: false; reason: "no_imagery" | "invalid_address" | "unavailable" };
 
 export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
-  .inputValidator((raw: { address: string; size?: "hero" | "twin" }) => Input.parse(raw))
+  .inputValidator((raw: { token: string; address: string; size?: "hero" | "twin" }) =>
+    Input.parse(raw),
+  )
   .handler(async ({ data }): Promise<PropertyHero> => {
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: home, error } = await supabaseAdmin.rpc(
+        "portal_customer_get" as never,
+        {
+          _token: data.token,
+        } as never,
+      );
+      if (error || !home || !ownsAddress(home, data.address)) {
+        return { available: false, reason: "unavailable" };
+      }
+    } catch {
+      return { available: false, reason: "unavailable" };
+    }
+
     const lovableKey = process.env["LOVABLE_API_KEY"];
     const mapsKey = process.env["GOOGLE_MAPS_API_KEY"];
     if (!lovableKey || !mapsKey) return { available: false, reason: "unavailable" };
@@ -67,9 +85,40 @@ export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
       let binary = "";
       for (let i = 0; i < buf.length; i++) binary += String.fromCharCode(buf[i]!);
       const b64 = btoa(binary);
-      return { available: true, dataUrl: `data:image/jpeg;base64,${b64}`, panoId: meta.pano_id ?? null };
+      return {
+        available: true,
+        dataUrl: `data:image/jpeg;base64,${b64}`,
+        panoId: meta.pano_id ?? null,
+      };
     } catch (e) {
       console.error("[street-view] unexpected failure", (e as Error).message);
       return { available: false, reason: "unavailable" };
     }
   });
+
+function normaliseAddress(address: string): string {
+  return address.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function ownsAddress(home: unknown, requestedAddress: string): boolean {
+  if (!home || typeof home !== "object") return false;
+  const customer = (home as { customer?: { address?: unknown } | null }).customer;
+  const properties = (home as { properties?: unknown }).properties;
+  const addresses = [
+    ...(Array.isArray(properties)
+      ? properties.map((property) => {
+          if (!property || typeof property !== "object") return "";
+          const row = property as Record<string, unknown>;
+          return ["address_line1", "suburb", "state", "postcode"]
+            .map((key) => row[key])
+            .filter((part): part is string => typeof part === "string" && part.length > 0)
+            .join(", ");
+        })
+      : []),
+    typeof customer?.address === "string" ? customer.address : "",
+  ];
+  const requested = normaliseAddress(requestedAddress);
+  return (
+    requested.length > 0 && addresses.some((address) => normaliseAddress(address) === requested)
+  );
+}

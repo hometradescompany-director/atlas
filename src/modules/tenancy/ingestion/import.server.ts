@@ -25,6 +25,8 @@
 import {
   planFixtureImport,
   validateAgainstManifest,
+  validateFixtureRecords,
+  IMPORT_COLUMN_ALLOWLIST,
   checksumOf,
   type ExistingLedgerRow,
   type FixturePayload,
@@ -121,6 +123,15 @@ export async function importFixture(
   }
   if (payload.synthetic !== true) {
     return { ok: false, fixture_id: payload.fixture_id, refused: "refused: only payloads explicitly marked synthetic may be imported.", ...empty };
+  }
+  const invalidRecords = validateFixtureRecords(payload.records);
+  if (invalidRecords) {
+    return {
+      ok: false,
+      fixture_id: payload.fixture_id,
+      refused: "refused: fixture records exceed the per-table import allowlist.",
+      ...empty,
+    };
   }
 
   const validation = validateAgainstManifest(payload);
@@ -253,7 +264,10 @@ export async function importFixture(
     const stale = staleBySourceId.get(op.source_id);
 
     const record = payload.records.find((r) => r.source_id === op.source_id)!;
-    const row: Record<string, unknown> = { ...record.payload };
+    const allowedColumns = new Set(IMPORT_COLUMN_ALLOWLIST[op.type]);
+    const row: Record<string, unknown> = Object.fromEntries(
+      Object.entries(record.payload).filter(([column]) => allowedColumns.has(column)),
+    );
     if (TENANT_ROOT_TABLES.has(op.target_table!)) row["organisation_id"] = organisationId;
 
     // Relationships resolve from source IDs already mapped (or adopted).

@@ -40,7 +40,7 @@ function PropertyPage() {
   const fullAddress = primary
     ? [primary.address_line1, primary.suburb, primary.state, primary.postcode].filter(Boolean).join(", ")
     : home.customer.address;
-  const { heroUrl } = usePropertyHero(fullAddress, "twin");
+  const { heroUrl } = usePropertyHero(token, fullAddress, "twin");
 
 
   return (

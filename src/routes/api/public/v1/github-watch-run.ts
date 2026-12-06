@@ -4,6 +4,13 @@
 // re-observes, stores the fingerprint, and raises alerts on change.
 import { createFileRoute } from "@tanstack/react-router";
 
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 function unauthorised() {
   return new Response(JSON.stringify({ error: "Unauthorized" }), {
     status: 401,
@@ -15,13 +22,9 @@ export const Route = createFileRoute("/api/public/v1/github-watch-run")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const key =
-          request.headers.get("apikey") ??
-          request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
-          "";
-        const expected =
-          process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"] ?? "";
-        if (!key || !expected || key !== expected) return unauthorised();
+        const key = request.headers.get("x-github-watch-secret") ?? "";
+        const expected = process.env["ATLAS_GITHUB_WATCH_SCHEDULER_SECRET"] ?? "";
+        if (!key || !expected || !safeEqual(key, expected)) return unauthorised();
 
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

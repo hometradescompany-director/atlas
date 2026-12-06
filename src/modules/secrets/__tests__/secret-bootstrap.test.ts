@@ -178,6 +178,12 @@ describe("posture and bootstrap expose no values", () => {
       if (isDerivable(d)) expect(d.class).toBe("derived_internal");
       if (d.rotatable) expect(d.class).toBe("derived_internal");
     }
+    expect(descriptor("ATLAS_GITHUB_WATCH_SCHEDULER_SECRET")?.consumers).toEqual([
+      "src/routes/api/public/v1/github-watch-run.ts",
+    ]);
+    expect(descriptor("CRON_SECRET")?.consumers).not.toContain(
+      "src/routes/api/public/v1/github-watch-run.ts",
+    );
   });
 });
 

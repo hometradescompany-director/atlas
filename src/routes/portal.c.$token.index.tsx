@@ -102,7 +102,7 @@ function PortalHome() {
     ? [primaryProperty.address_line1, primaryProperty.suburb, primaryProperty.state, primaryProperty.postcode]
         .filter(Boolean).join(", ")
     : home.customer.address;
-  const { heroUrl } = usePropertyHero(fullAddress, "hero");
+  const { heroUrl } = usePropertyHero(token, fullAddress, "hero");
 
   return (
     <div className="space-y-4">
