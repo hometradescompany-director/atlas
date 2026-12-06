@@ -91,24 +91,25 @@ describe("property linking and portal imagery are scope-bound", () => {
     const resolve = declaration(code, "resolveOrCreateProperty");
     expect(resolve).toContain("requireAnyRole");
     expect(resolve).toContain("resolve_or_create_property_for_active_org");
-    expect(code).toMatch(/customer_in_active_org/);
-    expect(code).toMatch(/property_in_active_org/);
-    expect(code).toMatch(/customer and property must belong to your active organisation/);
+    expect(code).toContain("await assertCanLinkCustomerToProperty");
+    const linkAuth = source("src/modules/properties/lib/property-link-auth.ts");
+    expect(linkAuth).toMatch(/propOrgId !== custOrgId/);
+    expect(linkAuth).toMatch(/in_active_org/);
 
-    const migration = source("supabase/migrations/20261206190000_publication_blockers.sql");
+    const migration = source(
+      "supabase/migrations/20261207000000_property_transfer_and_device_owner_guard.sql",
+    );
     expect(migration).toMatch(/active_organisation_id\(_user_id\)/);
     expect(migration).toMatch(/organisation_id, address_line1, suburb, state, postcode/);
     expect(migration).toMatch(/TO authenticated/);
   });
 
-  it("requires a portal token and verifies address ownership before Maps requests", () => {
+  it("derives the image address from the portal token before Maps requests", () => {
     const code = source("src/modules/customer-portal/lib/street-view.functions.ts");
     expect(code).toMatch(/token: z\.string\(\)\.uuid\(\)/);
     expect(code).toMatch(/rpc\(\s*"portal_customer_get"/);
-    expect(code).toMatch(/ownsAddress\(home, data\.address\)/);
-    expect(code.indexOf("ownsAddress(home, data.address)")).toBeLessThan(
-      code.indexOf("const lovableKey"),
-    );
-    expect(code).toMatch(/address\.trim\(\)\.toLowerCase\(\)\.replace\(\/\\s\+\/g, " "\)/);
+    expect(code).toMatch(/derivedAddress = primary/);
+    expect(code).not.toMatch(/address: z\.string/);
+    expect(code.indexOf("portal_customer_get")).toBeLessThan(code.indexOf("const lovableKey"));
   });
 });

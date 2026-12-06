@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 const migration = readFileSync(
-  "supabase/migrations/20261206190000_publication_blockers.sql",
+  "supabase/migrations/20261207000000_property_transfer_and_device_owner_guard.sql",
   "utf8",
 );
 const original = readFileSync(
@@ -41,7 +41,7 @@ describe("device owner database guard", () => {
     ]) {
       expect(migration).toMatch(new RegExp(`NEW\\.${column} IS DISTINCT FROM OLD\\.${column}`));
     }
-    expect(migration).toMatch(/OLD\.owner_user_id IS DISTINCT FROM _user_id/i);
+    expect(migration).toMatch(/OLD\.owner_user_id IS DISTINCT FROM v_user_id/i);
     expect(migration).toMatch(/BEFORE INSERT OR UPDATE ON public\.devices/i);
     expect(migration).toMatch(/NEW\.last_seen_at := statement_timestamp\(\)/i);
   });

@@ -7376,6 +7376,19 @@ export type Database = {
         }[]
       }
       set_active_organisation: { Args: { _org_id: string }; Returns: Json }
+      transfer_property_primary_for_actor: {
+        Args: {
+          _actor_user_id: string
+          _customer_id: string
+          _property_id: string
+          _role?: string
+        }
+        Returns: {
+          link_id: string
+          owner_changed: boolean
+          prior_owner_id: string
+        }[]
+      }
       transfer_property_primary: {
         Args: { _customer_id: string; _property_id: string; _role?: string }
         Returns: {

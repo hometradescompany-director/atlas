@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
+import { assertCanLinkCustomerToProperty } from "./property-link-auth";
 import type {
   PropertyRow, CustomerPropertyRole, PropertyComponentKind,
   PropertyComponentCondition, PropertyRiskLevel, PropertyTimelineEntry,
@@ -152,18 +153,17 @@ export const linkCustomerToProperty = createServerFn({ method: "POST" })
       "property-linking role required",
     );
 
-    const [customerScope, propertyScope] = await Promise.all([
-      supabase.rpc("customer_in_active_org", { _customer_id: data.customer_id }),
-      supabase.rpc("property_in_active_org", { _property_id: data.property_id }),
-    ]);
-    if (customerScope.error) throw customerScope.error;
-    if (propertyScope.error) throw propertyScope.error;
-    if (customerScope.data !== true || propertyScope.data !== true) {
-      throw new Error("Forbidden — customer and property must belong to your active organisation");
-    }
-
     const role = data.role ?? "owner";
     const wantsPrimary = data.is_primary ?? (role === "owner");
+
+    // Explicit server-side staff + matching non-null organisation_id + in_active_org
+    // check for EVERY mutation (customer SELECT policies do not grant mutation authority).
+    await assertCanLinkCustomerToProperty({
+      supabase,
+      userId: context.userId,
+      propertyId: data.property_id,
+      customerId: data.customer_id,
+    });
 
     // Two paths:
     //   (a) is_primary owner → atomic transfer RPC closes any prior primary
@@ -174,7 +174,8 @@ export const linkCustomerToProperty = createServerFn({ method: "POST" })
 
     if (wantsPrimary && role === "owner") {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: rpc, error: rpcErr } = await supabaseAdmin.rpc("transfer_property_primary", {
+      const { data: rpc, error: rpcErr } = await supabaseAdmin.rpc("transfer_property_primary_for_actor", {
+        _actor_user_id: context.userId,
         _property_id: data.property_id,
         _customer_id: data.customer_id,
         _role: role,
