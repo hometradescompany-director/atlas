@@ -3,7 +3,7 @@
   "generated_from": {
     "branch": "copilot/harden-atlas-publication-blockers",
     "corpus": "supabase/migrations/*.sql",
-    "migration_count": 1,
+    "migration_count": 2,
     "generated_at": "2026-12-07T00:00:00Z",
     "continuation_of": "mem/migrations/inventory-continuation-2026-10-13.json"
   },
@@ -43,6 +43,38 @@
       "evidence": [
         "Observed SQL: supabase/migrations/20261207000000_property_transfer_and_device_owner_guard.sql",
         "Git blob: 73488658213a920359528af86af07bbc64a3049f"
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    },
+    {
+      "id": "MIG-0085",
+      "path": "supabase/migrations/20261207010000_device_owner_trust_guard.sql",
+      "git_blob_sha": "ae9d145c46beca681bdb39e8910528b67b97acf4",
+      "content_sha256": "3861c2a80b4c576a7bb196eb0256b2290c916687c1efcd2ca64dcb807ede2b39",
+      "timestamp": "2026-12-07T01:00:00Z",
+      "purpose": "Require explicit steward/service trust for device inserts and updates; restrict device owners to heartbeat-only changes including future fields.",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "guard_device_owner_heartbeat_update"
+        ],
+        "policies": [],
+        "triggers": [
+          "trg_devices_guard_owner_heartbeat"
+        ],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20261207010000_device_owner_trust_guard.sql",
+        "Git blob SHA-1 is the Git object identity; content SHA-256 is a digest only."
       ],
       "absence_kind": "none",
       "open_debt": false

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 const migration = readFileSync(
-  "supabase/migrations/20261207000000_property_transfer_and_device_owner_guard.sql",
+  "supabase/migrations/20261207010000_device_owner_trust_guard.sql",
   "utf8",
 );
 const original = readFileSync(
@@ -28,21 +28,23 @@ describe("device owner database guard", () => {
   });
 
   it("protects trusted device identity and capability fields from owner updates", () => {
-    for (const column of [
-      "id",
-      "device_id",
-      "status",
-      "owner_user_id",
-      "linked_entity_kind",
-      "linked_entity_id",
-      "public_key",
-      "capabilities",
-      "metadata",
-    ]) {
-      expect(migration).toMatch(new RegExp(`NEW\\.${column} IS DISTINCT FROM OLD\\.${column}`));
-    }
+    expect(migration).toMatch(
+      /to_jsonb\(NEW\)\s*-\s*ARRAY\['last_seen_at', 'last_seen_ip', 'updated_at'\][\s\S]*?IS DISTINCT FROM[\s\S]*?to_jsonb\(OLD\)/i,
+    );
     expect(migration).toMatch(/OLD\.owner_user_id IS DISTINCT FROM v_user_id/i);
     expect(migration).toMatch(/BEFORE INSERT OR UPDATE ON public\.devices/i);
     expect(migration).toMatch(/NEW\.last_seen_at := statement_timestamp\(\)/i);
+  });
+
+  it("uses explicit trusted roles and rejects anonymous requests", () => {
+    expect(migration).toMatch(/current_user IN \('postgres', 'service_role'\)/i);
+    expect(migration).toMatch(/v_user_id IS NOT NULL[\s\S]*?has_role\(v_user_id, 'admin'\)/i);
+    expect(migration).not.toMatch(/SECURITY DEFINER/i);
+  });
+
+  it("fails closed when the canonical device registry is absent", () => {
+    expect(migration).toMatch(/to_regclass\('public\.devices'\) IS NULL/i);
+    expect(migration).toMatch(/RAISE EXCEPTION[\s\S]*?public\.devices is missing/i);
+    expect(migration).not.toMatch(/IF to_regclass\('public\.devices'\) IS NOT NULL/i);
   });
 });
