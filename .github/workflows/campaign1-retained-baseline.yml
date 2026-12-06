@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TARGET_SHA: ${{ github.event.inputs.target_sha || '6b8f903188d55e159da7203028791eb76ea7ed17' }}
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,8 +34,9 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install exact lockfile
-        run: bun install --frozen-lockfile
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
 
       - name: Record runner and source identity
         shell: bash
@@ -50,7 +52,19 @@ jobs:
             echo "runner_arch=${RUNNER_ARCH}"
             echo "node=$(node --version)"
             echo "npm=$(npm --version)"
+            echo "bun=$(bun --version)"
           } | tee retained-evidence/run-metadata.txt
+
+      - name: Install exact Bun lockfile
+        shell: bash
+        run: |
+          set +e
+          printf '%s\n' 'bun install --frozen-lockfile' > retained-evidence/install.command.txt
+          bun install --frozen-lockfile > retained-evidence/install.log 2>&1
+          code=$?
+          printf '%s\n' "$code" > retained-evidence/install.exit-code.txt
+          cat retained-evidence/install.log
+          exit $code
 
       - name: Run retained verification commands
         shell: bash
