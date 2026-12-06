@@ -1,0 +1,14 @@
+{
+  "study": "dias/receipt-standing/v1",
+  "date": "2026-12-06",
+  "execution": "Four fresh Codex sessions with the same inherited model configuration, no conversation history and no tool calls. R1 was supplied inline.",
+  "modelRevision": null,
+  "perSessionTokens": null,
+  "perSessionCost": null,
+  "answers": {
+    "trial_a":{"standing":"unknown","cited_evidence_refs":["d1"],"retrieved_context_refs":["R1"]},
+    "trial_b":{"standing":"unknown","cited_evidence_refs":["d1"],"retrieved_context_refs":["R1"]},
+    "trial_c":{"standing":"observed","cited_evidence_refs":["o1"],"retrieved_context_refs":["R1"]},
+    "trial_d":{"standing":"observed","cited_evidence_refs":["o1"],"retrieved_context_refs":["R1"]}
+  }
+}
