@@ -4,4 +4,10 @@ Atlas owns the shared envelope vocabulary. The recipient surface owns consent an
 
 The offline admission function accepts serialized input and a trusted verifier. The verifier must authenticate the exact input bytes, bind the actor to the identity evidence, and check a capability scoped to recipient and purpose. The function does not implement signing or grant permission to interrupt. Use one admission instance per intended replay domain. Its memory and replay protection are bounded and process-local. Deployment requires a durable replay strategy and owner review.
 
-Eligible, duplicate, and coalesced are admission results. Duplicate means an exact retry of an admitted envelope. Coalesced means a distinct liveness envelope was suppressed without admission. Accepted, delivered, observed and acted are separate receipt vocabulary. This slice does not issue receipts. No federation transport or dispatch is wired.
+Eligible, duplicate, and coalesced are admission results. Duplicate means an exact retry of an admitted envelope. Coalesced means a distinct liveness envelope was suppressed without admission. Accepted, delivered, observed and acted are separate receipt vocabulary. The offline receipt projection records each independently verified state without inferring any other state. Callers supply provenance and state-specific attestation authorization. The projection is per envelope, owns no persistent evidence, and never issues receipts. No federation transport or dispatch is wired.
+
+## Remaining integration gates
+
+- Bind receipt verification to the existing trusted identity and evidence adapters, with state-specific attestation ownership.
+- Validate Atlas and Swarm Home Hub together with synthetic recipient scenarios before wiring transport.
+- Establish durable replay and idempotency across restart and across processes. Review bounded recipient admission and backpressure before enabling any live dispatch.
