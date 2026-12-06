@@ -8,7 +8,7 @@ This change extends existing authority boundaries; it adds no registry, table, o
 | --- | --- |
 | Quote assistance | One AI-backed POST server function; staff role required. |
 | Council | Seat-status GET and round POST server functions; staff role required. |
-| Portal imagery | Shared Street View server function plus the customer portal home and property pages; address must match the presented portal token's customer/property response. |
+| Portal imagery | Shared Street View server function plus the customer portal home and property pages; the address is derived server-side from the presented portal token's customer/property response. |
 | Gateway administration | Three authenticated read functions; admin or owner role required. |
 | GitHub Watch | Four authenticated schedule/state/run/acknowledgement functions; admin or owner role required; alert acknowledgement is constrained to its focus-account schedule. The scheduler route accepts only its dedicated secret header and runs enabled, due schedules. |
 | Property/customer links | The resolver writes within the caller's active organisation; the link function checks an authorized role and both canonical records against that same organisation before insert or privileged ownership transfer. |
