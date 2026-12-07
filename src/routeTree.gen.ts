@@ -124,6 +124,7 @@ import { Route as AppMoreSoftwareConstraintsRouteImport } from './routes/_app.mo
 import { Route as AppMoreSoftwareContradictionsRouteImport } from './routes/_app.more.software.contradictions'
 import { Route as AppMoreSoftwareCoreRouteImport } from './routes/_app.more.software.core'
 import { Route as AppMoreSoftwareDecisionsRouteImport } from './routes/_app.more.software.decisions'
+import { Route as AppMoreSoftwareDeliveryRouteImport } from './routes/_app.more.software.delivery'
 import { Route as AppMoreSoftwareDependenciesRouteImport } from './routes/_app.more.software.dependencies'
 import { Route as AppMoreSoftwareDeploymentsRouteImport } from './routes/_app.more.software.deployments'
 import { Route as AppMoreSoftwareDocProvenanceRouteImport } from './routes/_app.more.software.doc-provenance'
@@ -764,6 +765,11 @@ const AppMoreSoftwareDecisionsRoute =
     path: '/decisions',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const AppMoreSoftwareDeliveryRoute = AppMoreSoftwareDeliveryRouteImport.update({
+  id: '/delivery',
+  path: '/delivery',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
 const AppMoreSoftwareDependenciesRoute =
   AppMoreSoftwareDependenciesRouteImport.update({
     id: '/dependencies',
@@ -1137,6 +1143,7 @@ export interface FileRoutesByFullPath {
   '/more/software/contradictions': typeof AppMoreSoftwareContradictionsRoute
   '/more/software/core': typeof AppMoreSoftwareCoreRoute
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
+  '/more/software/delivery': typeof AppMoreSoftwareDeliveryRoute
   '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
@@ -1297,6 +1304,7 @@ export interface FileRoutesByTo {
   '/more/software/contradictions': typeof AppMoreSoftwareContradictionsRoute
   '/more/software/core': typeof AppMoreSoftwareCoreRoute
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
+  '/more/software/delivery': typeof AppMoreSoftwareDeliveryRoute
   '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
@@ -1463,6 +1471,7 @@ export interface FileRoutesById {
   '/_app/more/software/contradictions': typeof AppMoreSoftwareContradictionsRoute
   '/_app/more/software/core': typeof AppMoreSoftwareCoreRoute
   '/_app/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
+  '/_app/more/software/delivery': typeof AppMoreSoftwareDeliveryRoute
   '/_app/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/_app/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/_app/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
@@ -1629,6 +1638,7 @@ export interface FileRouteTypes {
     | '/more/software/contradictions'
     | '/more/software/core'
     | '/more/software/decisions'
+    | '/more/software/delivery'
     | '/more/software/dependencies'
     | '/more/software/deployments'
     | '/more/software/doc-provenance'
@@ -1789,6 +1799,7 @@ export interface FileRouteTypes {
     | '/more/software/contradictions'
     | '/more/software/core'
     | '/more/software/decisions'
+    | '/more/software/delivery'
     | '/more/software/dependencies'
     | '/more/software/deployments'
     | '/more/software/doc-provenance'
@@ -1954,6 +1965,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/contradictions'
     | '/_app/more/software/core'
     | '/_app/more/software/decisions'
+    | '/_app/more/software/delivery'
     | '/_app/more/software/dependencies'
     | '/_app/more/software/deployments'
     | '/_app/more/software/doc-provenance'
@@ -2860,6 +2872,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareDecisionsRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/delivery': {
+      id: '/_app/more/software/delivery'
+      path: '/delivery'
+      fullPath: '/more/software/delivery'
+      preLoaderRoute: typeof AppMoreSoftwareDeliveryRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/dependencies': {
       id: '/_app/more/software/dependencies'
       path: '/dependencies'
@@ -3246,6 +3265,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareContradictionsRoute: typeof AppMoreSoftwareContradictionsRoute
   AppMoreSoftwareCoreRoute: typeof AppMoreSoftwareCoreRoute
   AppMoreSoftwareDecisionsRoute: typeof AppMoreSoftwareDecisionsRoute
+  AppMoreSoftwareDeliveryRoute: typeof AppMoreSoftwareDeliveryRoute
   AppMoreSoftwareDependenciesRoute: typeof AppMoreSoftwareDependenciesRoute
   AppMoreSoftwareDeploymentsRoute: typeof AppMoreSoftwareDeploymentsRoute
   AppMoreSoftwareDocProvenanceRoute: typeof AppMoreSoftwareDocProvenanceRoute
@@ -3274,6 +3294,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareContradictionsRoute: AppMoreSoftwareContradictionsRoute,
   AppMoreSoftwareCoreRoute: AppMoreSoftwareCoreRoute,
   AppMoreSoftwareDecisionsRoute: AppMoreSoftwareDecisionsRoute,
+  AppMoreSoftwareDeliveryRoute: AppMoreSoftwareDeliveryRoute,
   AppMoreSoftwareDependenciesRoute: AppMoreSoftwareDependenciesRoute,
   AppMoreSoftwareDeploymentsRoute: AppMoreSoftwareDeploymentsRoute,
   AppMoreSoftwareDocProvenanceRoute: AppMoreSoftwareDocProvenanceRoute,
