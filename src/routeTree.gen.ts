@@ -139,6 +139,7 @@ import { Route as AppMoreSoftwareObservationsRouteImport } from './routes/_app.m
 import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.software.products'
 import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
 import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
+import { Route as AppMoreSoftwareReceiptsRouteImport } from './routes/_app.more.software.receipts'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
 import { Route as ApiPublicHooksChatgptProvenanceRouteImport } from './routes/api/public/hooks/chatgpt-provenance'
 import { Route as ApiPublicHooksGithubMirrorRouteImport } from './routes/api/public/hooks/github-mirror'
@@ -847,6 +848,11 @@ const AppMoreSoftwareQuestionsRoute =
     path: '/questions',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const AppMoreSoftwareReceiptsRoute = AppMoreSoftwareReceiptsRouteImport.update({
+  id: '/receipts',
+  path: '/receipts',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
 const AppMoreSoftwareRepositoriesRoute =
   AppMoreSoftwareRepositoriesRouteImport.update({
     id: '/repositories',
@@ -1158,6 +1164,7 @@ export interface FileRoutesByFullPath {
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
+  '/more/software/receipts': typeof AppMoreSoftwareReceiptsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
@@ -1319,6 +1326,7 @@ export interface FileRoutesByTo {
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
+  '/more/software/receipts': typeof AppMoreSoftwareReceiptsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
@@ -1486,6 +1494,7 @@ export interface FileRoutesById {
   '/_app/more/software/products': typeof AppMoreSoftwareProductsRoute
   '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
+  '/_app/more/software/receipts': typeof AppMoreSoftwareReceiptsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
@@ -1653,6 +1662,7 @@ export interface FileRouteTypes {
     | '/more/software/products'
     | '/more/software/provenance'
     | '/more/software/questions'
+    | '/more/software/receipts'
     | '/more/software/repositories'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
@@ -1814,6 +1824,7 @@ export interface FileRouteTypes {
     | '/more/software/products'
     | '/more/software/provenance'
     | '/more/software/questions'
+    | '/more/software/receipts'
     | '/more/software/repositories'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
@@ -1980,6 +1991,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/products'
     | '/_app/more/software/provenance'
     | '/_app/more/software/questions'
+    | '/_app/more/software/receipts'
     | '/_app/more/software/repositories'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
@@ -2977,6 +2989,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareQuestionsRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/receipts': {
+      id: '/_app/more/software/receipts'
+      path: '/receipts'
+      fullPath: '/more/software/receipts'
+      preLoaderRoute: typeof AppMoreSoftwareReceiptsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/repositories': {
       id: '/_app/more/software/repositories'
       path: '/repositories'
@@ -3280,6 +3299,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareProductsRoute: typeof AppMoreSoftwareProductsRoute
   AppMoreSoftwareProvenanceRoute: typeof AppMoreSoftwareProvenanceRoute
   AppMoreSoftwareQuestionsRoute: typeof AppMoreSoftwareQuestionsRoute
+  AppMoreSoftwareReceiptsRoute: typeof AppMoreSoftwareReceiptsRoute
   AppMoreSoftwareRepositoriesRoute: typeof AppMoreSoftwareRepositoriesRoute
   AppMoreSoftwareIndexRoute: typeof AppMoreSoftwareIndexRoute
   AppMoreSoftwareEntryEntryIdRoute: typeof AppMoreSoftwareEntryEntryIdRoute
@@ -3309,6 +3329,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareProductsRoute: AppMoreSoftwareProductsRoute,
   AppMoreSoftwareProvenanceRoute: AppMoreSoftwareProvenanceRoute,
   AppMoreSoftwareQuestionsRoute: AppMoreSoftwareQuestionsRoute,
+  AppMoreSoftwareReceiptsRoute: AppMoreSoftwareReceiptsRoute,
   AppMoreSoftwareRepositoriesRoute: AppMoreSoftwareRepositoriesRoute,
   AppMoreSoftwareIndexRoute: AppMoreSoftwareIndexRoute,
   AppMoreSoftwareEntryEntryIdRoute: AppMoreSoftwareEntryEntryIdRoute,
