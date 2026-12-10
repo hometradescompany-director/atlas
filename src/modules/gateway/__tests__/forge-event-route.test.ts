@@ -195,3 +195,51 @@ describe("Forge event gateway route", () => {
     expect(tables.system_events.find((row) => row.name === "homeflow.property.observed")?.cell_id).toBe("homeflow");
   });
 });
+
+const swarmSource = process.env.SWARM_SOURCE_DIR;
+
+it.skipIf(!swarmSource)("records a Swarm reporter result once and rejects delivery after revocation", async () => {
+  const { resolve } = await import("node:path");
+  const reporterFile = resolve(swarmSource!, "src/integrations/atlas/work-result.ts");
+  const { AtlasWorkResultReporter } = await import(/* @vite-ignore */ reporterFile);
+  tables.gateway_clients[0]!.slug = "swarm-fixture";
+  const statuses: number[] = [];
+  const reporter = new AtlasWorkResultReporter({
+    baseUrl: "https://gateway.invalid",
+    token,
+    now: () => new Date("2026-12-09T00:00:00Z"),
+    fetcher: async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = new Request(input, init);
+      expect(request.method).toBe("POST");
+      expect(new URL(request.url).pathname).toBe("/api/public/v1/events");
+      const response = await (Route.options as any).server.handlers.POST({ request });
+      statuses.push(response.status);
+      return response;
+    },
+  });
+  const work = {
+    contract: "atlas-event/v1", name: "atlas.work.requested",
+    eventId: "7794aa79-4aae-437e-9613-2016872b1c77",
+    occurredAt: "2026-12-09T00:00:00Z", subjectRef: "agent:fixture",
+    handoffContract: "atlas-swarm-handoff/v1", sourceSequence: null,
+    workKind: "residence.prepare", parameters: {},
+  };
+  const first = await reporter.report(work, "completed");
+  expect(first).toMatchObject({ accepted: true, duplicate: false, correlationEventId: work.eventId });
+  expect(first.atlasRecordId).toMatch(/^[0-9a-f-]{36}$/i);
+  const replay = await reporter.report(work, "completed");
+  expect(replay).toMatchObject({
+    accepted: false, duplicate: true, atlasRecordId: first.atlasRecordId,
+    resultEventId: first.resultEventId,
+  });
+  const results = () => tables.system_events.filter(row => row.name === "swarm.work.result");
+  expect(results()).toHaveLength(1);
+  expect(results()[0]).toMatchObject({
+    id: first.atlasRecordId, cell_id: "swarm-fixture",
+    payload: { source_event_id: first.resultEventId, body: { correlation_event_id: work.eventId, outcome: "completed" } },
+  });
+  tables.gateway_tokens[0]!.revoked_at = new Date().toISOString();
+  await expect(reporter.report(work, "completed")).rejects.toThrow(/revoked/i);
+  expect(statuses).toEqual([200, 200, 401]);
+  expect(results()).toHaveLength(1);
+});
