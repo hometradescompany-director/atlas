@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "name": "swarm-home",
+      "checkout": "Swarm-Home-Hub",
+      "revision": "76142673d3bbf6be07316c5970f2b279d4845337",
+      "source": "src/integrations/mcp/web-transport.ts",
+      "evidence": "adapter-source"
+    },
+    {
+      "name": "atlas-project",
+      "checkout": "atlas",
+      "revision": "4b3678ca8ccd3d8d13b1e774f711e70e0f6ad07a",
+      "source": ".lovable/mcp/manifest.json",
+      "route": "/mcp",
+      "tools": [
+        "list_customers",
+        "list_properties",
+        "get_property_timeline",
+        "list_jobs",
+        "list_quotes",
+        "list_invoices",
+        "get_invoice",
+        "export_invoices",
+        "list_documents",
+        "list_job_documents",
+        "list_job_photos",
+        "get_job_photo",
+        "upload_job_photo",
+        "list_system_events",
+        "list_registries",
+        "get_registry_health",
+        "get_cosmos_telemetry",
+        "get_event_stream_summary",
+        "get_sync_status",
+        "create_lead",
+        "update_job_status",
+        "generate_invoice",
+        "record_invoice_deposit",
+        "record_invoice_payment",
+        "configure_invoice_reminders",
+        "generate_invoice_reminders",
+        "send_invoice_reminder",
+        "generate_quote_pdf",
+        "generate_invoice_pdf"
+      ],
+      "evidence": "manifest"
+    },
+    {
+      "name": "diamond-defend-fortify",
+      "checkout": "diamond-defend-fortify",
+      "revision": "5c35e7e5b15ce098df61bb08a878b828663e2ec8",
+      "source": ".lovable/mcp/manifest.json",
+      "route": "/mcp",
+      "tools": [
+        "get_my_roles",
+        "list_authorised_targets",
+        "list_audit_events",
+        "list_receipts",
+        "list_security_findings"
+      ],
+      "evidence": "manifest"
+    },
+    {
+      "name": "causality-gundam",
+      "checkout": "skills-foundry",
+      "revision": "5381df591fda5969494408f865c0c9fd70a88f3f",
+      "source": "src/lib/mcp/causality-gundam.server.ts",
+      "evidence": "adapter-source"
+    },
+    {
+      "name": "swarm-hub-control",
+      "checkout": "swarm-hub-control",
+      "revision": "c6ddef9575508f20680bb4a33c3269aa5fc4d7a9",
+      "source": ".lovable/mcp/manifest.json",
+      "route": "/mcp",
+      "tools": [
+        "list_registry",
+        "list_credentials",
+        "list_audit_events"
+      ],
+      "evidence": "manifest"
+    }
+  ]
+}
