@@ -20,6 +20,7 @@ import {
   Heart,
   GitMerge,
   Award,
+  Clock3,
 } from "lucide-react";
 import { Cloud, Users } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
@@ -77,6 +78,7 @@ const PILLARS: Pillar[] = [
       { to: "/more/knowledge-graph", label: "Knowledge Graph", desc: "Every relationship the Hub knows about", icon: Network },
       { to: "/more/system-events", label: "System Events", desc: "Steward spine · live stream", icon: Activity },
       { to: "/more/finance", label: "Finance hub", desc: "ANNA Business · CSV / manual import", icon: Banknote },
+      { to: "/more/world-clock", label: "World Clock", desc: "Live time and date across selected IANA time zones", icon: Clock3 },
 
     ],
   },
