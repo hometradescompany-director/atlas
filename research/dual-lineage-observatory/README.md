@@ -6,7 +6,7 @@ Research-only registry for Atlas and OpenAI. Same clock and evidence rules for b
 From this directory with Python 3.10+:
 ```sh
 python3 -m unittest -v
-python3 observatory.py ledger.jsonl verify --expected-head 6f062d0a5ce8446d286e281bb5aeba91d5c5e947a702f796c44b2757323125aa
+python3 observatory.py ledger.jsonl verify --expected-head 39581ed598d4b36192bf6219a5862aba7477c1bb05d9a467d3f53e17030e9d92
 python3 observatory.py ledger.jsonl report
 python3 observatory.py ledger.jsonl append new-observations.json
 ```
@@ -22,7 +22,7 @@ The last command is an operator action, where new-observations.json is an array 
 - Transmission: separate from chronology. T0 similarity, T1 dated source precedence for the same scoped event, T2 documented possible channel, T3 acknowledgement of specific work, T4 traceable adoption, T5 independent corroboration. No automated promotion to any grade and no attribution conclusion.
 
 ## Initial collection
-23 records: 11 Atlas / 12 OpenAI. Seven provider-clock event dates, three CI run records (undated by this connector), nine first-party claims, four failed archive lookups. PR #309 is after the stated GPT-6.3 release date, before the mailbox announcement. No evidence here establishes content priority or adoption. OpenAI's Codex Action PR #206 is an earlier adjacent verification/tooling event, not evidence of the same paired-receipt method. Atlas #301 is now merged; #309 and the fork's validation PR remain drafts. Source coverage is deliberately limited, not an exhaustive June onward history.
+20 repository/public-source records: 9 Atlas / 11 OpenAI. Four PR existence timestamps, three CI run records (undated by this connector), nine first-party claims, four failed archive lookups. Private mailbox observations are excluded from this repository and retained separately by the owner. PR #309 was opened after the stated GPT-6.3 release date. No evidence here establishes content priority or adoption. OpenAI’s Codex Action PR #206 is an earlier adjacent verification/tooling event, not evidence of the same paired-receipt method. Atlas #301 is now merged; #309 and the fork validation PR remain drafts. Source coverage is deliberately limited, not an exhaustive June onward history.
 
 ## Forecast register (2026-12-14, prospective)
 Evaluate on 2027-01-13, 2027-03-14 and 2027-06-12 UTC. Preserve successes, failures, and unknowns as new observations; do not silently revise predictions. No probability estimates or causal claims.
