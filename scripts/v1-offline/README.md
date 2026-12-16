@@ -27,7 +27,7 @@ printf '%s\n' '{"type":"module"}' > "$SWARM_DIST/package.json"
 node_modules/.bin/tsc --target es2022 --module esnext --moduleResolution bundler \
   --skipLibCheck --rootDir "$SWARM_SRC" --outDir "$SWARM_DIST" \
   "$SWARM_SRC/events/journal.ts" "$SWARM_SRC/projection/residence.ts" \
-  "$SWARM_SRC/query/residence-timeline.ts"
+  "$SWARM_SRC/query/residence-recovery.ts"
 node_modules/.bin/tsc --noEmit --strict --module nodenext --target es2022 \
   --allowImportingTsExtensions --types node --skipLibCheck scripts/v1-offline/*.ts
 node --test scripts/v1-offline/*.test.ts
@@ -51,12 +51,13 @@ node --test scripts/v1-offline/*.test.ts
   but does not authenticate evidence. Replay accepts exact retries and rejects
   contradictions. The optional handoff checks the saved prefix after each
   write before reporting success. A lost response requires a fresh read.
-  The in-memory tests do not establish persistence across a process restart.
+  Fresh Node processes recover exported JSON at each boundary via Swarm’s
+  src/query/residence-recovery.ts. This does not prove durable disk writes.
 
 ## Local evidence
 
 Node 24.24.0, focused strict type check passed. 18 standalone checks and
-10 Swarm integration checks passed, including interruption after each of
+13 Swarm integration checks passed, including interruption after each of
 five writes, false acknowledgement, concurrent writers and capacity recovery.
 Two demo runs matched byte for byte. SHA-256 of stdout including final newline:
 

@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { handoff } from "./handoff.ts";
 // Optional integration test. Point SWARM_DIST at a trusted, locally compiled
 // Swarm Home Hub checkout. Missing code must fail this run, never silently skip.
@@ -226,4 +228,63 @@ test("occupied habitat blocks admission and withholds final evidence", async () 
   assert.deepEqual(await journal.eventsForResidence(scenario.residenceId), [
     rows[0],
   ]);
+});
+
+function restart(input: string) {
+  const stdout = execFileSync(
+    process.execPath,
+    [fileURLToPath(new URL("./recover.ts", import.meta.url))],
+    {
+      input,
+      encoding: "utf8",
+      timeout: 10000,
+      env: { SWARM_DIST: root },
+    },
+  );
+  return JSON.parse(stdout);
+}
+
+test("fresh processes rehydrate every prefix including typed absence and terminal replay", async () => {
+  const original = new InMemoryEventJournal();
+  for (let i = 0; i <= rows.length; i++) {
+    const exported = JSON.stringify(
+      await original.eventsForResidence(scenario.residenceId),
+    );
+    assert.deepEqual(restart(exported), {
+      previous: i ? statuses[i - 1] : "cannot_be_located",
+      state: "departed",
+      appended: rows.length - i,
+      ids: rows.map((r) => r.id),
+      digest: result.receipt.digest,
+    });
+    if (i < rows.length) await original.append(rows[i]);
+  }
+});
+
+test("recovery distinguishes damaged data, wrong residence and impossible history", () => {
+  assert.deepEqual(restart(JSON.stringify(rows).slice(0, -1)), {
+    state: "invalid-export",
+  });
+  assert.deepEqual(restart(JSON.stringify([rows[0], rows[0]])), {
+    state: "invalid-export",
+  });
+  assert.deepEqual(
+    restart(JSON.stringify([{ ...rows[0], residenceId: "other" }])),
+    { state: "wrong-residence" },
+  );
+  assert.deepEqual(
+    restart(
+      JSON.stringify([rows[0], { ...rows[1], type: "swarm.residence.ready" }]),
+    ),
+    { state: "corrupted" },
+  );
+});
+
+test("a projectable history can still contradict the Atlas evidence", () => {
+  const changed = rows.map((row, i) =>
+    i === 2 ? { ...row, evidenceReceiptIds: ["other"] } : row,
+  );
+  assert.deepEqual(restart(JSON.stringify(changed)), {
+    state: "conflicting-history",
+  });
 });
