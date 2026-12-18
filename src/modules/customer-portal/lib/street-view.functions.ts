@@ -1,6 +1,6 @@
 // Street View property hero.
 //
-// Bounded scope: given a property address, return a Street View Static image
+// Bounded scope: derive a portal property's address and return a Street View Static image
 // (as a data URL) for use as the portal hero. Returns { available: false }
 // for missing imagery, invalid addresses, or an unavailable/unauthorised API
 // so the caller can render the branded SVG fallback.
@@ -12,7 +12,7 @@ import { z } from "zod";
 const GATEWAY = "https://connector-gateway.lovable.dev/google_maps";
 
 const Input = z.object({
-  address: z.string().trim().min(6).max(300),
+  token: z.string().uuid(),
   size: z.enum(["hero", "twin"]).optional(),
 });
 
@@ -21,18 +21,53 @@ export type PropertyHero =
   | { available: false; reason: "no_imagery" | "invalid_address" | "unavailable" };
 
 export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
-  .inputValidator((raw: { address: string; size?: "hero" | "twin" }) => Input.parse(raw))
+  .inputValidator((raw: { token: string; size?: "hero" | "twin" }) => Input.parse(raw))
   .handler(async ({ data }): Promise<PropertyHero> => {
+    let home: unknown;
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: portalHome, error } = await supabaseAdmin.rpc(
+        "portal_customer_get" as never,
+        { _token: data.token } as never,
+      );
+      if (error || !portalHome) return { available: false, reason: "unavailable" };
+      home = portalHome;
+    } catch {
+      return { available: false, reason: "unavailable" };
+    }
+
     const lovableKey = process.env["LOVABLE_API_KEY"];
     const mapsKey = process.env["GOOGLE_MAPS_API_KEY"];
     if (!lovableKey || !mapsKey) return { available: false, reason: "unavailable" };
+
+    // Verify the customer portal token server-side and derive the address from
+    // the portal record — never accept an arbitrary address from the caller.
+    const portalHome = home as {
+      properties?: Array<{
+        address_line1?: string | null;
+        suburb?: string | null;
+        state?: string | null;
+        postcode?: string | null;
+        is_primary?: boolean;
+      }>;
+      customer?: { address?: string | null };
+    };
+    const primary = portalHome.properties?.find((p) => p.is_primary) ?? portalHome.properties?.[0];
+    const derivedAddress = primary
+      ? [primary.address_line1, primary.suburb, primary.state, primary.postcode]
+          .filter(Boolean)
+          .join(", ")
+      : (portalHome.customer?.address ?? "");
+    if (!derivedAddress || derivedAddress.trim().length < 6) {
+      return { available: false, reason: "invalid_address" };
+    }
 
     const headers = {
       Authorization: `Bearer ${lovableKey}`,
       "X-Connection-Api-Key": mapsKey,
     };
     const size = data.size === "twin" ? "640x800" : "640x400";
-    const location = encodeURIComponent(data.address);
+    const location = encodeURIComponent(derivedAddress.trim().slice(0, 300));
 
     try {
       // 1. Metadata probe — free, tells us whether imagery exists at all.
@@ -67,7 +102,11 @@ export const getPropertyStreetViewHero = createServerFn({ method: "POST" })
       let binary = "";
       for (let i = 0; i < buf.length; i++) binary += String.fromCharCode(buf[i]!);
       const b64 = btoa(binary);
-      return { available: true, dataUrl: `data:image/jpeg;base64,${b64}`, panoId: meta.pano_id ?? null };
+      return {
+        available: true,
+        dataUrl: `data:image/jpeg;base64,${b64}`,
+        panoId: meta.pano_id ?? null,
+      };
     } catch (e) {
       console.error("[street-view] unexpected failure", (e as Error).message);
       return { available: false, reason: "unavailable" };

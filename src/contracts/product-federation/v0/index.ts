@@ -111,6 +111,10 @@ export interface FederationCapability {
   verb: FederationVerb;
   /** Narrow scope string, e.g. "knowledge.feng_shui", "identity.principal". */
   scope: string;
+  /** Optional named surface belonging to this product, not a second identity. */
+  displayName?: string;
+  /** Evidence-backed source or front door; a link grants no execution authority. */
+  entry?: Field<string>;
   note?: string;
 }
 
@@ -414,3 +418,4 @@ export const RELATED_CONTRACTS = {
 
 export * from "./human-agency-evidence";
 export * from "./atlas-provider";
+
