@@ -1,6 +1,19 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Route as metadataRoute } from "../../../routes/[.well-known]/oauth-protected-resource";
 import { Route as listToolsRoute } from "../../../routes/[.mcp]/list-tools";
+
+describe("MCP route generation", () => {
+  it("disables forwarded-host trust in the Vite plugin", () => {
+    const config = readFileSync(
+      new URL("../../../../vite.config.ts", import.meta.url),
+      "utf8",
+    );
+    expect(config).toMatch(
+      /^\s*mcpPlugin\(\s*\{\s*trustForwardedHost:\s*false\s*,?\s*\}\s*\),?\s*$/m,
+    );
+  });
+});
 
 const publicOrigin = "https://atlas.example.test";
 const forgedHost = "attacker.example.test";
