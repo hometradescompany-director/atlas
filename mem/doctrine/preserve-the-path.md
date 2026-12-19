@@ -60,6 +60,76 @@ migrate upward into interpretation, synchronisation, indexing, permissions,
 provenance, governance and coordination. A highly reliable lower layer is not
 evidence of a reliable system.
 
+## Deep-root dependency principle (candidate; 2026-12-12)
+
+> Roots deep. Branches many. Depend on the oldest *suitable, supported and
+> demonstrably stable* boundary, not the oldest available implementation.
+
+**Standing:** engineering-policy candidate under C17's constraint principle;
+not a new Reality primitive, constitutional ratification, or release
+authorisation. The existing [Kernel](../../src/modules/registry/KERNEL.md)
+already makes the system contract independent of any particular runtime.
+This candidate explains how to choose the dependencies beneath that contract.
+
+**Origin:** Jarrod Cobb, steward, during inspection of the NewBook physical
+node, identified the Windows Event Log XML namespace
+`http://schemas.microsoft.com/win/2004/08/events/event` and its
+`System` element as a concrete example of an established upstream interface
+on which newer tools can build. Microsoft's
+[Event protocol schema](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-even6/8c61aef7-bd4b-4edb-8dfd-3c9a7537886b)
+documents that exact namespace. The date embedded in the identifier is
+lineage context, not proof of when every implementation shipped, unchanged
+behaviour, security, or universal compatibility.
+
+### Selection and review
+
+- **Anchor beneath the product.** Prefer documented standards, native system
+  interfaces and narrow, versioned contracts where they satisfy the actual
+  requirement. Keep implementation choices, packages and provider SDKs behind
+  replaceable adapters. Do not confuse a widely shared root with permission
+  to use it or a mandate to use a single vendor.
+- **Preserve the dependency path.** Record the upstream specification/ref,
+  supported versions and platforms, consumed capability, direct/transitive
+  dependency role, maintenance/security posture, downstream consumers,
+  compatibility evidence and an exit or substitution path. Use existing
+  relationship, provenance and evidence mechanisms; unresolved fields remain
+  explicitly unobserved.
+- **Let the branches multiply, not the mandatory roots.** Reuse a tested
+  boundary for multiple independently versioned products or tools. Prefer
+  optional integrations over mandatory subscriptions or network calls when
+  local execution can meet the same documented contract. Admit additional
+  dependencies when they provide demonstrable value, not merely because they
+  are new; age alone never warrants retaining unsupported or unsafe software.
+- **Verify substitution.** Compare a representative operation through each
+  supported adapter; verify identity, event semantics, idempotency, provenance,
+  failure/refusal and replay across restart or disconnection where relevant.
+  A native event is evidence of an observation, not automatically a valid
+  heartbeat, capability, or authorised action.
+- **Measure the commercial hypothesis.** A reusable foundation may let more
+  downstream services retain value with less duplicated engineering and less
+  mandatory cloud compute. Compare actual compute, network calls, operating
+  cost, maintenance effort and reliability against a declared baseline.
+  Record tradeoffs and failed trials too; potential is not proven savings,
+  margin, or revenue.
+
+### First embodiment candidate (physical node)
+
+Windows Event Log and Linux journal/systemd observations can be separate
+platform adapters into the existing event and Heartbeat observation path.
+An Android implementation would require its own supported observation source;
+no Windows schema availability is assumed there. Local nodes should retain
+their bounded operation during upstream outages only to the extent proven by
+local conformance and durable replay tests. They must honour scoped authority
+and fail closed for actions whose permission cannot be established.
+
+Atlas remains the owner of the governing contract and evidence standing;
+Swarm and each downstream product own their local embodiments and receipts.
+This is a dependency-selection and verification rule, not a new collector,
+storage engine, registry, runtime permission, cloud migration or deployment.
+No implementation or production independence is asserted by this record.
+Downstream adoption should follow the existing reviewed pattern-transfer
+process in `mem/changes/DOCTRINE-CONVERGENCE-2026-09-22.md`.
+
 ## Epistemic rule
 
 An unexplained anomaly is neither proof nor noise by default. Record the
