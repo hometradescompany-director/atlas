@@ -1,7 +1,7 @@
 # Federated Control Evidence Design
 
-Date: 21 December 2026  
-Owner: Endless Technologies / Jarrod Cobb  
+Date: 21 December 2026
+Owner: Endless Technologies / Jarrod Cobb
 Standing: approved implementation design; evidence automation only
 
 ## Intent

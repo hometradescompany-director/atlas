@@ -46,7 +46,7 @@ Cover one valid minimal manifest and refusals for an unknown key, non-`atlas.tsc
 
 - [ ] **Step 2: Verify RED**
 
-Run: `npx vitest run scripts/control-evidence/contract.test.ts`  
+Run: `npx vitest run scripts/control-evidence/contract.test.ts`
 Expected: FAIL because `contract.mjs` does not exist.
 
 - [ ] **Step 3: Implement the contract**
@@ -55,7 +55,7 @@ Pin category values `security`, `availability`, `confidentiality`, `processing_i
 
 - [ ] **Step 4: Verify GREEN**
 
-Run: `npx vitest run scripts/control-evidence/contract.test.ts`  
+Run: `npx vitest run scripts/control-evidence/contract.test.ts`
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
@@ -79,7 +79,7 @@ Use temporary fixture repositories to prove stable output for a fixed timestamp/
 
 - [ ] **Step 2: Verify RED**
 
-Run: `npx vitest run scripts/control-evidence/generate.test.ts`  
+Run: `npx vitest run scripts/control-evidence/generate.test.ts`
 Expected: FAIL because the generator does not exist.
 
 - [ ] **Step 3: Add the Atlas profile**
@@ -92,7 +92,7 @@ Scan `.github/workflows/*.yml`, the allowlisted profile paths and explicit sourc
 
 - [ ] **Step 5: Verify GREEN**
 
-Run: `npx vitest run scripts/control-evidence/generate.test.ts scripts/control-evidence/contract.test.ts`  
+Run: `npx vitest run scripts/control-evidence/generate.test.ts scripts/control-evidence/contract.test.ts`
 Expected: PASS.
 
 - [ ] **Step 6: Commit**
@@ -116,7 +116,7 @@ Spawn Node against valid and invalid fixture manifests. Assert deterministic fil
 
 - [ ] **Step 2: Verify RED**
 
-Run: `npx vitest run scripts/control-evidence/cli.test.ts`  
+Run: `npx vitest run scripts/control-evidence/cli.test.ts`
 Expected: FAIL because the validator CLI and package scripts do not exist.
 
 - [ ] **Step 3: Implement CLI and scripts**
@@ -125,7 +125,7 @@ Add Node commands for generation and validation plus a Vitest command covering a
 
 - [ ] **Step 4: Verify Node and Bun-compatible paths**
 
-Run: `npm run test:control-evidence && npm run control-evidence:generate && npm run control-evidence:validate`  
+Run: `npm run test:control-evidence && npm run control-evidence:generate && npm run control-evidence:validate`
 Expected: all commands exit `0`; generated manifest validates. If Bun is available, run the same three package scripts with Bun and require byte-identical output for fixed inputs.
 
 - [ ] **Step 5: Commit**
@@ -148,7 +148,7 @@ Assert pull-request, main-push and manual triggers; `contents: read`; locked ins
 
 - [ ] **Step 2: Verify RED**
 
-Run: `npx vitest run scripts/control-evidence/cli.test.ts`  
+Run: `npx vitest run scripts/control-evidence/cli.test.ts`
 Expected: FAIL because the workflow does not exist.
 
 - [ ] **Step 3: Implement the workflow**
@@ -161,7 +161,7 @@ Record the base/head SHA, files, commands, local outcomes, known evidence gaps, 
 
 - [ ] **Step 5: Run repository verification**
 
-Run: `npm run test:control-evidence`, `npm run typecheck -- --pretty false`, `npm run control-evidence:generate`, `npm run control-evidence:validate`, `git diff --check`.  
+Run: `npm run test:control-evidence`, `npm run typecheck -- --pretty false`, `npm run control-evidence:generate`, `npm run control-evidence:validate`, `git diff --check`.
 Expected: all exit `0`.
 
 - [ ] **Step 6: Commit**
