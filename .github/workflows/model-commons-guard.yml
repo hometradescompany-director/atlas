@@ -18,6 +18,8 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      VITE_MCP_PUBLIC_ORIGIN: https://atlas.invalid
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

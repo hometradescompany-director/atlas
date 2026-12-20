@@ -27,6 +27,8 @@ jobs:
   cohesion-test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      VITE_MCP_PUBLIC_ORIGIN: https://atlas.invalid
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2

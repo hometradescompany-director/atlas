@@ -14,7 +14,7 @@ export default defineConfig({
   },
   vite: {
     plugins: [
-      mcpPlugin(),
+      mcpPlugin({ trustForwardedHost: false }),
       // Witness is offline-first: the field device must keep recording with no
       // network. Registration itself is gated in src/lib/pwa.ts, never here.
       VitePWA({
@@ -36,7 +36,12 @@ export default defineConfig({
           icons: [
             { src: "/witness-icon-192.png", sizes: "192x192", type: "image/png" },
             { src: "/witness-icon-512.png", sizes: "512x512", type: "image/png" },
-            { src: "/witness-icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+            {
+              src: "/witness-icon-512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "maskable",
+            },
           ],
         },
         workbox: {
@@ -50,7 +55,9 @@ export default defineConfig({
             {
               urlPattern: ({ url, request }: { url: URL; request: Request }) =>
                 url.origin === self.location.origin &&
-                (request.destination === "script" || request.destination === "style" || request.destination === "image"),
+                (request.destination === "script" ||
+                  request.destination === "style" ||
+                  request.destination === "image"),
               handler: "CacheFirst",
               options: { cacheName: "atlas-assets", expiration: { maxEntries: 200 } },
             },
@@ -60,4 +67,3 @@ export default defineConfig({
     ],
   },
 });
-
