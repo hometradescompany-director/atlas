@@ -34,6 +34,9 @@
     "test:federation": "vitest run src/contracts/product-federation src/contracts/atlas-snapshot-adapter src/modules/software/__tests__",
     "secrets:census": "bun scripts/secret-census.mjs",
     "test:secrets": "vitest run src/modules/secrets",
+    "control-evidence:generate": "node scripts/control-evidence/generate.mjs",
+    "control-evidence:validate": "node scripts/control-evidence/validate.mjs test-results/control-evidence/atlas-control-evidence.json",
+    "test:control-evidence": "vitest run scripts/control-evidence",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun run test && bun run build",
     "ci": "bun run check"
