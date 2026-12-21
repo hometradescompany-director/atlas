@@ -42,6 +42,7 @@ export const INVENTORY_NODES: readonly InventoryNode[] = [
   { path: "src/modules/epistemic-middleware", fileCount: 14 },
   { path: "src/modules/eyes", fileCount: 25 },
   { path: "src/modules/finance", fileCount: 2 },
+  { path: "src/modules/federation-economy", fileCount: 2 },
   { path: "src/modules/gateway", fileCount: 9 },
   { path: "src/modules/guardian-transition", fileCount: 4 },
   { path: "src/modules/holonarchy", fileCount: 43 },

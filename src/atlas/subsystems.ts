@@ -98,6 +98,8 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
     rationale: "Knowledge preservation is a spine responsibility, not a product feature." },
   { path: "src/modules/software", name: "Software / federation registry", klass: "A", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Product Federation Registry: identity, embodiment state, edge status, evidence." },
+  { path: "src/modules/federation-economy", name: "Federation capability economy", klass: "A", truthOwner: "atlas", interfaceMode: "read_only",
+    rationale: "Constitutional capability-allocation policy. Governs federation baselines and contribution eligibility without billing, spending or entitlement authority." },
   { path: "src/modules/integration", name: "Integration seams", klass: "A", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Declares seams; performs no product work." },
   { path: "src/modules/security", name: "Security posture (Atlas-side)", klass: "A", truthOwner: "atlas", interfaceMode: "internal_only",
