@@ -14,6 +14,8 @@ export type ConstellationStanding =
 
 export interface RepositoryObservation {
   repositoryFullName: string;
+  previousRepositoryFullNames?: readonly string[];
+  previousObservations?: readonly RepositoryObservation[];
   softwareId: string;
   defaultBranch: string;
   visibility: "private" | "public";
@@ -27,6 +29,7 @@ export interface CoreStar {
   standing: ConstellationStanding;
   softwareId: string;
   repositoryFullName?: string;
+  previousRepositoryFullNames?: readonly string[];
   classification?: string;
   embodimentState?: string;
   edgeState?: string;
@@ -42,7 +45,7 @@ export interface CoreStar {
  * These are evidence inputs, not a replacement repository registry. A future
  * ingestion adapter may supply fresher observations to buildCoreConstellation.
  */
-export const CORE_REPOSITORY_OBSERVATIONS: readonly RepositoryObservation[] = [
+export const HISTORICAL_CORE_REPOSITORY_OBSERVATIONS: readonly RepositoryObservation[] = [
   ["hometradescompany-director/atlas", "atlas", "main", "private"],
   ["hometradescompany-director/homeflow", "homeflow", "main", "private"],
   ["hometradescompany-director/skills-foundry", "skills-foundry", "main", "private"],
@@ -60,6 +63,21 @@ export const CORE_REPOSITORY_OBSERVATIONS: readonly RepositoryObservation[] = [
   observedAt: "2026-09-19",
   source: "GitHub App repository listing",
 }));
+
+/** App source attribution supersedes the earlier projection, not the separate core repository or its lineage. */
+export const CORE_REPOSITORY_OBSERVATIONS: readonly RepositoryObservation[] =
+  HISTORICAL_CORE_REPOSITORY_OBSERVATIONS.map((observation) =>
+    observation.softwareId === "world-weaver"
+      ? {
+          ...observation,
+          repositoryFullName: "hometradescompany-director/neural-forge-scape",
+          previousRepositoryFullNames: [observation.repositoryFullName],
+          previousObservations: [observation],
+          observedAt: "2026-12-22",
+          source: "GitHub repository metadata; app source declared in Atlas Product Federation Registry. The earlier Media Forge observation remains separate lineage evidence.",
+        }
+      : observation,
+  );
 
 export function buildCoreConstellation(
   repositories: readonly RepositoryObservation[] = CORE_REPOSITORY_OBSERVATIONS,
@@ -88,6 +106,9 @@ export function buildCoreConstellation(
           softwareId,
         standing,
         repositoryFullName: repository?.repositoryFullName,
+        ...(repository?.previousRepositoryFullNames
+          ? { previousRepositoryFullNames: repository.previousRepositoryFullNames }
+          : {}),
         classification: declaration?.classification,
         embodimentState: declaration?.embodimentState,
         edgeState: declaration?.atlasMount.state,
@@ -102,6 +123,9 @@ export function buildCoreConstellation(
           ...(repository
             ? [`${repository.source} · ${repository.observedAt} · ${repository.repositoryFullName}`]
             : []),
+          ...(repository?.previousObservations ?? []).map(
+            (item) => `${item.source} · ${item.observedAt} · ${item.repositoryFullName} (retained lineage observation)`,
+          ),
           ...(declaration
             ? declaration.atlasMount.evidence.map(
                 (item) => `${item.kind}: ${item.source}`,
@@ -149,6 +173,7 @@ export function findCoreStars(
       star.softwareId,
       star.displayName,
       star.repositoryFullName,
+      ...(star.previousRepositoryFullNames ?? []),
       star.classification,
       star.truthOwner,
       star.standing,
