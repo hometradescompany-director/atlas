@@ -37,12 +37,23 @@ export const SUBJECTS: ArchitectureSubject[] = [
     layer: "unresolved",
     standing: "provisional",
     evidence: [
-      ev("e.alice.name", "src/modules/software/federation.ts", "Only 'alice-chess' is declared; 'Alice' as institutional perspective is not declared in code.", "declared"),
+      ev(
+        "e.alice.name",
+        "src/modules/software/federation.ts",
+        "The product identity 'alice-chess' is separately declared; naming proximity does not establish Alice's institutional ontology.",
+        "declared",
+      ),
+      ev(
+        "e.alice.no-king",
+        "src/modules/holonarchy/alice-stewardship.ts",
+        "Bounded Alice stewardship projection consumes existing ontology invariants and explicitly owns no truth, grants no authority and resolves no Alice ontology question.",
+        "declared",
+      ),
     ],
     contradictions: ["cq.perspective-flattened"],
     unresolvedQuestions: [
       "Does Alice denote an institutional-scale perspective, an identity, or a product lineage name?",
-      "What evidence, other than conversation, establishes Alice architecturally?",
+      "What evidence would establish Alice's architectural classification beyond bounded projection surfaces?",
     ],
     promotedToHolon: false,
   },

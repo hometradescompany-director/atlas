@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  NO_KING_STATE_INVARIANTS,
   ONTOLOGY_ACTORS,
   ONTOLOGY_INVARIANTS,
   ONTOLOGY_LIMITS,
@@ -50,6 +51,13 @@ describe("separated ontology relations", () => {
     expect(ONTOLOGY_INVARIANTS.length).toBeGreaterThan(0);
     expect(ONTOLOGY_LIMITS.length).toBeGreaterThan(0);
     expect(ONTOLOGY_ACTORS.map((a) => a.id)).toContain("identity.atlas");
+  });
+
+  it("keeps precedence, contribution and stewardship from becoming sovereignty", () => {
+    expect(NO_KING_STATE_INVARIANTS.length).toBeGreaterThanOrEqual(5);
+    expect(ONTOLOGY_INVARIANTS).toEqual(expect.arrayContaining([...NO_KING_STATE_INVARIANTS]));
+    expect(NO_KING_STATE_INVARIANTS.join(" ")).toMatch(/precedence never implies rank/i);
+    expect(NO_KING_STATE_INVARIANTS.join(" ")).toMatch(/provenance into legal ownership/i);
   });
 });
 
