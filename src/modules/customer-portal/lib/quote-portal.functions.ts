@@ -147,21 +147,33 @@ export const acceptPortalQuote = createServerFn({ method: "POST" })
     const sb = await portalClient();
     const { recordPortalAudit } = await import("./portal-audit.server");
     const { PORTAL_AUDIT_EVENTS, classifyOtpFailure } = await import("./portal-audit");
+    const { parsePortalAcceptResult } = await import("./portal-otp-response");
     const { data: res, error } = await sb.rpc("portal_accept_quote" as never, {
       _token: data.token, _name: data.name, _email: data.email, _otp: data.otp,
       _ip: data.ip, _ua: data.userAgent,
     } as never);
+    if (error) {
+      await recordPortalAudit({
+        event: PORTAL_AUDIT_EVENTS.otpAcceptFailed,
+        token: data.token,
+        email: data.email,
+        outcome: "failure",
+        detail: { reason: classifyOtpFailure(error.message) },
+      });
+      throw new Error(error.message);
+    }
+    const decision = parsePortalAcceptResult(res);
     await recordPortalAudit({
-      event: error
-        ? PORTAL_AUDIT_EVENTS.otpAcceptFailed
-        : PORTAL_AUDIT_EVENTS.otpAcceptSucceeded,
+      event: decision.accepted
+        ? PORTAL_AUDIT_EVENTS.otpAcceptSucceeded
+        : PORTAL_AUDIT_EVENTS.otpAcceptFailed,
       token: data.token,
       email: data.email,
-      outcome: error ? "failure" : "success",
-      ...(error ? { detail: { reason: classifyOtpFailure(error.message) } } : {}),
+      outcome: decision.accepted ? "success" : "failure",
+      ...(!decision.accepted ? { detail: { reason: decision.status } } : {}),
     });
-    if (error) throw new Error(error.message);
-    return res as { ok: boolean; snapshot_id: string };
+    if (!decision.accepted) throw new Error(decision.publicMessage);
+    return { ok: true, snapshot_id: decision.snapshot_id };
   });
 
 export const declinePortalQuote = createServerFn({ method: "POST" })
