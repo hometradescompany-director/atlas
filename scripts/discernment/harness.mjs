@@ -37,7 +37,7 @@ if(process.argv[1] && fileURLToPath(import.meta.url)===process.argv[1]){
   const [cmd,arg,out]=process.argv.slice(2);
   if(cmd==='prompt') console.log(prompt(arg));
   else if(cmd==='score'&&arg&&out) {
-    const input=JSON.parse(readFileSync(arg,'utf8')); 
+    const input=JSON.parse(readFileSync(arg,'utf8'));
     const receipt={...score(input),responseHash:hash(input)};
     writeFileSync(out,JSON.stringify(receipt,null,2)+'\n',{flag:'wx'}); console.log(JSON.stringify(receipt,null,2));
   } else { console.error('Usage: node harness.mjs prompt [seed] | score ANSWERS.json NEW_RECEIPT.json'); process.exitCode=1; }

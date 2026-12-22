@@ -1,7 +1,7 @@
 # Atlas — Harmonic Topology & Coherence Dynamics
 
-**Standing:** dormant research seed; proposal only, unmerged.  
-**Provenance:** Jarrod Robert Trevanion Cobb, Endless Technologies, 8 December 2026 (Brisbane); articulated collaboratively with ChatGPT.  
+**Standing:** dormant research seed; proposal only, unmerged.
+**Provenance:** Jarrod Robert Trevanion Cobb, Endless Technologies, 8 December 2026 (Brisbane); articulated collaboratively with ChatGPT.
 **Authority:** none. No runtime, policy, registry, or implementation change.
 
 ## Observation and question
@@ -58,4 +58,3 @@ Use seeded synthetic graphs only initially, separate calibration from held-out e
 - No source, schema, dependencies, CI, credentials, permissions, agent activation, provider spending, deployment or registry edits.
 - No assertion of measured improvement or production verification. No experiment has run.
 - Preserve as a draft pending Jarrod's explicit review. No automated merging or implementation.
-
