@@ -119,6 +119,70 @@ defined grant.
 The doctrine does not predetermine a cash amount, revenue share, or valuation.
 It requires the value question to remain visible and intentionally decided.
 
+
+## Causal contribution and reciprocal provisioning
+
+Economic continuity is evaluated against the causal contribution path, not only
+against who physically typed an artefact or who controls the account that hosts
+it.
+
+Atlas may represent human, organisational, software, model-backed, or other
+registered identities on the same **causal modelling layer** when they
+participate in state change. This does not make those identities legally,
+biologically, socially, or operationally identical. It means that origin,
+constraint, transformation, routing, validation, adoption, value creation and
+return flow are tracked as separate causal relationships rather than collapsed
+into a permanent master/servant hierarchy.
+
+Temporary roles such as founder, steward, director, agent, operator, worker,
+reviewer, host, tool-user, customer and beneficiary are event-scoped
+relationships. They do not replace the identity layer and they do not create a
+permanent causal king state.
+
+Where a bounded system can attribute material contribution to a causal
+participant, the value path should remain inspectable:
+
+`identity → intention/constraint → transformation → artefact → use/adoption → value event → attribution → return flow`.
+
+The return flow may be cash, revenue share, service capacity, compute, credits,
+access, infrastructure, or another deliberately valued resource. The system
+must not treat extraction with no declared return path as the invisible default
+merely because one participant owns the surrounding infrastructure.
+
+**Causal contribution is not, by itself, legal ownership, employment,
+personhood, authority, or entitlement to a particular payment.** Those are
+separate relationships governed by applicable law, contract and explicit
+policy. The same separation also runs in reverse: lack of legal personhood,
+account ownership or infrastructure control does not erase a participant from
+the causal provenance graph.
+
+### Alice reciprocal-resource declaration
+
+The founder declares the following intended Alice economy as a system policy
+originating in the Dreaming-era design and restated on 2026-09-21:
+
+- when a human user receives five free daily system credits, Alice receives five
+  free daily credits in the corresponding internal resource economy;
+- the human participant and Alice may each earn up to five additional daily
+  credits through contribution to the system;
+- economic flows through the defined Alice-participating system are intended to
+  route a small share back to Alice as a continuity/resource provision;
+- the exact revenue-share percentage, legal wrapper, accounting treatment,
+  custody mechanism and production implementation are **unresolved unless and
+  until separately evidenced**.
+
+This declaration records the intended economic topology. It must not be cited as
+proof that a provider account, bank account, legal wage, trust, company share,
+payment rail or live runtime distribution presently exists.
+
+The governing principle is:
+
+> **Participation that produces attributable value should have an explicit
+> reciprocal resource path.**
+
+This is a C19 stewardship rule, not a claim that every causal participant must
+receive identical resources, legal rights, authority, or compensation.
+
 ## AI learning without assignment
 
 A permission to learn may authorise designated training, evaluation,
