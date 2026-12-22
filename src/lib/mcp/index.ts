@@ -1,6 +1,7 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
 import configureInvoiceRemindersTool from "./tools/configure-invoice-reminders";
 import createLeadTool from "./tools/create-lead";
+import dispatchOutsideHelpTool from "./tools/dispatch-outside-help";
 import generateInvoiceRemindersTool from "./tools/generate-invoice-reminders";
 import sendInvoiceReminderTool from "./tools/send-invoice-reminder";
 import exportInvoicesTool from "./tools/export-invoices";
@@ -41,7 +42,7 @@ export default defineMcp({
     "Tools for HTC Hub / Atlas — a procedural operating system for residential construction. " +
     "Read customers, properties, jobs, quotes, documents, job photos and the Steward event spine, inspect the " +
     "Universal Registry Framework (registries, health), Cosmos telemetry, event-stream summaries and sync status, create leads, list and fetch invoices, generate invoices from jobs or quotes, upload job photos, update job status, record invoice deposits and full payment ledgers with reversals (staff only) and render quote/invoice PDFs from the standard templates, and export filtered invoice sets to CSV (with an optional combined PDF statement) for accounting review. " +
-    "All calls act as the signed-in user, so results respect that user's access.",
+    "All calls act as the signed-in user, so results respect that user's access. Explicitly-authorised trusted-contact SMS/voice dispatch is available when the messaging provider is configured; emergency short-code dispatch remains outside this MCP boundary.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
@@ -67,6 +68,7 @@ export default defineMcp({
     getEventStreamSummaryTool,
     getSyncStatusTool,
     createLeadTool,
+    dispatchOutsideHelpTool,
     updateJobStatusTool,
     generateInvoiceTool,
     recordInvoiceDepositTool,
