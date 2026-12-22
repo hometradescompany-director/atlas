@@ -12,7 +12,7 @@ Commercial decisions follow verified, physically connected mechanics and reprodu
 2. **Atlas GitHub App**: deferred integration. Decide registration ownership, homepage, OAuth callback, webhook receiver, secret storage, installation scope, least-privilege permissions, events, and evidence chain. GitHub runners are not a registration prerequisite.
 3. **Hub Tech Codex**: investigate developer hub and modular environments; separate working runtime from proposed federation.
 4. **Hub federation**: verify bounded identity, consent, event routing, revocation, provenance, and cross-hub reconciliation.
-5. **Commercial readiness**: evidence, operational costs, support, licensing, contribution provenance, privacy, deployment and pricing only after the above.
+5. **Commercial readiness**: evidence, operational costs, support, licensing, contribution provenance, privacy, deployment and pricing only after the above. The [commercial execution ledger](../docs/commercial-execution-ledger-2026-10-09.md) is a non-executing discovery queue, not evidence of contact or delivery.
 
 ## Gates
 - G0 documented concept; no runtime claims.
