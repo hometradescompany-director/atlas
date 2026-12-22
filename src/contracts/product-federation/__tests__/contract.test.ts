@@ -54,6 +54,7 @@ function base(over: Partial<ProductFederationDeclaration> = {}): ProductFederati
         observedBehaviorGrantsAuthority: false,
         requiresCognitiveLiberty: true,
         requiresPurposeBoundPersonalization: true,
+        personalizationPreservesCanonicalInvariants: true,
       },
       atlasMayNot: [],
       productMayNot: [],
@@ -81,6 +82,25 @@ describe("contract shape", () => {
       "tooling",
       "declared_planned",
     ]);
+  });
+
+  it("refuses blanket scopes that would bypass component contracts", () => {
+    for (const scope of ["*", "knowledge.*", "all", "everything"]) {
+      const v = validateFederationDeclaration(
+        base({ capabilitiesConsumed: [{ verb: "read", scope }] }),
+      );
+      expect(v.map((x) => x.rule)).toContain("no-authority");
+    }
+  });
+
+  it("accepts explicit scoped capabilities for contract-bounded composition", () => {
+    expect(
+      validateFederationDeclaration(
+        base({
+          capabilitiesConsumed: [{ verb: "read", scope: "knowledge.feng_shui" }],
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it("declares the required edge states", () => {
@@ -169,6 +189,7 @@ describe("invariants", () => {
       "requiresProviderChoice",
       "requiresCognitiveLiberty",
       "requiresPurposeBoundPersonalization",
+      "personalizationPreservesCanonicalInvariants",
     ] as const) {
       const d = base();
       const agency = { ...d.authority.humanAgency!, [key]: false };
