@@ -7,6 +7,7 @@ import {
   assessCognitiveLiberty,
   assessCommercialGradient,
   assessIncongruence,
+  assessIntentInterpretation,
   assessRepresentation,
   classifyEcologicalRisk,
   classifyEvidence,
@@ -77,6 +78,36 @@ describe("epistemic standing", () => {
     expect(a.inquiryPriority).toBeGreaterThan(0);
     expect(a.inquiryPriority).toBeLessThan(1);
     expect(a.falsifiers).toHaveLength(3);
+  });
+
+  it("does not promote figurative loss into literal intent", () => {
+    const a = assessIntentInterpretation({ figurativeContext: true });
+    expect(a.standing).toBe("figurative_expression");
+    expect(a.mayTreatAsLiteralIntent).toBe(false);
+    expect(a.requiresClarification).toBe(false);
+  });
+
+  it("lets an explicit speaker correction govern earlier ambiguity", () => {
+    const a = assessIntentInterpretation({ speakerClarifiedNonliteral: true });
+    expect(a.standing).toBe("clarified_nonliteral");
+    expect(a.mayTreatAsLiteralIntent).toBe(false);
+    expect(a.requiresClarification).toBe(false);
+  });
+
+  it("keeps unresolved language ambiguous rather than inventing literal intent", () => {
+    const a = assessIntentInterpretation({});
+    expect(a.standing).toBe("ambiguous");
+    expect(a.mayTreatAsLiteralIntent).toBe(false);
+    expect(a.requiresClarification).toBe(true);
+  });
+
+  it("allows newer explicit literal evidence to supersede an older nonliteral correction", () => {
+    const a = assessIntentInterpretation({
+      speakerClarifiedNonliteral: true,
+      laterLiteralEvidence: true,
+    });
+    expect(a.standing).toBe("literal_intent");
+    expect(a.mayTreatAsLiteralIntent).toBe(true);
   });
 });
 
