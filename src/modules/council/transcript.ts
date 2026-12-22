@@ -49,7 +49,7 @@ export function appendTurn(session: CouncilSession, turn: CouncilTurn): CouncilS
 
 export function stewardTurn(
   session: CouncilSession,
-  input: { id: string; round: number; text: string; at: string },
+  input: { id: string; round: number; text: string; at: string; sourceSeedId?: string },
 ): CouncilTurn {
   return {
     id: input.id,
@@ -59,13 +59,16 @@ export function stewardTurn(
     role: "steward",
     seatId: null,
     parentTurnId: null,
+    ...(input.sourceSeedId ? { sourceSeedId: input.sourceSeedId } : {}),
     at: input.at,
     text: input.text,
     outcome: "spoken",
     bindingAtTime: "connected",
     providerAtTime: u<string>("not-yet-declared", "The steward is a human, not a provider."),
     modelAtTime: u<string>("not-yet-declared"),
-    evidence: ["human steward input"],
+    evidence: input.sourceSeedId
+      ? ["human steward input", `human seed:${input.sourceSeedId}`]
+      : ["human steward input"],
   };
 }
 
@@ -175,6 +178,7 @@ export function buildFanOut(
   const steward = orderedTurns(session).filter((t) => t.role === "steward");
   for (const t of steward) {
     blocks.push({ label: `Steward · round ${t.round}`, text: t.text });
+    if (t.sourceSeedId) blocks.push({ label: "Human seed reference", text: t.sourceSeedId });
   }
 
   if (round > 1) {
