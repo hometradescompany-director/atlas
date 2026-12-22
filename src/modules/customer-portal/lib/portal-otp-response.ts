@@ -1,6 +1,10 @@
 export type PortalAcceptDecision =
   | { accepted: true; snapshot_id: string }
-  | { accepted: false; status: "invalid_code" | "code_locked" | "expired" | "unknown"; publicMessage: string };
+  | {
+      accepted: false;
+      status: "invalid_code" | "code_locked" | "expired" | "unknown";
+      publicMessage: string;
+    };
 
 /**
  * Interprets the structured jsonb result from public.portal_accept_quote().
@@ -15,8 +19,10 @@ export function parsePortalAcceptResult(raw: unknown): PortalAcceptDecision {
   // Canonical SQL predates the status field. Migration 0008 adds "accepted".
   const successStatus = !("status" in rec) || rec["status"] === "accepted";
   if (
-    rec["ok"] === true && successStatus &&
-    typeof rec["snapshot_id"] === "string" && rec["snapshot_id"].trim().length > 0
+    rec["ok"] === true &&
+    successStatus &&
+    typeof rec["snapshot_id"] === "string" &&
+    rec["snapshot_id"].trim().length > 0
   ) {
     return { accepted: true, snapshot_id: rec["snapshot_id"] };
   }

@@ -17,11 +17,13 @@ const RAW = import.meta.glob("./__fixtures__/issue-254-observed-*.md", {
 
 export const DELIVERY_OBSERVATION: DeliveryObservation = {
   source: "https://github.com/hometradescompany-director/atlas/issues/254",
-  witness: "GitHub CLI read of the canonical issue body (checkpoint block and checklist copied verbatim)",
+  witness:
+    "GitHub CLI read of the canonical issue body (checkpoint block and checklist copied verbatim)",
   observedAt: "2026-12-07T01:15:00Z",
 };
 
-export type DeliveryView = { ok: true; projection: DeliveryProjection } | { ok: false; reason: string };
+export type DeliveryView =
+  { ok: true; projection: DeliveryProjection } | { ok: false; reason: string };
 
 export function loadDeliveryView(now: string): DeliveryView {
   const body = Object.entries(RAW).sort(([a], [b]) => (a < b ? 1 : -1))[0]?.[1];

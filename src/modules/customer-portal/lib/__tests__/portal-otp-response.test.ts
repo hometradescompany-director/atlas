@@ -12,7 +12,10 @@ describe("parsePortalAcceptResult", () => {
   });
 
   it.each(["expired", "code_locked", "invalid_code"])("retains refusal status %s", (status) => {
-    expect(parsePortalAcceptResult({ ok: false, status })).toMatchObject({ accepted: false, status });
+    expect(parsePortalAcceptResult({ ok: false, status })).toMatchObject({
+      accepted: false,
+      status,
+    });
   });
 
   it.each([

@@ -9,7 +9,10 @@ import {
   type DeliveryObservation,
 } from "../delivery-checkpoint";
 
-const fixture = readFileSync(new URL("../__fixtures__/issue-254-observed-2026-12-07.md", import.meta.url), "utf8");
+const fixture = readFileSync(
+  new URL("../__fixtures__/issue-254-observed-2026-12-07.md", import.meta.url),
+  "utf8",
+);
 
 const OBS: DeliveryObservation = {
   source: "https://github.com/hometradescompany-director/atlas/issues/254",
@@ -39,7 +42,14 @@ function raw(over: Record<string, unknown> = {}) {
     lastTestedCommit: SHA_A,
     nextAction: "go",
     taskStates: { t1: "queued", t2: "verified-in-user-path" },
-    activeRun: { provider: "p", branch: "b", pullRequest: 1, headCommit: SHA_A, mergedCommit: SHA_B, status: "ok" },
+    activeRun: {
+      provider: "p",
+      branch: "b",
+      pullRequest: 1,
+      headCommit: SHA_A,
+      mergedCommit: SHA_B,
+      status: "ok",
+    },
     ...over,
   };
 }
@@ -63,7 +73,15 @@ describe("delivery checkpoint parsing (fail closed)", () => {
     ["missing field", raw({ nextAction: " " }), "missing_field"],
     [
       "bad merged commit",
-      raw({ activeRun: { provider: "p", branch: "b", headCommit: SHA_A, mergedCommit: "x", status: "s" } }),
+      raw({
+        activeRun: {
+          provider: "p",
+          branch: "b",
+          headCommit: SHA_A,
+          mergedCommit: "x",
+          status: "s",
+        },
+      }),
       "invalid_commit",
     ],
   ])("rejects %s", (_n, input, code) => {
@@ -73,13 +91,18 @@ describe("delivery checkpoint parsing (fail closed)", () => {
   });
 
   it("rejects missing markers and malformed JSON", () => {
-    expect(extractCheckpointFromIssueBody("nothing")).toMatchObject({ ok: false, code: "markers_missing" });
+    expect(extractCheckpointFromIssueBody("nothing")).toMatchObject({
+      ok: false,
+      code: "markers_missing",
+    });
     const bad = "<!-- DELIVERY_STATE_START -->\n```json\n{oops\n```\n<!-- DELIVERY_STATE_END -->";
     expect(extractCheckpointFromIssueBody(bad)).toMatchObject({ ok: false, code: "invalid_json" });
   });
 
   it("parses the checklist and ignores duplicate ids", () => {
-    const items = parseDeliveryChecklist("- [x] A (`a`)\n- [ ] B (`b`)\n- [ ] dup (`a`)\n- [ ] no id");
+    const items = parseDeliveryChecklist(
+      "- [x] A (`a`)\n- [ ] B (`b`)\n- [ ] dup (`a`)\n- [ ] no id",
+    );
     expect(items).toEqual([
       { id: "a", title: "A", checked: true },
       { id: "b", title: "B", checked: false },
@@ -89,7 +112,10 @@ describe("delivery checkpoint parsing (fail closed)", () => {
 
 describe("delivery queue projection", () => {
   it("projects the observed checkpoint without claiming delivery", () => {
-    const r = projectDeliveryQueue(observed(), OBS, { checklist: parseDeliveryChecklist(fixture), now: NOW });
+    const r = projectDeliveryQueue(observed(), OBS, {
+      checklist: parseDeliveryChecklist(fixture),
+      now: NOW,
+    });
     if (!r.ok) throw new Error(r.detail);
     const p = r.value;
     expect(p.counts.total).toBe(31);
@@ -118,12 +144,18 @@ describe("delivery queue projection", () => {
     const row = r.value.tasks.find((t) => t.id === "planning-tasks-milestones")!;
     expect(row.standing).toBe("implemented");
     expect(r.value.findings).toContainEqual(
-      expect.objectContaining({ code: "checked_without_verification", taskId: "planning-tasks-milestones" }),
+      expect.objectContaining({
+        code: "checked_without_verification",
+        taskId: "planning-tasks-milestones",
+      }),
     );
   });
 
   it("flags checklist tasks absent from the checkpoint as unknown, not queued", () => {
-    const checklist = [...parseDeliveryChecklist(fixture), { id: "ghost", title: "Ghost", checked: false }];
+    const checklist = [
+      ...parseDeliveryChecklist(fixture),
+      { id: "ghost", title: "Ghost", checked: false },
+    ];
     const r = projectDeliveryQueue(observed(), OBS, { checklist, now: NOW });
     if (!r.ok) throw new Error(r.detail);
     expect(r.value.findings).toContainEqual(
@@ -145,7 +177,11 @@ describe("delivery queue projection", () => {
 
   it("is deliverable only when every task is verified and consistent", () => {
     const done = parseDeliveryCheckpoint(
-      raw({ state: "verified-in-user-path", taskStates: { t1: "verified-in-user-path", t2: "verified-in-user-path" }, activeRun: { provider: "p", branch: "b", headCommit: SHA_A, status: "ok" } }),
+      raw({
+        state: "verified-in-user-path",
+        taskStates: { t1: "verified-in-user-path", t2: "verified-in-user-path" },
+        activeRun: { provider: "p", branch: "b", headCommit: SHA_A, status: "ok" },
+      }),
     );
     if (!done.ok) throw new Error(done.detail);
     const r = projectDeliveryQueue(done.value, OBS, { now: NOW });

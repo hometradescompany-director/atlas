@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { FEDERATION_REGISTRY } from "../federation";
-import { expectedReceiptComponents, projectComponentReceipts, type SpineEventRow } from "../component-receipts";
+import {
+  expectedReceiptComponents,
+  projectComponentReceipts,
+  type SpineEventRow,
+} from "../component-receipts";
 
 const row = (over: Partial<SpineEventRow> & { slug?: string; src?: string }): SpineEventRow => ({
   id: over.id ?? crypto.randomUUID(),
@@ -9,7 +13,11 @@ const row = (over: Partial<SpineEventRow> & { slug?: string; src?: string }): Sp
   cell_id: over.slug ?? "world-weaver",
   occurred_at: over.occurred_at ?? "2026-12-01T00:00:00.000Z",
   created_at: "2026-12-01T00:00:01.000Z",
-  payload: over.payload ?? { contract: "atlas-event/v1", source_event_id: over.src ?? "AAAA", body: { secret: "x" } },
+  payload: over.payload ?? {
+    contract: "atlas-event/v1",
+    source_event_id: over.src ?? "AAAA",
+    body: { secret: "x" },
+  },
 });
 
 describe("component handoff receipts", () => {
@@ -39,14 +47,19 @@ describe("component handoff receipts", () => {
       FEDERATION_REGISTRY,
     );
     expect(ledger.rejectedRows).toEqual([{ id: "bad", reason: "payload.source_event_id missing" }]);
-    expect(ledger.components.find((c) => c.clientSlug === "world-weaver")?.acceptedCount ?? 0).toBe(0);
+    expect(ledger.components.find((c) => c.clientSlug === "world-weaver")?.acceptedCount ?? 0).toBe(
+      0,
+    );
   });
 
   it("types silence as no receipt and flags duplicate source ids as anomalous", () => {
     const silent = projectComponentReceipts([], FEDERATION_REGISTRY);
     expect(silent.components.length).toBe(expectedReceiptComponents(FEDERATION_REGISTRY).length);
     expect(silent.components.every((c) => c.standing === "no_receipt_recorded")).toBe(true);
-    const dup = projectComponentReceipts([row({ src: "same" }), row({ src: "SAME" })], FEDERATION_REGISTRY);
+    const dup = projectComponentReceipts(
+      [row({ src: "same" }), row({ src: "SAME" })],
+      FEDERATION_REGISTRY,
+    );
     expect(dup.components.find((c) => c.clientSlug === "world-weaver")?.standing).toBe("anomalous");
   });
 

@@ -49,7 +49,12 @@ function DeliveryPage() {
       <HtcCard variant="glass" className="space-y-2 p-4">
         <p className="text-[12px] text-muted-foreground">
           Observed {p.observation.observedAt} · {p.observation.witness} ·{" "}
-          <a className="text-primary underline" href={p.observation.source} target="_blank" rel="noopener noreferrer">
+          <a
+            className="text-primary underline"
+            href={p.observation.source}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             canonical source
           </a>
         </p>
@@ -60,12 +65,15 @@ function DeliveryPage() {
         <KV label="Source">
           <span className="font-mono text-[11px]">
             {p.source.branch}
-            {p.source.pullRequest ? ` · PR #${p.source.pullRequest}` : ""} · tested {p.source.lastTestedCommit.slice(0, 8)}
+            {p.source.pullRequest ? ` · PR #${p.source.pullRequest}` : ""} · tested{" "}
+            {p.source.lastTestedCommit.slice(0, 8)}
             {p.source.mergedCommit ? ` · merged ${p.source.mergedCommit.slice(0, 8)}` : ""}
           </span>
           <div className="text-[11px] text-muted-foreground">{p.source.runStatus}</div>
         </KV>
-        <KV label="Next action"><span className="text-[12px]">{p.currentTask.nextAction}</span></KV>
+        <KV label="Next action">
+          <span className="text-[12px]">{p.currentTask.nextAction}</span>
+        </KV>
         {p.blockers.length > 0 && (
           <KV label="Blockers">
             <ul className="list-disc pl-4 text-[12px]">
@@ -78,8 +86,9 @@ function DeliveryPage() {
       </HtcCard>
 
       <p className="font-mono text-[11px] text-muted-foreground" data-testid="delivery-counts">
-        {p.counts.delivered}/{p.counts.total} delivered · {p.counts.connected} connected · {p.counts.implemented}{" "}
-        implemented · {p.counts.in_progress} in progress · {p.counts.queued} queued · {p.counts.blocked} blocked ·{" "}
+        {p.counts.delivered}/{p.counts.total} delivered · {p.counts.connected} connected ·{" "}
+        {p.counts.implemented} implemented · {p.counts.in_progress} in progress · {p.counts.queued}{" "}
+        queued · {p.counts.blocked} blocked ·{" "}
         {p.productDeliverable ? "product deliverable" : "product not deliverable"}
       </p>
 
@@ -98,7 +107,10 @@ function DeliveryPage() {
 
       <ul className="space-y-1.5">
         {p.tasks.map((t) => (
-          <li key={t.id} className="flex min-w-0 items-start gap-2 rounded-lg border border-border/60 p-2">
+          <li
+            key={t.id}
+            className="flex min-w-0 items-start gap-2 rounded-lg border border-border/60 p-2"
+          >
             <Chip className={cn(TONE[t.standing])}>{t.standing.replace("_", " ")}</Chip>
             <div className="min-w-0 text-[12px]">
               <div className={cn(t.isCurrent && "font-semibold")}>{t.title ?? t.id}</div>

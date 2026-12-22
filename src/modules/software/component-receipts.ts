@@ -67,7 +67,8 @@ function toReceipt(row: SpineEventRow): ReceiptRecord | string {
   if (!isRecord(row.payload)) return "payload is not an object";
   const p = row.payload;
   if (typeof p.contract !== "string" || !p.contract) return "payload.contract missing";
-  if (typeof p.source_event_id !== "string" || !p.source_event_id) return "payload.source_event_id missing";
+  if (typeof p.source_event_id !== "string" || !p.source_event_id)
+    return "payload.source_event_id missing";
   if (Number.isNaN(Date.parse(row.occurred_at))) return "occurred_at is not a timestamp";
   return {
     atlasEventId: row.id,
@@ -85,7 +86,9 @@ export function expectedReceiptComponents(
   registry: readonly ProductFederationDeclaration[],
 ): ProductFederationDeclaration[] {
   return registry.filter(
-    (d) => d.eventHandoff.contracts.length > 0 && ["outbound", "bidirectional"].includes(d.eventHandoff.direction),
+    (d) =>
+      d.eventHandoff.contracts.length > 0 &&
+      ["outbound", "bidirectional"].includes(d.eventHandoff.direction),
   );
 }
 
@@ -113,20 +116,34 @@ export function projectComponentReceipts(
     grouped.set(row.cell_id, list);
   }
 
-  const summarize = (clientSlug: string | null, all: ReceiptRecord[], identity: ComponentIdentity): ComponentReceiptSummary => {
+  const summarize = (
+    clientSlug: string | null,
+    all: ReceiptRecord[],
+    identity: ComponentIdentity,
+  ): ComponentReceiptSummary => {
     const sorted = [...all].sort(
-      (a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt) || (a.atlasEventId < b.atlasEventId ? -1 : 1),
+      (a, b) =>
+        Date.parse(b.occurredAt) - Date.parse(a.occurredAt) ||
+        (a.atlasEventId < b.atlasEventId ? -1 : 1),
     );
     const anomalies: string[] = [];
     const seen = new Map<string, number>();
     for (const r of sorted) seen.set(r.sourceEventId, (seen.get(r.sourceEventId) ?? 0) + 1);
     for (const [id, n] of seen) {
-      if (n > 1) anomalies.push(`source event ${id} recorded ${n} times; deduplication should have prevented this`);
+      if (n > 1)
+        anomalies.push(
+          `source event ${id} recorded ${n} times; deduplication should have prevented this`,
+        );
     }
     return {
       identity,
       clientSlug,
-      standing: anomalies.length > 0 ? "anomalous" : sorted.length > 0 ? "receipt_recorded" : "no_receipt_recorded",
+      standing:
+        anomalies.length > 0
+          ? "anomalous"
+          : sorted.length > 0
+            ? "receipt_recorded"
+            : "no_receipt_recorded",
       acceptedCount: sorted.length,
       latestOccurredAt: sorted[0]?.occurredAt ?? null,
       receipts: sorted.slice(0, perComponentLimit),
@@ -151,7 +168,11 @@ export function projectComponentReceipts(
   for (const decl of expectedReceiptComponents(registry)) {
     if (present.has(decl.softwareId)) continue;
     components.push(
-      summarize(null, [], { kind: "bound", softwareId: decl.softwareId, displayName: decl.displayName }),
+      summarize(null, [], {
+        kind: "bound",
+        softwareId: decl.softwareId,
+        displayName: decl.displayName,
+      }),
     );
   }
 

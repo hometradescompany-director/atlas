@@ -74,9 +74,10 @@ describe("Diamond Witness evidence projection", () => {
   });
 
   it("refuses missing signatures even when the summary claims no findings", () => {
-    expect(
-      projectWitnessVerification({ ...base, signaturesChecked: 0 }),
-    ).toMatchObject({ standing: "unverified", reason: "missing_signatures" });
+    expect(projectWitnessVerification({ ...base, signaturesChecked: 0 })).toMatchObject({
+      standing: "unverified",
+      reason: "missing_signatures",
+    });
   });
 
   it("preserves integrity findings", () => {
@@ -94,9 +95,10 @@ describe("Diamond Witness evidence projection", () => {
   });
 
   it("refuses an intact-false report without findings", () => {
-    expect(
-      projectWitnessVerification({ ...base, intact: false }),
-    ).toMatchObject({ standing: "unverified", reason: "inconsistent_report" });
+    expect(projectWitnessVerification({ ...base, intact: false })).toMatchObject({
+      standing: "unverified",
+      reason: "inconsistent_report",
+    });
   });
 
   const inconsistentReports: {
@@ -155,9 +157,7 @@ describe("Diamond Witness evidence projection", () => {
   });
 
   it("preserves a finding when its report contradicts the intact flag", () => {
-    expect(
-      projectWitnessVerification({ ...base, findings: [brokenLink] }),
-    ).toMatchObject({
+    expect(projectWitnessVerification({ ...base, findings: [brokenLink] })).toMatchObject({
       standing: "unverified",
       reason: "inconsistent_report",
       findingCodes: ["LINK_BROKEN"],

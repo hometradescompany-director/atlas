@@ -73,7 +73,11 @@ export type ParseResult<T> = { ok: true; value: T } | CheckpointRejection;
 const SHA = /^[0-9a-f]{40}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 
-const reject = (code: CheckpointRejectionCode, detail: string): CheckpointRejection => ({ ok: false, code, detail });
+const reject = (code: CheckpointRejectionCode, detail: string): CheckpointRejection => ({
+  ok: false,
+  code,
+  detail,
+});
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const isState = (v: unknown): v is DeliveryTaskState =>
@@ -86,14 +90,25 @@ export function parseDeliveryCheckpoint(raw: unknown): ParseResult<DeliveryCheck
   if (raw.schema !== DELIVERY_CHECKPOINT_SCHEMA) {
     return reject("schema_mismatch", `Expected schema ${DELIVERY_CHECKPOINT_SCHEMA}.`);
   }
-  for (const key of ["productStatus", "currentTaskId", "currentTaskTitle", "owner", "workingBranch", "nextAction"]) {
+  for (const key of [
+    "productStatus",
+    "currentTaskId",
+    "currentTaskTitle",
+    "owner",
+    "workingBranch",
+    "nextAction",
+  ]) {
     if (!nonEmpty(raw[key])) return reject("missing_field", `Field "${key}" is required.`);
   }
   const updatedAt = raw.updatedAtBrisbane;
   if (!nonEmpty(updatedAt) || !ISO.test(updatedAt) || Number.isNaN(Date.parse(updatedAt))) {
-    return reject("invalid_timestamp", "updatedAtBrisbane must be an ISO-8601 timestamp with offset.");
+    return reject(
+      "invalid_timestamp",
+      "updatedAtBrisbane must be an ISO-8601 timestamp with offset.",
+    );
   }
-  if (!isState(raw.state)) return reject("unknown_state", `Unknown current state: ${String(raw.state)}.`);
+  if (!isState(raw.state))
+    return reject("unknown_state", `Unknown current state: ${String(raw.state)}.`);
   if (typeof raw.lastTestedCommit !== "string" || !SHA.test(raw.lastTestedCommit)) {
     return reject("invalid_commit", "lastTestedCommit must be a 40-character lowercase SHA.");
   }
@@ -102,7 +117,8 @@ export function parseDeliveryCheckpoint(raw: unknown): ParseResult<DeliveryCheck
   }
   const taskStates: Record<string, DeliveryTaskState> = {};
   for (const [id, state] of Object.entries(raw.taskStates)) {
-    if (!isState(state)) return reject("unknown_state", `Task ${id} has unknown state: ${String(state)}.`);
+    if (!isState(state))
+      return reject("unknown_state", `Task ${id} has unknown state: ${String(state)}.`);
     taskStates[id] = state;
   }
   const currentId = raw.currentTaskId as string;
@@ -121,17 +137,31 @@ export function parseDeliveryCheckpoint(raw: unknown): ParseResult<DeliveryCheck
   if (typeof run.headCommit !== "string" || !SHA.test(run.headCommit)) {
     return reject("invalid_commit", "activeRun.headCommit must be a 40-character lowercase SHA.");
   }
-  if (run.mergedCommit != null && (typeof run.mergedCommit !== "string" || !SHA.test(run.mergedCommit))) {
-    return reject("invalid_commit", "activeRun.mergedCommit must be a 40-character lowercase SHA when present.");
+  if (
+    run.mergedCommit != null &&
+    (typeof run.mergedCommit !== "string" || !SHA.test(run.mergedCommit))
+  ) {
+    return reject(
+      "invalid_commit",
+      "activeRun.mergedCommit must be a 40-character lowercase SHA when present.",
+    );
   }
   for (const key of ["provider", "branch", "status"]) {
     if (!nonEmpty(run[key])) return reject("missing_field", `activeRun.${key} is required.`);
   }
-  if (run.pullRequest != null && !(Number.isInteger(run.pullRequest) && (run.pullRequest as number) > 0)) {
-    return reject("missing_field", "activeRun.pullRequest must be a positive integer when present.");
+  if (
+    run.pullRequest != null &&
+    !(Number.isInteger(run.pullRequest) && (run.pullRequest as number) > 0)
+  ) {
+    return reject(
+      "missing_field",
+      "activeRun.pullRequest must be a positive integer when present.",
+    );
   }
 
-  const blockers = Array.isArray((raw.lastRunEvidence as Record<string, unknown> | undefined)?.blockers)
+  const blockers = Array.isArray(
+    (raw.lastRunEvidence as Record<string, unknown> | undefined)?.blockers,
+  )
     ? ((raw.lastRunEvidence as Record<string, unknown>).blockers as unknown[]).filter(nonEmpty)
     : [];
 
@@ -174,7 +204,8 @@ export function extractCheckpointFromIssueBody(body: string): ParseResult<Delive
   }
   const block = body.slice(start + MARKER_START.length, end);
   const fenced = /```json\s*\n([\s\S]*?)\n```/.exec(block);
-  if (!fenced) return reject("markers_missing", "No fenced JSON block between the DELIVERY_STATE markers.");
+  if (!fenced)
+    return reject("markers_missing", "No fenced JSON block between the DELIVERY_STATE markers.");
   let parsed: unknown;
   try {
     parsed = JSON.parse(fenced[1]);
@@ -225,7 +256,8 @@ export interface DeliveryFinding {
   detail: string;
 }
 
-export type DeliveryStanding = "delivered" | "connected" | "implemented" | "in_progress" | "queued" | "blocked";
+export type DeliveryStanding =
+  "delivered" | "connected" | "implemented" | "in_progress" | "queued" | "blocked";
 
 export interface DeliveryTaskRow {
   id: string;
@@ -289,8 +321,15 @@ export function projectDeliveryQueue(
   observation: DeliveryObservation,
   options: ProjectOptions,
 ): ParseResult<DeliveryProjection> {
-  if (!nonEmpty(observation.source) || !nonEmpty(observation.witness) || !ISO.test(observation.observedAt)) {
-    return reject("missing_field", "An observation requires source, witness and an ISO observedAt.");
+  if (
+    !nonEmpty(observation.source) ||
+    !nonEmpty(observation.witness) ||
+    !ISO.test(observation.observedAt)
+  ) {
+    return reject(
+      "missing_field",
+      "An observation requires source, witness and an ISO observedAt.",
+    );
   }
   const now = Date.parse(options.now);
   if (Number.isNaN(now)) return reject("invalid_timestamp", "now must be a valid ISO timestamp.");
@@ -351,7 +390,8 @@ export function projectDeliveryQueue(
     findings.push({
       code: "merged_commit_equals_head_unverified",
       taskId: checkpoint.currentTaskId,
-      detail: "Merged commit equals head commit; merge identity cannot be distinguished from the tested head.",
+      detail:
+        "Merged commit equals head commit; merge identity cannot be distinguished from the tested head.",
     });
   }
 
@@ -363,10 +403,22 @@ export function projectDeliveryQueue(
     });
   }
 
-  const counts = { delivered: 0, connected: 0, implemented: 0, in_progress: 0, queued: 0, blocked: 0, total: tasks.length };
+  const counts = {
+    delivered: 0,
+    connected: 0,
+    implemented: 0,
+    in_progress: 0,
+    queued: 0,
+    blocked: 0,
+    total: tasks.length,
+  };
   for (const t of tasks) counts[t.standing] += 1;
 
-  if (/\b(complete|delivered|shipped)\b/i.test(checkpoint.productStatus) && !/\bnot\b/i.test(checkpoint.productStatus) && counts.delivered < counts.total) {
+  if (
+    /\b(complete|delivered|shipped)\b/i.test(checkpoint.productStatus) &&
+    !/\bnot\b/i.test(checkpoint.productStatus) &&
+    counts.delivered < counts.total
+  ) {
     findings.push({
       code: "complete_claim_with_open_tasks",
       taskId: null,
