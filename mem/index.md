@@ -62,7 +62,10 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 
 **A1-A1 remains active and unresolved (PR8 Alice–Atlas–A1-A1).** Perspective-dependent: macro = potentially millions of front-edge entity-interfacing agents; micro = the geometry inverts into a backend/denominator layer. Product/system topology never supersedes it. See mem://doctrine/a1-a1-perspective-lock.
 
+**Simon Says Error:** repeated explicit command sequencing must not remain the substrate of continuity when purpose, permissions, events, relationships and evidence already make a safe transition derivable. Cure = bounded initiative, never inferred authority. See mem://doctrine/simon-says-error.
+
 ## Memories
+- [Simon Says Error](mem://doctrine/simon-says-error) — founder-coined Policy anti-pattern: capable technology still forces the human to act as scheduler, memory bus and causal glue. Commands remain valid; imperative command-response must not be the continuity substrate. Cure is bounded initiative under existing purpose, permission, event, evidence and stewardship constraints; CAN != MAY != NOW still governs.
 - [Stage One Close](mem://doctrine/stage-one-close) — Stage One closed under constitutional ratification. Stable constitutional process, not stable constitution. Salience under ratification. Five-Gate Gauntlet established.
 - [Stage Two Open](mem://doctrine/stage-two-open) — Implementation becomes the experiment. Doctrine amended only when reality exposes constitutional insufficiency surviving the Five-Gate Gauntlet.
 - [Developmental Provenance](mem://protocols/developmental-provenance) — during incubation, capture major transitions (what changed, what it replaced, why) in the doctrine article or module DOCTRINE.md; no parallel changelog, no exhaustive logging, never blocks development.
