@@ -268,7 +268,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     lineage: ["Media Forge", "The Forge", "MindForge"],
     uncertainty: [
       "The receiver source exists, but a scoped World Weaver token and the exact deployed producer/receiver revisions remain unverified.",
-      "The neural-forge-scape sender is under PR #1; source tests and a published project do not prove an authenticated runtime roundtrip.",
+      "The neural-forge-scape sender was merged to main by PR #1 (2026-11-27, with planning PR #2); merged source, CI and a published project do not prove an authenticated runtime roundtrip. The Lovable-managed project had not synchronised that merge at last report.",
       "The Media Forge core repository is separate; its runtime is not connected by this receiver implementation.",
       "Campaign-identity membership (ALICE) is a steward declaration and changes no truth ownership.",
     ],
