@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -39,12 +39,12 @@ jobs:
         if: always()
         run: |
           if [ -f coverage/coverage-summary.json ]; then
-            node scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+            bun scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload coverage and test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: steward-research-coverage
           path: |

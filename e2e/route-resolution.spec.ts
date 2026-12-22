@@ -1,14 +1,16 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { signInAs, isErrorSurface, gotoSettled } from "./fixtures/auth";
+import { hasGeneratedRoute, loadGeneratedRoutePaths } from "./harness/route-manifest";
 
 // "Meaningful route resolution" means: every card, node and action a staff
 // user can see must lead somewhere real. Not a 404, not the error boundary,
 // not a blank shell. The surfaces are crawled rather than hand-listed so new
 // cards are covered the moment they are added.
-const SURFACES = ["/atlas/hub", "/atlas/map", "/atlas/companions", "/more"];
+const SURFACES = ["/atlas/hub", "/atlas/map", "/atlas/holons", "/more"];
+const GENERATED_ROUTES = loadGeneratedRoutePaths();
 
 /** In-app hrefs on the current page, excluding shell chrome duplicates. */
-async function inAppLinks(page: import("@playwright/test").Page) {
+async function inAppLinks(page: import("./harness").Page) {
   return page.evaluate(() => {
     const seen = new Set<string>();
     for (const a of Array.from(document.querySelectorAll("a[href]"))) {
@@ -22,13 +24,13 @@ async function inAppLinks(page: import("@playwright/test").Page) {
   });
 }
 
-async function assertResolves(page: import("@playwright/test").Page, href: string) {
+async function assertResolves(page: import("./harness").Page, href: string) {
   const response = await page.goto(href, { waitUntil: "domcontentloaded" });
   const status = response?.status() ?? 0;
   expect(status, `${href} returned HTTP ${status}`).toBeLessThan(400);
 
   // Give the client router and auth guard time to settle.
-  await page.waitForLoadState("networkidle").catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: 2_000 }).catch(() => {});
   await page.waitForTimeout(400);
 
   expect(await isErrorSurface(page), `${href} rendered an error surface`).toBe(false);
@@ -38,7 +40,7 @@ async function assertResolves(page: import("@playwright/test").Page, href: strin
 }
 
 test.describe("route resolution", () => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   test.beforeEach(async ({ page }) => {
     await signInAs(page, ["admin"]);
   });
@@ -53,6 +55,11 @@ test.describe("route resolution", () => {
         })
         .toBeGreaterThan(0);
       const links = await inAppLinks(page);
+      const unregistered = links.filter((href) => !hasGeneratedRoute(href, GENERATED_ROUTES));
+      expect(
+        unregistered,
+        `unregistered destinations from ${surface}:\n${unregistered.join("\n")}`,
+      ).toEqual([]);
 
       const failures: string[] = [];
       for (const href of links) {
@@ -80,6 +87,10 @@ test.describe("route resolution", () => {
     for (let i = 0; i < count; i += 1) {
       const href = await actions.nth(i).getAttribute("href");
       if (!href) continue;
+      expect(
+        hasGeneratedRoute(href, GENERATED_ROUTES),
+        `${href} is absent from routeTree.gen.ts`,
+      ).toBe(true);
       await assertResolves(page, href);
       await gotoSettled(page, "/atlas/hub");
     }

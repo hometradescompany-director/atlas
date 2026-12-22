@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { ALL_NODES, OBSERVATIONS, PRODUCTS, RELATIONS, REPOSITORIES } from "../registry";
+import { HOMEFLOW_GITHUB_OBSERVATION } from "../homeflow-evidence";
 import { getFederationDeclaration } from "../federation";
 
 function node(id: string) {
@@ -32,8 +33,15 @@ describe("repository attribution", () => {
     expect(product("product.atlas").repositoryIds).toContain("repo.onsite-hero");
   });
 
-  it("leaves HomeFlow's own repository URL typed unknown rather than guessed", () => {
-    expect(repo("repo.homeflow").url.kind).not.toBe("known");
+  it("projects observed HomeFlow repository metadata without inferring deployment", () => {
+    const target = repo("repo.homeflow");
+    expect(target.provider).toMatchObject({ kind: "known", value: "GitHub" });
+    expect(target.url).toMatchObject({ kind: "known", value: HOMEFLOW_GITHUB_OBSERVATION.htmlUrl });
+    expect(target.defaultBranch).toMatchObject({
+      kind: "known",
+      value: HOMEFLOW_GITHUB_OBSERVATION.defaultBranch,
+    });
+    expect(target.deploymentStatus.kind).toBe("unknown");
   });
 
   it("preserves the superseded claim instead of deleting history", () => {

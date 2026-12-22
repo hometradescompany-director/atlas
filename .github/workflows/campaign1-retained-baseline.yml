@@ -12,7 +12,7 @@ on:
       target_sha:
         description: Exact Atlas commit to verify
         required: true
-        default: 6b8f903188d55e159da7203028791eb76ea7ed17
+        default: 83bad363ca1f130083f8bc4cc92f09e4dffbefc3
 
 permissions:
   contents: read
@@ -21,20 +21,22 @@ jobs:
   retained-baseline:
     runs-on: ubuntu-latest
     env:
-      TARGET_SHA: ${{ github.event.inputs.target_sha || '6b8f903188d55e159da7203028791eb76ea7ed17' }}
+      TARGET_SHA: ${{ github.event.inputs.target_sha || '83bad363ca1f130083f8bc4cc92f09e4dffbefc3' }}
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TARGET_SHA }}
           fetch-depth: 1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
-      - name: Install exact lockfile
-        run: npm ci
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
 
       - name: Record runner and source identity
         shell: bash
@@ -50,7 +52,19 @@ jobs:
             echo "runner_arch=${RUNNER_ARCH}"
             echo "node=$(node --version)"
             echo "npm=$(npm --version)"
+            echo "bun=$(bun --version)"
           } | tee retained-evidence/run-metadata.txt
+
+      - name: Install exact Bun lockfile
+        shell: bash
+        run: |
+          set +e
+          printf '%s\n' 'bun install --frozen-lockfile' > retained-evidence/install.command.txt
+          bun install --frozen-lockfile > retained-evidence/install.log 2>&1
+          code=$?
+          printf '%s\n' "$code" > retained-evidence/install.exit-code.txt
+          cat retained-evidence/install.log
+          exit $code
 
       - name: Run retained verification commands
         shell: bash
@@ -67,12 +81,12 @@ jobs:
           }
 
           failed=0
-          run_cmd tenancy npx vitest run src/modules/tenancy/__tests__/tenancy.test.ts || failed=1
-          run_cmd fixture_ingestion npx vitest run src/modules/tenancy/__tests__/fixture-ingestion.test.ts || failed=1
-          run_cmd identity_integrity npx vitest run src/modules/tenancy/__tests__/identity-integrity.test.ts || failed=1
-          run_cmd fail_closed_scope npx vitest run src/modules/tenancy/__tests__/fail-closed-scope.test.ts || failed=1
-          run_cmd polymorphic_isolation npx vitest run src/modules/tenancy/__tests__/polymorphic-isolation.test.ts || failed=1
-          run_cmd tenant_isolation npx vitest run src/modules/tenancy/__tests__/tenant-isolation.test.ts || failed=1
+          run_cmd tenancy bunx vitest run src/modules/tenancy/__tests__/tenancy.test.ts || failed=1
+          run_cmd fixture_ingestion bunx vitest run src/modules/tenancy/__tests__/fixture-ingestion.test.ts || failed=1
+          run_cmd identity_integrity bunx vitest run src/modules/tenancy/__tests__/identity-integrity.test.ts || failed=1
+          run_cmd fail_closed_scope bunx vitest run src/modules/tenancy/__tests__/fail-closed-scope.test.ts || failed=1
+          run_cmd polymorphic_isolation bunx vitest run src/modules/tenancy/__tests__/polymorphic-isolation.test.ts || failed=1
+          run_cmd tenant_isolation bunx vitest run src/modules/tenancy/__tests__/tenant-isolation.test.ts || failed=1
           run_cmd migrations npm run check:protected-migrations || failed=1
           run_cmd typecheck npx tsc --noEmit || failed=1
           run_cmd build npm run build || failed=1
@@ -81,7 +95,7 @@ jobs:
 
       - name: Upload retained evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: campaign1-baseline-${{ env.TARGET_SHA }}
           path: retained-evidence/

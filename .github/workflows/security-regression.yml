@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
@@ -53,14 +53,14 @@ jobs:
         if: always()
         env:
           MIN_SECURITY_TESTS: "20"
-        run: node scripts/assert-security-suite.mjs test-results/junit.xml >> "$GITHUB_STEP_SUMMARY"
+        run: bun scripts/assert-security-suite.mjs test-results/junit.xml >> "$GITHUB_STEP_SUMMARY"
 
   live:
     name: Live refusal checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
@@ -83,10 +83,10 @@ jobs:
           # baseline Supabase secrets present. Raise this when optional
           # credentials are added so their suites can never silently skip.
           MIN_SECURITY_TESTS: ${{ vars.MIN_SECURITY_TESTS || '90' }}
-        run: node scripts/assert-security-suite.mjs test-results/junit.xml >> "$GITHUB_STEP_SUMMARY"
+        run: bun scripts/assert-security-suite.mjs test-results/junit.xml >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: security-regression-results
           path: test-results/

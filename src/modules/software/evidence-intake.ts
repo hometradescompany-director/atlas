@@ -44,8 +44,8 @@ export const EVIDENCE_GAPS: readonly EvidenceGapSpec[] = [
     id: "homeflow.repository",
     subjectId: "repo.homeflow",
     title: "HomeFlow repository evidence",
-    missing: "Repository provider and repository URL for repo.homeflow.",
-    absenceSource: "src/modules/software/registry.ts · repo.homeflow.provider / .url (not-yet-declared)",
+    missing: "A fresh witness receipt when repository metadata needs revalidation.",
+    absenceSource: "src/modules/software/homeflow-evidence.ts · dated GitHub observation",
     inspectionRoute: "/more/software/repositories",
     fields: [
       { key: "provider", label: "Provider", hint: "e.g. GitHub, GitLab, Lovable", required: true },
@@ -137,9 +137,8 @@ export const DRAFT_STORAGE_KEY = "atlas.evidence-intake.v1";
 //
 // These values were directly observed through the connected Lovable project
 // API on 2026-09-09. They pre-fill the draft form so a steward has something to
-// check rather than retype. They are NOT canonical: the registry absences at
-// repo.homeflow.provider / .url and product.homeflow.health.deployment still
-// stand, and nothing here publishes, deploys or creates anything.
+// check rather than retype. Repository defaults use the dated GitHub observation separately.
+// Production deployment health remains unknown.
 // ---------------------------------------------------------------------------
 
 export const OBSERVATION_DATE = "2026-09-09";
@@ -211,4 +210,3 @@ export const ATLAS_SEAM_NOTE = {
   boundary:
     "HomeFlow owns product and domain truth. Atlas owns only its own federation declaration, pseudonymous mappings, and attributable event/evidence handoff.",
 } as const;
-

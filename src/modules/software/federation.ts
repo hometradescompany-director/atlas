@@ -210,27 +210,34 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     truthOwnerNote: k("Narrative/worldbuilding truth stays with the product.", decl("workspace topology")),
     standalone: {
       state: "implemented",
-      entry: k("https://github.com/hometradescompany-director/media-forge (Lovable project 995593f6)", src("media-forge README.md")),
+      entry: k(
+        "https://github.com/hometradescompany-director/neural-forge-scape (Lovable project 995593f6)",
+        decl("production delivery plan #254, source map (2026-11-24)"),
+      ),
       contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
       evidence: [
+        { source: "Production delivery plan #254 source map (2026-11-24)", kind: "human" },
         { source: "hometradescompany-director/media-forge README.md", kind: "doc" },
         { source: "docs/integration/forge-media-handoff-2026-09-08.md", kind: "doc" },
       ],
+      note: "The Lovable app source is declared as neural-forge-scape. Media Forge is a separate core repository in the World Weaver lineage.",
     },
     atlasMount: {
       state: "declared",
-      entry: u(
-        "not-yet-declared",
-        "No Atlas receiving endpoint exists; a mount route would only follow an authorised transport.",
+      entry: k(
+        "POST /api/public/v1/events — atlas-event/v1, world_weaver.media.handoff (receiver source)",
+        src("src/routes/api/public/v1/events.ts"),
       ),
       contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
       evidence: [
         { source: "src/contracts/forge-media-handoff/v1/index.ts", kind: "code" },
         { source: "src/contracts/forge-media-handoff/__tests__/contract.test.ts", kind: "test" },
+        { source: "src/modules/gateway/lib/forge-event.ts", kind: "code" },
+        { source: "src/modules/gateway/__tests__/forge-event-route.test.ts", kind: "test" },
         { source: "docs/integration/world-weaver-federation-declaration-2026-09-14.md", kind: "doc" },
       ],
       note:
-        "Declared only. The evidence envelope exists in Atlas and the producer capability is observed in the separate product; no endpoint, webhook, token or transport has been built, so the edge is not implemented and not tested.",
+        "Receiver source is implemented with authenticated producer checks, payload validation and exact-replay receipts. The live authenticated producer/receiver roundtrip remains unverified; credentials and deployed revisions are not established by source tests. The federation edge stays declared.",
     },
     capabilitiesOffered: [],
     capabilitiesConsumed: [],
@@ -244,23 +251,25 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       pseudonymousOnly: true,
       supersedes: [
         "Superseded 2026-09-14: the earlier claim that no seam of any kind exists. The ForgeMediaHandoff/v1 contract is present in Atlas; the transport still is not.",
+        "Superseded 2026-11-27: the claim that no Atlas receiving endpoint exists. The existing event gateway now validates Forge media evidence; this source implementation does not establish a live connection.",
       ],
     },
     eventHandoff: {
-      contracts: ["ForgeMediaHandoff/v1"],
+      contracts: ["atlas-event/v1", "ForgeMediaHandoff/v1", "ForgeProviderObservation/v1"],
       direction: "inbound",
-      idempotency: u("not-yet-declared", "Idempotency is undefined until a transport exists."),
+      idempotency: k("Authenticated client + same event_id returns the original receipt only for an unchanged envelope; conflicting evidence is refused.", src("src/modules/gateway/lib/event-ingest.ts")),
     },
-    health: u("status-unknown", "No transport exists, so no health can be observed."),
+    health: u("status-unknown", "Receiver source tests do not establish live transport health or a configured producer."),
     compatibility: k(
-      "ForgeMediaHandoff/v1 unchanged by this pass; contract suite green.",
+      "ForgeMediaHandoff/v1 remains unchanged; ForgeProviderObservation/v1 adds bounded provider/model lifecycle and service-health evidence without media, prompts, PII, credentials or authority.",
       src("src/contracts/forge-media-handoff/__tests__/contract.test.ts"),
     ),
     releaseStatus: "unknown",
     lineage: ["Media Forge", "The Forge", "MindForge"],
     uncertainty: [
-      "Federation is declared only; no endpoint, token or runtime transport exists in this repository.",
-      "The media-forge repository is observed; Forge-side runtime behaviour was not independently re-tested in this pass.",
+      "The receiver source exists, but a scoped World Weaver token and the exact deployed producer/receiver revisions remain unverified.",
+      "The neural-forge-scape sender is under PR #1; source tests and a published project do not prove an authenticated runtime roundtrip.",
+      "The Media Forge core repository is separate; its runtime is not connected by this receiver implementation.",
       "Campaign-identity membership (ALICE) is a steward declaration and changes no truth ownership.",
     ],
   },
@@ -570,27 +579,36 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     contract: PRODUCT_FEDERATION_CONTRACT,
     softwareId: "diamond-security-suite",
     displayName: "Diamond Security Suite",
-    lovableProjectId: u("never-existed", "Declared future project; not created in this pass."),
+    lovableProjectId: u("never-existed", "No Lovable project identity is declared for the standalone GitHub repository."),
     classification: "specialisation",
-    embodimentState: "declared_planned",
-    canonicalTruthOwner: "unresolved",
-    truthOwnerNote: u(
-      "not-yet-declared",
-      "Intended standalone embodiment carrying the existing bounded Diamond code forward; truth ownership transfers only on an explicit future decision.",
+    embodimentState: "standalone_only",
+    canonicalTruthOwner: "product",
+    truthOwnerNote: k(
+      "Diamond Security Suite owns defensive execution, local target authorisation, invocation records, findings, receipts and remediation verification. Atlas retains constitutional/federation truth only.",
+      src("hometradescompany-director/diamond-security-suite README.md"),
     ),
     standalone: {
-      state: "unavailable",
-      entry: u("never-existed", "No project, repository or deployment exists yet."),
-      contract: u("not-yet-declared"),
-      evidence: [],
-      note: "Declared intent only. A declared future embodiment grants nothing at runtime.",
+      state: "implemented",
+      entry: k(
+        "https://github.com/hometradescompany-director/diamond-security-suite",
+        src("GitHub repository inspection 2026-09-20"),
+      ),
+      contract: k(
+        "AtlasDiamondHandoff/v1",
+        src("hometradescompany-director/diamond-security-suite src/integrations/atlas/handoff.ts"),
+      ),
+      evidence: [
+        { source: "hometradescompany-director/diamond-security-suite README.md", kind: "doc" },
+        { source: "hometradescompany-director/diamond-security-suite src/integrations/atlas/handoff.ts", kind: "code" },
+      ],
+      note: "The standalone repo is the execution owner. An Atlas handoff is review input only and cannot manufacture an accepted Diamond target.",
     },
     atlasMount: {
       state: "unavailable",
-      entry: u("never-existed", "Nothing is mounted; the bounded interface remains the `diamond` declaration."),
-      contract: u("not-yet-declared"),
+      entry: u("never-existed", "The Atlas-bounded predecessor remains a distinct lineage identity; the standalone Diamond runtime is not mounted into Atlas."),
+      contract: u("never-existed", "No shared runtime mount exists."),
       evidence: [],
-      note: "Declaring a successor is not authorisation to extract or implement it.",
+      note: "Lineage does not merge the standalone product back into Atlas.",
     },
     capabilitiesOffered: [],
     capabilitiesConsumed: [],
@@ -598,20 +616,33 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     authority: NO_AUTHORITY,
     provenance: {
       attribution: k(
-        "Declared by Jarrod Cobb on 2026-09-10: the next Lovable project with a GitHub repository will be named Diamond Security Suite and will carry the existing Diamond code forward.",
-        decl("steward declaration 2026-09-10"),
+        "Standalone repository observed after the 2026-09-10 planned-successor declaration; the earlier declaration remains historical provenance and is superseded only for current embodiment state.",
+        src("GitHub repository inspection 2026-09-20"),
       ),
       pseudonymousOnly: true,
-      supersedes: [],
+      supersedes: [
+        "2026-09-10 declaration that Diamond Security Suite was planned but had no repository or implementation.",
+      ],
     },
-    eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
-    health: u("never-existed"),
-    compatibility: u("not-yet-declared"),
-    releaseStatus: "not_released",
+    eventHandoff: {
+      contracts: [],
+      direction: "none",
+      idempotency: u("not-yet-declared", "No authenticated Atlas↔Diamond network transport is asserted in Metropolis Wire v1."),
+    },
+    health: k(
+      "Standalone defensive authority core and invariant suite are implemented; this declaration does not assert production deployment health.",
+      src("hometradescompany-director/diamond-security-suite README.md"),
+    ),
+    compatibility: k(
+      "AtlasDiamondHandoff/v1 validates opaque handoff material for local review while Diamond's target register and broker remain the final execution gate.",
+      src("Metropolis Wire v1 2026-09-20"),
+    ),
+    releaseStatus: "internal",
     lineage: ["Diamond bounded interface (seed.diamond-bounded-interface)"],
     uncertainty: [
-      "Repository URL, deployment surface and edge status are undeclared.",
-      "Whether deferred runtime expansion (seed.diamond-runtime-expansion) is ever authorised remains a separate human decision.",
+      "Authenticated Atlas↔Diamond transport remains intentionally absent.",
+      "seed.diamond-runtime-expansion remains deferred; this wiring adds no scanner, scheduler, target scope or operation.",
+      "No production deployment standing is inferred from repository implementation.",
     ],
   },
   {
@@ -719,7 +750,21 @@ export function getFederationDeclaration(softwareId: string): ProductFederationD
   return FEDERATION_REGISTRY.find((d) => d.softwareId === softwareId);
 }
 
+export function federationFrontDoorUrl(entry: string): string | null {
+  const candidate = entry.match(/https:\/\/[^\s)]+/)?.[0];
+  if (!candidate) return null;
+
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 /** Declarations that hold a real Lovable project id, in workspace order. */
 export function federationProjects(): readonly ProductFederationDeclaration[] {
   return FEDERATION_REGISTRY.filter((d) => d.lovableProjectId.kind === "known");
 }
+

@@ -84,4 +84,73 @@ describe("ForgeMediaHandoff/v1", () => {
     expect(violations).toContain("artifactRef must be non-empty");
     expect(violations).toContain("transformationCount must be a non-negative integer");
   });
+
+  it("accepts optional typed likeness-rights evidence without breaking v1 producers", () => {
+    const handoff = {
+      ...validHandoff(),
+      likenessRightsEvidence: {
+        standing: "verified",
+        evidenceRef: {
+          kind: "known",
+          ref: "rights:subject-a",
+          sourceType: "source_manifest",
+        },
+        subjectCount: 1,
+        assessedAt: "2026-09-20T01:00:00Z",
+      },
+    };
+    expect(validateForgeMediaHandoff(handoff)).toEqual([]);
+    expect(validateForgeMediaHandoff(validHandoff())).toEqual([]);
+  });
+
+  it("refuses verified likeness standing without known evidence", () => {
+    const handoff = {
+      ...validHandoff(),
+      likenessRightsEvidence: {
+        standing: "verified",
+        evidenceRef: { kind: "unknown", reason: "not located" },
+        subjectCount: 1,
+        assessedAt: "2026-09-20T01:00:00Z",
+      },
+    };
+    const violations = validateForgeMediaHandoff(handoff).join(" ");
+    expect(violations).toContain("verified likeness rights require known evidence");
+  });
+
+  it("keeps unknown likeness evidence from carrying known evidence as fact", () => {
+    const handoff = {
+      ...validHandoff(),
+      likenessRightsEvidence: {
+        standing: "unknown",
+        evidenceRef: {
+          kind: "known",
+          ref: "rights:assertion-only",
+          sourceType: "operator_evidence",
+        },
+        subjectCount: 1,
+        assessedAt: "2026-09-20T01:00:00Z",
+      },
+    };
+    const violations = validateForgeMediaHandoff(handoff).join(" ");
+    expect(violations).toContain("unknown likeness rights may not carry evidence as verified fact");
+  });
+
+  it.each([undefined, null, "known", 1, true, []])(
+    "refuses malformed likeness evidence references (%j) without throwing",
+    (evidenceRef) => {
+      const handoff = {
+        ...validHandoff(),
+        likenessRightsEvidence: {
+          standing: "verified",
+          evidenceRef,
+          subjectCount: 1,
+          assessedAt: "2026-09-20T01:00:00Z",
+        },
+      };
+      const violations = validateForgeMediaHandoff(handoff).join(" ");
+      expect(violations).toContain("likenessRightsEvidence.evidenceRef must be typed");
+      expect(violations).toContain("verified likeness rights require known evidence");
+    },
+  );
+
 });

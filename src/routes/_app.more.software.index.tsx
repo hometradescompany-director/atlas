@@ -1,3 +1,5 @@
+import { getErrorMessage } from "@/lib/error-page";
+import type { ErrorComponentProps } from "@tanstack/react-router";
 // Software Hub — Overview. Topology first, tables never.
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Boxes, GitBranch, HelpCircle, Layers, Orbit, Rocket, ShieldAlert } from "lucide-react";
@@ -57,12 +59,13 @@ function SoftwareOverviewLoading() {
   );
 }
 
-function SoftwareOverviewError({ error }: { error: Error }) {
+function SoftwareOverviewError({ error }: ErrorComponentProps) {
   return (
     <HtcCard variant="glass" className="p-5 text-center">
       <p className="text-sm font-semibold">Software Hub data could not be shown.</p>
       <p className="mt-1 text-[12px] text-muted-foreground">
-        The route opened, but the registry projection failed while rendering: {error.message}
+        The route opened, but the registry projection failed while rendering:{" "}
+        {getErrorMessage(error)}
       </p>
     </HtcCard>
   );
@@ -109,7 +112,7 @@ function SoftwareOverview() {
         <MetricCard label="Open questions" value={QUESTIONS.length} icon={HelpCircle} tone="muted" hint="Unknown with an identity" />
       </div>
 
-      <Link to="/more/software/core">
+      <Link to={"/more/software/core" as any}>
         <HtcCard variant="glass" interactive className="p-4 flex items-center gap-3 border-primary/30">
           <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl gradient-primary text-primary-foreground shadow-glow">
             <Orbit className="h-5 w-5" />

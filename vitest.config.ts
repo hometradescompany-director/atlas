@@ -7,7 +7,11 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     environment: "node",
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    include: [
+      "src/**/*.{test,spec}.{ts,tsx}",
+      "e2e/harness/*.contract.test.ts",
+      "scripts/control-evidence/*.test.ts",
+    ],
     reporters: process.env["CI"] ? ["default", "junit"] : ["default"],
     outputFile: { junit: "./test-results/junit.xml" },
     coverage: {

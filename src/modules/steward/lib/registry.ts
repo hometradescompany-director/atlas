@@ -119,6 +119,9 @@ export const KNOWN_EVENT_NAMES: ReadonlyArray<string> = [
   "registry.provenance_recorded",
   "registry.subscription_changed",
   "registry.doctrine_violation_detected",
+  // ---- Opt-in class D lineage experiment (not governing registry promotion)
+  "triadic_registry.initialized",
+  "triadic_registry.child_allocated",
   // ---- Devices
   "device.registered",
   "device.trusted",
