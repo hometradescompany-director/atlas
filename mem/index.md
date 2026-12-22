@@ -145,3 +145,8 @@ These are navigation links. They do not rewrite or outrank the doctrine articles
 These entries are timeline/navigation anchors. They do not create product claims, runtime authority, or commercial validation.
 
 - [Economic gradient governance convergence](mem://changes/ECONOMIC-GRADIENT-GOVERNANCE-2026-09-22) — cross-repository Atlas/Swarm governance lap establishing Atlas as the single owner and Swarm as local embodiment only.
+
+## 2026-09-22 Polycentric continuity harvest
+
+- [Polycentric continuity provenance](mem://changes/POLYCENTRIC-CONTINUITY-2026-09-22) — separates C20 commercial lane differentiation from C14 plural-system lifecycle continuity. Another participant's success is not treated as proof of exclusion; no institution or topology becomes the permanent container of the whole. No new registry, primitive, event family or authority path.
+

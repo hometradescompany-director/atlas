@@ -223,3 +223,34 @@ This composes with C17 Preserve the Path, HumanAgencyBoundary portable exit,
 HOLNAANATA transitionability/cost work and Swarm residence/departure policy. It
 does not duplicate those owners and emits no new event family in this doctrine
 slice.
+
+## Polycentric continuity (candidate, 2026-09-22)
+
+Continuity does not require preserving one institution, topology or incumbent
+forever. It requires preserving governed conditions under which multiple bounded
+systems may emerge, coexist, exchange, differentiate, cooperate, federate, split,
+reunite and retire without making any one of them the permanent container of the
+whole.
+
+Federation, confederation, consortium, cooperative, corporation, public
+institution, social formation and future forms are possible relationship
+topologies, not ranks of civilisational legitimacy. Their authority remains
+bounded by declared scope, evidence, consent, stewardship, externalities and
+meaningful exit. No topology becomes king merely through scale, age, wealth,
+technical capability or persistence.
+
+The candidate invariant is:
+
+> **Preserve the conditions of continuity, not the supremacy of one continuing
+> system.**
+
+This section does not promise that every system can coexist, survive or avoid
+scarcity. Unsafe, coercive, corrupt or materially incompatible arrangements may
+need constraint, separation or retirement. It requires those judgments and
+transitions to remain attributable and legible rather than converting a present
+winner into universal authority.
+
+C20 owns the narrower commercial rule for overlapping market lanes. C14 owns the
+cross-system lifecycle and transition semantics. This candidate adds no registry,
+primitive, runtime authority or event family.
+
