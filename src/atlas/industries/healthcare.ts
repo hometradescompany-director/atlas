@@ -8,6 +8,7 @@
 // Declarative only. No tables, no permissions, no events yet.
 
 import type { IndustryHub } from "../types";
+import { ESCALATION_OPPORTUNITY_EVENTS } from "./escalation-opportunity";
 
 export const HEALTHCARE_HUB: IndustryHub = {
   id: "healthcare",
@@ -23,7 +24,7 @@ export const HEALTHCARE_HUB: IndustryHub = {
     { id: "patient", name: "Patient", owns: "The person — a sovereign human identity with continuity across every encounter.", emits: ["patient.registered", "patient.identity_merged", "patient.state_changed"] },
     { id: "encounter", name: "Encounter", owns: "A bounded interaction between a patient and a care system.", emits: ["encounter.opened", "encounter.closed", "encounter.transferred"] },
     { id: "observation", name: "Observation", owns: "A measured or witnessed fact about the patient at a point in time.", emits: ["observation.recorded", "observation.amended", "observation.disputed"] },
-    { id: "decision", name: "Decision", owns: "A clinical judgement, its reasoning, and its author.", emits: ["decision.proposed", "decision.authorised", "decision.declined", "decision.reversed"] },
+    { id: "decision", name: "Decision", owns: "A clinical judgement, its reasoning, and its author.", emits: ["decision.proposed", "decision.authorised", "decision.declined", "decision.reversed", ...ESCALATION_OPPORTUNITY_EVENTS] },
     { id: "intervention", name: "Intervention", owns: "An action taken on the patient's behalf.", emits: ["intervention.ordered", "intervention.administered", "intervention.aborted"] },
     { id: "outcome", name: "Outcome", owns: "What actually happened after the intervention.", emits: ["outcome.observed", "outcome.reconciled"] },
     { id: "continuity", name: "Continuity", owns: "Preservation of understanding across handover, shift, facility and time.", emits: ["handover.initiated", "handover.accepted", "continuity.gap_detected"] },
@@ -44,8 +45,8 @@ export const HEALTHCARE_HUB: IndustryHub = {
       pressure: "Multiple simultaneous stewards over one identity. C12 (Fractal Sovereignty) assumes one steward per domain — this is the counter-case." },
     { kind: "facility", name: "Facilities & Rooms", spineStageId: "encounter", status: "contract", eventPrefix: "facility.", description: "Physical place a patient occupies, with capacity and capability constraints.", relatesTo: ["encounter", "patient"],
       pressure: "Confirms Place as a primitive independent of Property. If Facility needs nothing HTC's Property lacks, Place is universal." },
-    { kind: "escalation", name: "Escalations", spineStageId: "decision", status: "contract", eventPrefix: "escalation.", description: "Time-bound demand for higher authority attention, with expiry and fallback.", relatesTo: ["clinical_decision", "care_team", "patient"],
-      pressure: "The strongest argument yet for Salience as a primitive: escalation is selection with a deadline and a consequence for non-selection." },
+    { kind: "escalation", name: "Escalations", spineStageId: "decision", status: "contract", eventPrefix: "escalation.", description: "Time-bound demand for higher-authority attention. Preserves signal receipt, acknowledgement, routing, reasoned decline, capability absence and missed opportunity.", relatesTo: ["clinical_decision", "care_team", "patient"],
+      pressure: "Escalation is selection with a deadline and a consequence for non-selection. A routable actionable signal that expires without routing or a reasoned decline becomes an explicit opportunity_missed event; absent capability is recorded separately." },
     { kind: "consent", name: "Consent & Access Authority", spineStageId: "patient", status: "contract", eventPrefix: "consent.", description: "Who may know what about whom, granted by the subject, revocable, time-bounded.", relatesTo: ["patient", "care_team", "clinical_record"],
       pressure: "Capability granted by the data subject rather than the operator. HTC's permission layer has no concept of the governed party granting the capability." },
     { kind: "handover", name: "Handover & Continuity", spineStageId: "continuity", status: "contract", eventPrefix: "handover.", description: "Explicit transfer of responsibility with acknowledgement and gap detection.", relatesTo: ["care_team", "encounter", "patient"],
@@ -87,5 +88,6 @@ export const HEALTHCARE_HUB: IndustryHub = {
     "Irreversible interventions — no compensating event exists.",
     "Confidentiality that survives identity merge and record export.",
     "Escalation with a deadline where silence is itself a failure event.",
+    "An actionable signal must not collapse into a routine transaction: if it reaches a routable role and expires without routing or a reasoned decline, the missed opportunity is explicit; absent capability remains a separate finding.",
   ],
 };
