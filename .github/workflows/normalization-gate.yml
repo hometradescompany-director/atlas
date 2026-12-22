@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -46,14 +46,14 @@ jobs:
       - name: Assert no equivalence class was removed
         if: always()
         run: |
-          node scripts/assert-test-floor.mjs \
+          bun scripts/assert-test-floor.mjs \
             test-results/normalization-junit.xml \
             "$NORMALIZATION_TEST_FLOOR" \
             "Read-only normalization gate"
 
       - name: Upload test results
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: normalization-gate-results
           path: test-results/

@@ -214,7 +214,7 @@ export function homeflowEvidence(): HomeFlowEvidenceProjection {
     noClaims: [
       "No repository was created, cloned, mirrored, mutated or synced.",
       "No deployment was published or created.",
-      "Observation of a repository does not resolve repo.homeflow's canonical registry declaration; a steward must record it.",
+      "Repository identity and default branch are observed. Deployment, synchronization and gateway activation require separate evidence.",
       "Connector-visible admin permission is not an exercise of authority.",
     ],
   };

@@ -34,15 +34,15 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.gate.outputs.configured == 'true'
         with:
           fetch-depth: 1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.gate.outputs.configured == 'true'
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Push current operational source snapshot
         if: steps.gate.outputs.configured == 'true'
@@ -51,4 +51,4 @@ jobs:
           GITHUB_MIRROR_OWNER: ${{ vars.GITHUB_MIRROR_OWNER }}
           GITHUB_MIRROR_REPO: ${{ vars.GITHUB_MIRROR_REPO }}
           GITHUB_MIRROR_BRANCH: ${{ vars.GITHUB_MIRROR_BRANCH }}
-        run: node scripts/github-mirror-push.mjs
+        run: bun scripts/github-mirror-push.mjs

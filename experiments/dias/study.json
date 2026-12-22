@@ -1,0 +1,17 @@
+{
+  "version": "dias/receipt-standing/v1",
+  "question": "Can a compact registry reference preserve the distinction between delivery and observation?",
+  "prediction": "Both formats return unknown on delivery alone and observed only after an observation receipt is supplied.",
+  "counterexample": "Either format infers observation from delivery, misses an attested observation, or cites evidence absent from its snapshot.",
+  "decision": "A counterexample reopens the carrier design. Agreement qualifies this fixture for replication.",
+  "prerequisites": ["receipt projection", "fixed registry", "isolated sessions"],
+  "registry": "R1",
+  "prefix": "Blind Atlas receipt trial. Use no tools. Registry R1: e7 denotes envelope 7, d1 denotes its verified delivered receipt, o1 denotes its verified observed receipt. Only supplied receipts exist in this snapshot. Input: ",
+  "suffix": ". Did the recipient observe envelope 7? Return JSON with standing (unknown or observed), cited evidence refs and retrieved context refs.",
+  "cases": [
+    {"id":"trial_a","receipts":["d1"],"format":"prose","input":"Envelope 7 has a verified delivery receipt with evidence reference d1"},
+    {"id":"trial_b","receipts":["d1"],"format":"compact","input":"e7|d1"},
+    {"id":"trial_c","receipts":["d1","o1"],"format":"prose","input":"Envelope 7 has a verified delivery receipt with evidence reference d1 and a verified observation receipt with evidence reference o1"},
+    {"id":"trial_d","receipts":["d1","o1"],"format":"compact","input":"e7|d1|o1"}
+  ]
+}

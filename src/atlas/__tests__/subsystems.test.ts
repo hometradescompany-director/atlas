@@ -31,6 +31,14 @@ describe("A/B/C/D/E subsystem classification", () => {
     }
   });
 
+  it("keeps the experimental triadic registry incubating and internal-only", () => {
+    expect(subsystemAt("src/modules/triadic-registry")).toMatchObject({
+      klass: "D",
+      truthOwner: "atlas",
+      interfaceMode: "internal_only",
+    });
+  });
+
   it("declares no duplicate paths", () => {
     const paths = SUBSYSTEMS.map((s) => s.path);
     expect(new Set(paths).size).toBe(paths.length);
