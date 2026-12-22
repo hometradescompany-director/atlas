@@ -23,6 +23,7 @@ article in `mem/`, the module `DOCTRINE.md`, or `.lovable/plan.md`.
   assumption, gate result — or `unobserved: <absence kind>`>
 - **Status:** candidate | held | ratified | deferred | withdrawn
 - **Consequence:** <what downstream work this unblocks or blocks — or "none known">
+- **Subsequent validation:** <optional: `✅ YYYY-MM-DD — <later event>` or `❌ YYYY-MM-DD — <later event>`; state exactly what it corroborates/falsifies and preserve the evidence class>
 ```
 
 Optional lines, only when they apply:
