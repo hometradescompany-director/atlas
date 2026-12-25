@@ -6,10 +6,19 @@ export interface ApprovalStanding {
   id: string;
   requested_by: string;
   status: string;
+  /**
+   * Owning business (MIG-0087). Required: authority is the actor's
+   * business-scoped standing, never a global role. NULL, empty or omitted
+   * fails closed; there is no legacy global-role path.
+   */
+  organisation_id: string | null;
 }
 
 export type ApprovalBoundaryRefusalCode =
-  "request-not-pending" | "self-approval-forbidden" | "approver-role-required";
+  | "request-not-pending"
+  | "self-approval-forbidden"
+  | "business-identity-required"
+  | "business-approver-required";
 
 export interface ApprovalBoundaryRefusal {
   code: ApprovalBoundaryRefusalCode;
@@ -20,8 +29,6 @@ export interface ApprovalBoundaryDecision {
   allowed: boolean;
   refusals: readonly ApprovalBoundaryRefusal[];
 }
-
-const APPROVER_ROLES = new Set(["owner", "admin"]);
 
 interface PendingDecisionQuery {
   eq(column: string, value: string): PendingDecisionQuery;
@@ -43,7 +50,11 @@ interface ApprovalDecisionClient {
 export function evaluateApprovalDecision(input: {
   request: ApprovalStanding;
   decisionActorId: string;
-  decisionActorRoles: readonly string[];
+  /**
+   * Result of can_decide_approval_in(request.organisation_id) for the actor.
+   * Only a literal `true` grants authority.
+   */
+  decisionActorBusinessAuthority: boolean;
 }): ApprovalBoundaryDecision {
   const refusals: ApprovalBoundaryRefusal[] = [];
 
@@ -61,10 +72,19 @@ export function evaluateApprovalDecision(input: {
     });
   }
 
-  if (!input.decisionActorRoles.some((role) => APPROVER_ROLES.has(role))) {
+  // Fail closed on omitted, null or empty business identity. Untyped callers
+  // that drop the field get the same refusal as a legacy row.
+  const organisationId: unknown = (input.request as Partial<ApprovalStanding>).organisation_id;
+  if (typeof organisationId !== "string" || organisationId.trim() === "") {
     refusals.push({
-      code: "approver-role-required",
-      reason: "Approval decisions require an owner or admin role resolved at decision time.",
+      code: "business-identity-required",
+      reason: `Approval request ${input.request.id} has no verifiable business and cannot be decided.`,
+    });
+  } else if (input.decisionActorBusinessAuthority !== true) {
+    refusals.push({
+      code: "business-approver-required",
+      reason:
+        "Approval decisions require owner/admin standing in the request's business as your active business, or an explicit delegation from it.",
     });
   }
 
