@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(35);
+SELECT plan(47);
 INSERT INTO auth.users (id, email) VALUES
   ('00000001-0000-4000-8000-000000000001', 'scope-0@example.test'),
   ('00000002-0000-4000-8000-000000000002', 'scope-1@example.test'),
@@ -204,5 +204,43 @@ RESET ROLE;
 SELECT is((SELECT status FROM public.approval_requests WHERE id = '00000007-1111-4111-8111-111111111111'), 'pending', 'delegate who lost owner/admin at home decides nothing');
 SELECT is((SELECT count(*)::int FROM public.system_events WHERE name IN ('approval.delegation.granted', 'approval.delegation.revoked')), 4,
   'every delegation grant and revocation is recorded');
+
+-- Renewal after expiry (review follow-up 1). The lapsed row for delegate 2 is
+-- still open (unrevoked); a new grant closes it and replaces it atomically.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000007-0000-4000-8000-000000000007', true);
+SELECT set_config('request.jwt.claims', '{"sub":"00000007-0000-4000-8000-000000000007","role":"authenticated"}', true);
+SELECT lives_ok($$SELECT public.grant_approval_delegation('00000002-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-00000000000a', 'renewed cover', now() + interval '1 day')$$, 'an expired delegation can be renewed by a new grant');
+RESET ROLE;
+SELECT is((SELECT closed_reason FROM public.approval_delegations WHERE delegate_user_id = '00000002-0000-4000-8000-000000000002' AND reason = 'short cover'), 'expired_renewed', 'renewal closes the lapsed row as expired_renewed');
+SELECT is((SELECT count(*)::int FROM public.approval_delegations WHERE organisation_id = 'b0000000-0000-4000-8000-00000000000b' AND delegate_user_id = '00000002-0000-4000-8000-000000000002' AND revoked_at IS NULL), 1, 'exactly one open delegation per business and delegate after renewal');
+SELECT is((SELECT count(*)::int FROM public.system_events WHERE name = 'approval.delegation.expired_closed'
+            AND payload->>'replaced_by' = (SELECT id::text FROM public.approval_delegations WHERE delegate_user_id = '00000002-0000-4000-8000-000000000002' AND revoked_at IS NULL)), 1,
+  'closing the lapsed row is audited once and names its replacement');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000002-0000-4000-8000-000000000002', true);
+SELECT set_config('request.jwt.claims', '{"sub":"00000002-0000-4000-8000-000000000002","role":"authenticated"}', true);
+UPDATE public.approval_requests SET status = 'approved', approver_id = auth.uid(), decided_at = now() WHERE id = '00000006-1111-4111-8111-111111111111';
+RESET ROLE;
+SELECT is((SELECT status FROM public.approval_requests WHERE id = '00000006-1111-4111-8111-111111111111'), 'approved', 'renewed delegation decides again');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000007-0000-4000-8000-000000000007', true);
+SELECT set_config('request.jwt.claims', '{"sub":"00000007-0000-4000-8000-000000000007","role":"authenticated"}', true);
+SELECT throws_ok($$SELECT public.grant_approval_delegation('00000002-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-00000000000a', 'overlap')$$, '23505', NULL, 'a live delegation must be revoked before a new grant');
+
+-- Idempotent revocation (review follow-up 2): one transition, one event.
+SELECT is(public.revoke_approval_delegation((SELECT id FROM public.approval_delegations WHERE delegate_user_id = '00000002-0000-4000-8000-000000000002' AND revoked_at IS NULL)), true, 'first revoke performs the transition');
+SELECT is(public.revoke_approval_delegation((SELECT id FROM public.approval_delegations WHERE delegate_user_id = '00000002-0000-4000-8000-000000000002' AND reason = 'renewed cover')), false, 'repeat revoke is a no-op');
+SELECT is(public.revoke_approval_delegation((SELECT id FROM public.approval_delegations WHERE delegate_user_id = '00000010-0000-4000-8000-000000000010')), false, 'revoking a long-revoked delegation is a no-op');
+RESET ROLE;
+SELECT is((SELECT count(*)::int FROM public.system_events WHERE name = 'approval.delegation.revoked'
+            AND payload->>'delegation_id' = (SELECT id::text FROM public.approval_delegations WHERE delegate_user_id = '00000002-0000-4000-8000-000000000002' AND reason = 'renewed cover')), 1,
+  'repeated revokes write exactly one revocation event');
+SELECT is((SELECT closed_reason FROM public.approval_delegations WHERE delegate_user_id = '00000002-0000-4000-8000-000000000002' AND reason = 'renewed cover'), 'revoked', 'revoked row records why it closed');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', '00000008-0000-4000-8000-000000000008', true);
+SELECT set_config('request.jwt.claims', '{"sub":"00000008-0000-4000-8000-000000000008","role":"authenticated"}', true);
+SELECT throws_ok($$SELECT public.revoke_approval_delegation((SELECT id FROM public.approval_delegations WHERE delegate_user_id = '00000010-0000-4000-8000-000000000010'))$$, '42501', NULL, 'authority is checked even when the delegation is already closed');
+RESET ROLE;
 SELECT * FROM finish();
 ROLLBACK;

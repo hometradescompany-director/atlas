@@ -6,54 +6,35 @@ const pending = {
   id: "approval-1",
   requested_by: "requester-1",
   status: "pending",
+  organisation_id: "business-x",
 };
 
 describe("approval decision boundary", () => {
-  it("allows a distinct owner to decide a pending request", () => {
+  it("allows a distinct actor with business authority to decide a pending request", () => {
     expect(
       evaluateApprovalDecision({
         request: pending,
         decisionActorId: "owner-1",
-        decisionActorRoles: ["owner"],
+        decisionActorBusinessAuthority: true,
       }),
     ).toEqual({ allowed: true, refusals: [] });
   });
 
-  it("allows a distinct admin to decide a pending request", () => {
-    expect(
-      evaluateApprovalDecision({
-        request: pending,
-        decisionActorId: "admin-1",
-        decisionActorRoles: ["admin"],
-      }),
-    ).toEqual({ allowed: true, refusals: [] });
-  });
-
-  it("refuses self-approval even when the requester is an owner", () => {
+  it("refuses self-approval even with business authority", () => {
     const decision = evaluateApprovalDecision({
       request: pending,
       decisionActorId: "requester-1",
-      decisionActorRoles: ["owner"],
+      decisionActorBusinessAuthority: true,
     });
     expect(decision.allowed).toBe(false);
     expect(decision.refusals.map(({ code }) => code)).toContain("self-approval-forbidden");
-  });
-
-  it("requires a current owner or admin role", () => {
-    const decision = evaluateApprovalDecision({
-      request: pending,
-      decisionActorId: "staff-1",
-      decisionActorRoles: ["office"],
-    });
-    expect(decision.allowed).toBe(false);
-    expect(decision.refusals.map(({ code }) => code)).toContain("approver-role-required");
   });
 
   it("refuses already-decided requests", () => {
     const decision = evaluateApprovalDecision({
       request: { ...pending, status: "rejected" },
       decisionActorId: "admin-1",
-      decisionActorRoles: ["admin"],
+      decisionActorBusinessAuthority: true,
     });
     expect(decision.allowed).toBe(false);
     expect(decision.refusals.map(({ code }) => code)).toContain("request-not-pending");
@@ -129,7 +110,6 @@ describe("business-scoped approval decisions (MIG-0087)", () => {
       evaluateApprovalDecision({
         request: scoped,
         decisionActorId: "owner-x",
-        decisionActorRoles: [],
         decisionActorBusinessAuthority: true,
       }),
     ).toEqual({ allowed: true, refusals: [] });
@@ -139,7 +119,6 @@ describe("business-scoped approval decisions (MIG-0087)", () => {
     const decision = evaluateApprovalDecision({
       request: scoped,
       decisionActorId: "global-admin",
-      decisionActorRoles: ["owner", "admin"],
       decisionActorBusinessAuthority: false,
     });
     expect(decision.allowed).toBe(false);
@@ -150,8 +129,7 @@ describe("business-scoped approval decisions (MIG-0087)", () => {
     const decision = evaluateApprovalDecision({
       request: scoped,
       decisionActorId: "owner-x",
-      decisionActorRoles: ["owner"],
-    });
+    } as unknown as Parameters<typeof evaluateApprovalDecision>[0]);
     expect(decision.refusals.map(({ code }) => code)).toEqual(["business-approver-required"]);
   });
 
@@ -159,7 +137,6 @@ describe("business-scoped approval decisions (MIG-0087)", () => {
     const decision = evaluateApprovalDecision({
       request: { ...pending, organisation_id: null },
       decisionActorId: "owner-x",
-      decisionActorRoles: ["owner"],
       decisionActorBusinessAuthority: true,
     });
     expect(decision.allowed).toBe(false);
@@ -170,9 +147,37 @@ describe("business-scoped approval decisions (MIG-0087)", () => {
     const decision = evaluateApprovalDecision({
       request: scoped,
       decisionActorId: "requester-1",
-      decisionActorRoles: [],
       decisionActorBusinessAuthority: true,
     });
     expect(decision.refusals.map(({ code }) => code)).toEqual(["self-approval-forbidden"]);
+  });
+
+  it.each([
+    ["omitted", (({ organisation_id: _omit, ...rest }) => rest)(scoped)],
+    ["undefined", { ...scoped, organisation_id: undefined }],
+    ["empty", { ...scoped, organisation_id: "" }],
+    ["blank", { ...scoped, organisation_id: "   " }],
+  ])(
+    "fails closed when business identity is %s, with no global-role fallback",
+    (_label, request) => {
+      const decision = evaluateApprovalDecision({
+        request: request as unknown as typeof scoped,
+        decisionActorId: "global-admin",
+        decisionActorBusinessAuthority: true,
+        // A stray roles field from an old caller must not reopen the global path.
+        decisionActorRoles: ["owner", "admin"],
+      } as unknown as Parameters<typeof evaluateApprovalDecision>[0]);
+      expect(decision.allowed).toBe(false);
+      expect(decision.refusals.map(({ code }) => code)).toEqual(["business-identity-required"]);
+    },
+  );
+
+  it("grants nothing for truthy non-boolean authority", () => {
+    const decision = evaluateApprovalDecision({
+      request: scoped,
+      decisionActorId: "owner-x",
+      decisionActorBusinessAuthority: "true",
+    } as unknown as Parameters<typeof evaluateApprovalDecision>[0]);
+    expect(decision.refusals.map(({ code }) => code)).toEqual(["business-approver-required"]);
   });
 });

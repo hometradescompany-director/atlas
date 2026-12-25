@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       approval_delegations: {
         Row: {
+          closed_reason: string | null
           created_at: string
           delegate_home_organisation_id: string
           delegate_user_id: string
@@ -28,6 +29,7 @@ export type Database = {
           revoked_by: string | null
         }
         Insert: {
+          closed_reason?: string | null
           created_at?: string
           delegate_home_organisation_id: string
           delegate_user_id: string
@@ -40,6 +42,7 @@ export type Database = {
           revoked_by?: string | null
         }
         Update: {
+          closed_reason?: string | null
           created_at?: string
           delegate_home_organisation_id?: string
           delegate_user_id?: string
@@ -7422,7 +7425,7 @@ export type Database = {
       }
       revoke_approval_delegation: {
         Args: { _delegation_id: string }
-        Returns: undefined
+        Returns: boolean
       }
       resolve_or_create_property_ex: {
         Args: {

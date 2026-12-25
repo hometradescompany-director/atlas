@@ -172,7 +172,6 @@ async function decideRequest(
   const boundary = evaluateApprovalDecision({
     request: standing,
     decisionActorId: userId,
-    decisionActorRoles: [],
     decisionActorBusinessAuthority: businessAuthority,
   });
   if (!boundary.allowed) {

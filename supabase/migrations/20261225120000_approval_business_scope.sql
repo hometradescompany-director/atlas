@@ -41,11 +41,20 @@ CREATE TABLE IF NOT EXISTS public.approval_delegations (
   expires_at timestamptz,
   revoked_at timestamptz,
   revoked_by uuid REFERENCES auth.users(id),
+  -- Why a row stopped being the pair's open row: 'revoked' by an approver, or
+  -- 'expired_renewed' when a grant replaced a lapsed, never-revoked row.
+  closed_reason text,
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT approval_delegations_cross_business CHECK (delegate_home_organisation_id <> organisation_id),
   CONSTRAINT approval_delegations_not_self CHECK (granted_by <> delegate_user_id),
-  CONSTRAINT approval_delegations_reason CHECK (length(btrim(reason)) > 0)
+  CONSTRAINT approval_delegations_reason CHECK (length(btrim(reason)) > 0),
+  CONSTRAINT approval_delegations_closed_reason CHECK (
+    (revoked_at IS NULL AND revoked_by IS NULL AND closed_reason IS NULL)
+    OR (revoked_at IS NOT NULL AND revoked_by IS NOT NULL AND closed_reason IN ('revoked', 'expired_renewed')))
 );
+-- At most one open (unrevoked) row per business and delegate. An open row may
+-- have lapsed (expires_at <= now()); it then confers nothing, and the next
+-- grant closes it as 'expired_renewed' before inserting the replacement.
 CREATE UNIQUE INDEX IF NOT EXISTS approval_delegations_one_live
   ON public.approval_delegations (organisation_id, delegate_user_id) WHERE revoked_at IS NULL;
 
@@ -181,7 +190,7 @@ CREATE POLICY "delegations visible to business approvers and delegate"
 CREATE OR REPLACE FUNCTION public.grant_approval_delegation(
   _delegate_user_id uuid, _delegate_home_organisation_id uuid, _reason text, _expires_at timestamptz DEFAULT NULL)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE _uid uuid := auth.uid(); _org uuid; _id uuid;
+DECLARE _uid uuid := auth.uid(); _org uuid; _id uuid; _prior_id uuid; _prior_expires timestamptz;
 BEGIN
   _org := public.active_organisation_id(_uid);
   IF _uid IS NULL OR _org IS NULL OR NOT public.is_org_approver(_org) THEN
@@ -200,32 +209,69 @@ BEGIN
   IF _expires_at IS NOT NULL AND _expires_at <= now() THEN
     RAISE EXCEPTION 'delegation refused: expiry is in the past' USING ERRCODE = 'check_violation';
   END IF;
+  -- Renewal. Lock the pair's open row, if any. A live one must be revoked
+  -- first, so every change of terms has its own grant and revoke record. A
+  -- lapsed one is closed here, in the same transaction as its replacement.
+  -- Concurrent grants for the same pair serialise on this lock or, when no row
+  -- exists yet, on approval_delegations_one_live: exactly one succeeds.
+  SELECT d.id, d.expires_at INTO _prior_id, _prior_expires
+    FROM public.approval_delegations d
+   WHERE d.organisation_id = _org AND d.delegate_user_id = _delegate_user_id AND d.revoked_at IS NULL
+   FOR UPDATE;
+  IF _prior_id IS NOT NULL AND (_prior_expires IS NULL OR _prior_expires > now()) THEN
+    RAISE EXCEPTION 'delegation refused: a live delegation already exists for this delegate; revoke it first'
+      USING ERRCODE = 'unique_violation';
+  END IF;
+  IF _prior_id IS NOT NULL THEN
+    UPDATE public.approval_delegations
+       SET revoked_at = now(), revoked_by = _uid, closed_reason = 'expired_renewed'
+     WHERE id = _prior_id AND revoked_at IS NULL;
+  END IF;
   INSERT INTO public.approval_delegations
     (organisation_id, delegate_user_id, delegate_home_organisation_id, granted_by, reason, expires_at)
   VALUES (_org, _delegate_user_id, _delegate_home_organisation_id, _uid, _reason, _expires_at)
   RETURNING id INTO _id;
+  IF _prior_id IS NOT NULL THEN
+    INSERT INTO public.system_events (name, pillar, actor_user_id, cell_kind, cell_id, payload, occurred_at)
+    VALUES ('approval.delegation.expired_closed', 'steward', _uid, 'organisation', _org,
+            jsonb_build_object('delegation_id', _prior_id, 'organisation_id', _org, 'delegate_user_id', _delegate_user_id,
+                               'expired_at', _prior_expires, 'replaced_by', _id), now());
+  END IF;
   INSERT INTO public.system_events (name, pillar, actor_user_id, cell_kind, cell_id, payload, occurred_at)
   VALUES ('approval.delegation.granted', 'steward', _uid, 'organisation', _org,
           jsonb_build_object('delegation_id', _id, 'organisation_id', _org, 'delegate_user_id', _delegate_user_id,
                              'delegate_home_organisation_id', _delegate_home_organisation_id,
-                             'expires_at', _expires_at, 'reason', _reason), now());
+                             'expires_at', _expires_at, 'reason', _reason, 'renews', _prior_id), now());
   RETURN _id;
 END;
 $$;
 
+-- Idempotent: returns true when this call revoked the delegation, false when
+-- it was already closed. Only the call that performs the transition writes an
+-- audit event, so concurrent or repeated revokes yield exactly one event.
+-- Authority is checked on every call, including for already-closed rows.
 CREATE OR REPLACE FUNCTION public.revoke_approval_delegation(_delegation_id uuid)
-RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE _uid uuid := auth.uid(); _org uuid;
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE _uid uuid := auth.uid(); _org uuid; _closed uuid;
 BEGIN
-  SELECT organisation_id INTO _org FROM public.approval_delegations
-   WHERE id = _delegation_id AND revoked_at IS NULL;
+  SELECT organisation_id INTO _org FROM public.approval_delegations WHERE id = _delegation_id;
   IF _org IS NULL OR public.active_organisation_id(_uid) IS DISTINCT FROM _org OR NOT public.is_org_approver(_org) THEN
     RAISE EXCEPTION 'revocation refused' USING ERRCODE = 'insufficient_privilege';
   END IF;
-  UPDATE public.approval_delegations SET revoked_at = now(), revoked_by = _uid WHERE id = _delegation_id;
+  -- The guarded UPDATE is the transition. A concurrent revoker blocks on the
+  -- row lock, re-checks revoked_at IS NULL against the committed row and
+  -- updates nothing.
+  UPDATE public.approval_delegations
+     SET revoked_at = now(), revoked_by = _uid, closed_reason = 'revoked'
+   WHERE id = _delegation_id AND revoked_at IS NULL
+  RETURNING id INTO _closed;
+  IF _closed IS NULL THEN
+    RETURN false;
+  END IF;
   INSERT INTO public.system_events (name, pillar, actor_user_id, cell_kind, cell_id, payload, occurred_at)
   VALUES ('approval.delegation.revoked', 'steward', _uid, 'organisation', _org,
           jsonb_build_object('delegation_id', _delegation_id, 'organisation_id', _org), now());
+  RETURN true;
 END;
 $$;
 

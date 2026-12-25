@@ -218,3 +218,17 @@ deployment-wide admin.
 
 Open: hosted Supabase replay before production; UI for granting/revoking delegations (SQL functions
 only for now); existing pending requests filed before MIG-0087 must be re-filed under a business.
+
+## MIG-0087 review follow-ups (2026-12-26)
+
+An independent static review of #334 approved the membership/active-context approach and the narrow delegation model, and asked for three bounded follow-ups. It did not execute tests or certify production readiness.
+
+1. **Renewal after expiry.** `approval_delegations_one_live` covers every unrevoked row, including lapsed ones. Defined behaviour: `grant_approval_delegation` locks the pair's open row (`FOR UPDATE`). A live row refuses the grant (`23505`, revoke first), so every change of terms has its own grant and revoke record. A lapsed row is closed with `closed_reason = 'expired_renewed'` in the same transaction as its replacement and audited once as `approval.delegation.expired_closed`, which names the replacement. New `closed_reason` column, constrained to agree with `revoked_at`/`revoked_by`.
+2. **Idempotent revocation.** `revoke_approval_delegation` now returns `boolean`. Authority is checked on every call, closed rows included, so there is no state oracle for non-approvers. The guarded `UPDATE … WHERE revoked_at IS NULL RETURNING` is the only transition, and only the call that performs it writes `approval.delegation.revoked`. Repeat or concurrent revokes return `false` (READ COMMITTED) or a serialization failure (REPEATABLE READ / SERIALIZABLE) and write nothing.
+3. **App boundary fails closed.** `evaluateApprovalDecision` no longer has a global-role path: `decisionActorRoles` and `approver-role-required` are removed, `organisation_id` is required on `ApprovalStanding`, and an omitted, null, empty or blank business identity is refused `business-identity-required` even when the actor holds global owner/admin and claims authority. Only a literal `true` from `can_decide_approval_in` grants business authority.
+
+Evidence (local Supabase-shaped PostgreSQL 18.7, stub auth/storage; not hosted Supabase):
+- 87/87 migrations replay; `approval_requests_rls` 12/12 unchanged; `approval_business_scope` 47/47 (35 prior + 12 new: renewal, overlap refusal, renewed delegation decides, repeat revoke no-op, single revoke event, closed-row authority).
+- `scripts/security/delegation-concurrency.py`: 450/450 rounds over revoke, renew-after-expiry and fresh grant × 3 isolation levels × {simultaneous, held-lock}. Each has exactly one transition, one audit event and the expected open-row count. Negative control: with the previous unguarded revoke, both concurrent revokers returned success and wrote two events in the first READ COMMITTED round.
+- `approval-concurrency.py` 300/300 rerun (50 rounds × 6 modes) unchanged.
+- Vitest boundary suite 11 → 14 cases (two global-role cases retired, five fail-closed cases added), including omitted/undefined/empty/blank identity with a stray global roles field, and truthy non-boolean authority.
