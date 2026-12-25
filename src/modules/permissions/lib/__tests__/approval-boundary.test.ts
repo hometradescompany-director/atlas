@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { evaluateApprovalDecision, updatePendingApprovalDecision } from "../approval-boundary";
+import {
+  APPROVAL_CONTROL_PLANE_INVARIANTS,
+  evaluateApprovalDecision,
+  evaluatePermissionExecution,
+  updatePendingApprovalDecision,
+} from "../approval-boundary";
 import type { ApprovalRequestRow } from "../../types";
 
 const pending = {
@@ -117,5 +122,55 @@ describe("approval decision boundary", () => {
     expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
     expect(results.filter(({ status }) => status === "rejected")).toHaveLength(1);
     expect(["approved", "rejected"]).toContain(row.status);
+  });
+});
+
+describe("permission execution boundary", () => {
+  it("does not treat approval-gated permission as execution authority", () => {
+    expect(
+      evaluatePermissionExecution({
+        allowed: true,
+        requires_approval: true,
+        reason: "granted via role",
+      }),
+    ).toEqual({
+      allowed: false,
+      block: "approval-required",
+      reason: "Permission is conditional: an independent approval is required before execution.",
+    });
+  });
+
+  it("allows unconditional permission and refuses ordinary denial", () => {
+    expect(
+      evaluatePermissionExecution({
+        allowed: true,
+        requires_approval: false,
+        reason: "owner override",
+      }),
+    ).toEqual({ allowed: true, block: null, reason: "owner override" });
+
+    expect(
+      evaluatePermissionExecution({
+        allowed: false,
+        requires_approval: false,
+        reason: "No role grants invoice.send",
+      }).block,
+    ).toBe("permission-denied");
+  });
+
+  it("states the data-plane/control-plane invariants explicitly", () => {
+    const text = APPROVAL_CONTROL_PLANE_INVARIANTS.join(" ");
+    expect(text).toMatch(/Content is not authorization/i);
+    expect(text).toMatch(/requester cannot satisfy/i);
+    expect(text).toMatch(/not execution authority/i);
+  });
+});
+
+describe("permissions public surface", () => {
+  it("re-exports the approval boundary helpers", async () => {
+    const surface = await import("../../index");
+    expect(surface.evaluateApprovalDecision).toBe(evaluateApprovalDecision);
+    expect(surface.evaluatePermissionExecution).toBe(evaluatePermissionExecution);
+    expect(surface.APPROVAL_CONTROL_PLANE_INVARIANTS).toBe(APPROVAL_CONTROL_PLANE_INVARIANTS);
   });
 });
