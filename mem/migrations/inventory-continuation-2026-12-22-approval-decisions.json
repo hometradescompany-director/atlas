@@ -1,0 +1,50 @@
+{
+  "schema": "atlas-migration-inventory/v1",
+  "generated_from": {
+    "branch": "copilot/p1-approval-request-separation",
+    "corpus": "supabase/migrations/*.sql",
+    "migration_count": 1,
+    "generated_at": "2026-10-13T09:02:32Z",
+    "continuation_of": "mem/migrations/inventory-continuation-2026-12-07.json"
+  },
+  "interpretation": {
+    "rule": "Observed SQL and blob identity are factual. Purpose statements in this continuation describe directly observable migration effects only; no doctrine causality is inferred.",
+    "open_debt": "No new causal provenance claim is made by this continuation."
+  },
+  "entries": [
+    {
+      "id": "MIG-0086",
+      "path": "supabase/migrations/20261222120000_approval_decision_separation.sql",
+      "git_blob_sha": "92a15aee707585d3a94ff6d37e0dea54de52ae09",
+      "timestamp": "2026-12-22T12:00:00Z",
+      "purpose": "restrict authenticated approval request updates to decision fields and allow owner/admin decisions only from a pending request when the actor differs from its requester",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": ["approval_requests"],
+        "drop_tables": [],
+        "functions": [],
+        "policies": [
+          "approvals decide pending independent owner_admin",
+          "approvals insert pending by staff"
+        ],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Source finding: hometradescompany-director/atlas#213 ATL-AUTH-001, audited at baseline f723a2aea147970ea07fab7716137f6b93709e1a.",
+        "Affected source receipts: src/modules/permissions/lib/permissions.functions.ts:131-160 and supabase/migrations/20260704085729_c38b4c22-eccc-4587-bec5-4874a01fbd61.sql:86-110.",
+        "Observed migration SQL: supabase/migrations/20261013085000_approval_decision_separation.sql; the Git blob SHA identifies this file and does not claim production application.",
+        "Source re-observation 2026-11-20T19:38:43.225Z: Atlas PR #224 head 37e87a35aacb8e6ae2bac4b420d4e1d16133dbca contains SQL blob 92a15aee707585d3a94ff6d37e0dea54de52ae09. The earlier receipt recorded 7eb7d98706374fcd4735fc7785a3d05cff3614cc; the observed SQL also creates the approvals insert pending by staff policy. Original generation metadata and earlier evidence are retained. Source identity only; no database application or test execution is attested.",
+        "Reconciled 2026-11-24 against canonical main c23d2e550388c5ecfc4240eb87fbce421d84f453: main already owns MIG-0083 for the triadic registry root guard. This approval receipt was observed as MIG-0083 at PR head 20d83f2052b0449eb57422ecd4cff69eb48bebcc; its original Git history is retained. A separate dated shard and MIG-0084 preserve both migrations without replacing main's receipt. Source/blob identity and SQL behavior are unchanged; no production application is attested.",
+        "Rebased 2026-12-22 onto canonical main 846422f37f46c790dd1e752ba7e2edd18dbec33e: main assigned MIG-0084 and MIG-0085 to the 2026-12-07 device-owner migrations. This receipt is renumbered MIG-0086 and the file re-dated from 20261013085000 to 20261222120000 so it orders after every migration already on main. SQL content and Git blob 92a15aee707585d3a94ff6d37e0dea54de52ae09 are unchanged; prior identities MIG-0083 and MIG-0084 are retained here as history. No production application is attested."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    }
+  ]
+}

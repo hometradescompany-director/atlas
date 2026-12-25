@@ -10,6 +10,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminEmitEvents } from "@/modules/steward/lib/admin-emit";
+import { evaluateApprovalDecision, updatePendingApprovalDecision } from "./approval-boundary";
 import type {
   AppRole, PermissionDecision, PermissionRow, RolePermissionRow,
   ApprovalRequestRow, PermissionCheckRow,
@@ -129,19 +130,49 @@ export const requestApproval = createServerFn({ method: "POST" })
   });
 
 async function decideRequest(
-  supabase: any, userId: string, request_id: string,
-  status: "approved" | "rejected", reason: string | null,
+  supabase: any,
+  userId: string,
+  request_id: string,
+  status: "approved" | "rejected",
+  reason: string | null,
 ) {
-  const { data: row, error } = await supabase.from("approval_requests")
-    .update({ status, decision_reason: reason, approver_id: userId, decided_at: new Date().toISOString() })
-    .eq("id", request_id).select("*").single();
-  if (error) throw new Error(error.message);
-  await adminEmitEvents([{
-    name: status === "approved" ? "approval.approved" : "approval.rejected",
-    pillar: "steward",
-    cellKind: row.entity_type ?? undefined, cellId: row.entity_id ?? undefined,
-    payload: { key: row.permission_key, request_id },
-  }], { actorUserId: userId });
+  const [{ data: standing, error: standingError }, { data: roleRows, error: rolesError }] =
+    await Promise.all([
+      supabase
+        .from("approval_requests")
+        .select("id, requested_by, status")
+        .eq("id", request_id)
+        .maybeSingle(),
+      supabase.from("user_roles").select("role").eq("user_id", userId),
+    ]);
+
+  if (standingError) throw new Error(standingError.message);
+  if (rolesError) throw new Error(rolesError.message);
+  if (!standing) throw new Error(`Approval request ${request_id} does not exist.`);
+
+  const boundary = evaluateApprovalDecision({
+    request: standing,
+    decisionActorId: userId,
+    decisionActorRoles: (roleRows ?? []).map((r: { role: string }) => r.role),
+  });
+  if (!boundary.allowed) {
+    throw new Error(`Approval refused: ${boundary.refusals.map((r) => r.reason).join(" ")}`);
+  }
+
+  const row = await updatePendingApprovalDecision(supabase, userId, request_id, status, reason);
+
+  await adminEmitEvents(
+    [
+      {
+        name: status === "approved" ? "approval.approved" : "approval.rejected",
+        pillar: "steward",
+        cellKind: row.entity_type ?? undefined,
+        cellId: row.entity_id ?? undefined,
+        payload: { key: row.permission_key, request_id },
+      },
+    ],
+    { actorUserId: userId },
+  );
   return row as ApprovalRequestRow;
 }
 
