@@ -184,6 +184,15 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
 
   // ---------------- D · incubation seed ----------------
   {
+    path: "src/modules/alice-solitaire",
+    name: "Alice Solitaire chamber kernel",
+    klass: "D",
+    truthOwner: "atlas",
+    interfaceMode: "internal_only",
+    rationale:
+      "Deterministic experiment with local Witness receipts; no public route, model execution or automatic runtime activation.",
+  },
+  {
     path: "src/modules/triadic-registry",
     name: "Experimental triadic lineage registry",
     klass: "D",

@@ -1,0 +1,87 @@
+{
+  "schema": "AtlasControlEvidenceProfile/v0.1",
+  "repository": "hometradescompany-director/atlas",
+  "controls": [
+    {
+      "id": "atlas.tsc.security.workflow-configuration",
+      "category": "security",
+      "description": "Security, provenance and full-suite workflows are retained as configured repository evidence, not observed outcomes.",
+      "evidencePaths": [
+        ".github/workflows/security-regression.yml",
+        ".github/workflows/provenance-docs-gate.yml",
+        ".github/workflows/full-suite-certification.yml"
+      ]
+    },
+    {
+      "id": "atlas.tsc.availability.validation",
+      "category": "availability",
+      "description": "Build, browser and cloud validation configuration provides bounded availability evidence.",
+      "evidencePaths": [
+        ".github/workflows/holons-gate.yml",
+        ".github/workflows/cloud-coverage-gate.yml"
+      ]
+    },
+    {
+      "id": "atlas.tsc.confidentiality.secret-boundary",
+      "category": "confidentiality",
+      "description": "The repository secret census records names and references without reading secret values.",
+      "evidencePaths": [
+        "scripts/secret-census.mjs"
+      ]
+    },
+    {
+      "id": "atlas.tsc.processing_integrity.change-validation",
+      "category": "processing_integrity",
+      "description": "Migration, normalization and cohesion checks retain configured change-integrity evidence.",
+      "evidencePaths": [
+        ".github/workflows/protected-migrations.yml",
+        ".github/workflows/normalization-gate.yml",
+        ".github/workflows/cohesion-baseline.yml"
+      ]
+    },
+    {
+      "id": "atlas.tsc.privacy.manual-governance",
+      "category": "privacy",
+      "description": "Privacy policy approval and management attestation remain human responsibilities.",
+      "evidencePaths": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "gap.privacy.management-attestation",
+      "reason": "manual_attestation_required",
+      "controlId": "atlas.tsc.privacy.manual-governance",
+      "requiredEvidence": "Named management owner, approved privacy policy and dated management attestation.",
+      "ownerClass": "management"
+    },
+    {
+      "id": "gap.audit.independent-opinion",
+      "reason": "manual_attestation_required",
+      "controlId": "atlas.tsc.security.workflow-configuration",
+      "requiredEvidence": "Independent auditor procedures and opinion; generated evidence cannot supply either.",
+      "ownerClass": "auditor"
+    },
+    {
+      "id": "gap.mtp.paused",
+      "reason": "paused_integration",
+      "controlId": "atlas.tsc.security.workflow-configuration",
+      "requiredEvidence": "Separate human authorization, owner contract and runtime evidence before MTP activation.",
+      "ownerClass": "management"
+    },
+    {
+      "id": "gap.wsl.current-receipt",
+      "reason": "missing_evidence",
+      "controlId": "atlas.tsc.availability.validation",
+      "requiredEvidence": "Import a current WSL capability receipt through a later repository-owned adapter.",
+      "ownerClass": "operator"
+    },
+    {
+      "id": "gap.external.owner-verification",
+      "reason": "unverified_external_owner",
+      "controlId": "atlas.tsc.security.workflow-configuration",
+      "requiredEvidence": "Verify exact DNS, Lovable and Azure owners and non-secret interfaces before importing observations.",
+      "ownerClass": "external_provider"
+    }
+  ],
+  "observations": []
+}

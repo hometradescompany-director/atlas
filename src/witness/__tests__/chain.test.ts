@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { Recorder } from "../sdk";
 import { MemoryStore } from "../storage/memory-store";
 import { verifyChain } from "../core/chain";
-import { absent } from "../protocol/absence";
+import { computeEntryHash } from "../core/entry";
+import { createDeviceIdentity, signEntryHash } from "../core/identity";
+import { absent, present } from "../protocol/absence";
 import type { LedgerEntry, ObservationEntry } from "../protocol/types";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
@@ -52,6 +54,44 @@ describe("Witness chain", () => {
     const { recorder } = await seeded();
     const report = await verifyChain(await recorder.entries(), { devices: [] });
     expect(report.findings.map((f) => f.code)).toContain("UNKNOWN_DEVICE");
+  });
+
+  it("rejects a valid signature that names a different device from the entry", async () => {
+    const { recorder } = await seeded();
+    const attacker = await createDeviceIdentity({ label: "substitute signer" });
+    const [entry] = await recorder.entries();
+    const claimedDeviceId = "wdev_claimed_device";
+    const forgedBase = { ...entry!, deviceId: claimedDeviceId } as LedgerEntry;
+    const entryHash = await computeEntryHash(forgedBase);
+    const signature = present(
+      await signEntryHash(entryHash, attacker.identity.deviceId, attacker.privateKey),
+    );
+    const forged = { ...forgedBase, entryHash, signature } as LedgerEntry;
+
+    const report = await verifyChain([forged], { devices: [attacker.identity] });
+
+    expect(report.intact).toBe(false);
+    expect(report.signaturesChecked).toBe(0);
+    expect(report.findings.map((f) => f.code)).toEqual(
+      expect.arrayContaining(["SIGNER_DEVICE_MISMATCH", "UNKNOWN_DEVICE"]),
+    );
+  });
+
+  it("rejects a device registry record whose id is not derived from its public key", async () => {
+    const { recorder } = await seeded();
+    const substitute = await createDeviceIdentity({ label: "substitute key" });
+    const mismatchedIdentity = {
+      ...recorder.device,
+      publicKeyJwk: substitute.identity.publicKeyJwk,
+    };
+
+    const report = await verifyChain(await recorder.entries(), {
+      devices: [mismatchedIdentity],
+    });
+
+    expect(report.intact).toBe(false);
+    expect(report.signaturesChecked).toBe(0);
+    expect(report.findings.map((f) => f.code)).toContain("DEVICE_KEY_MISMATCH");
   });
 
   it("refuses to record an empty capture", async () => {
