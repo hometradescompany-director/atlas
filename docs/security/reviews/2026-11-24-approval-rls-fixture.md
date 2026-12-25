@@ -140,3 +140,35 @@ are unchanged.
 
 The open gates above are unchanged: the full Supabase replay, tenant and live
 auth/RLS semantics, independent-transaction concurrency, and whole-stack review.
+
+## 2026-12-25 — migration replay and independent-connection concurrency
+
+Run on head `5169cea` plus this evidence commit, PostgreSQL **18.7**, pgTAP **1.3.3**, psycopg 3.
+
+**Full migration replay.** `scripts/security/replay-migrations.sh` boots a fresh database with
+`scripts/security/supabase-shaped-bootstrap.sql` (Supabase roles, `auth` and `storage` stubs) and
+applies all **86/86** migrations in filename order, each in its own transaction, with no errors. The
+pgTAP suite `supabase/tests/database/approval_requests_rls.test.sql` then passes **12/12** against
+the fully replayed schema — not the reduced fixture. Boundary: this is plain PostgreSQL with Supabase
+stubs, not the hosted Supabase image (PG 15/17, real GoTrue/PostgREST); a hosted replay remains
+advisable before the production migration.
+
+**Competing decisions on independent connections.** `scripts/security/approval-concurrency.py`
+seeds a tradie requester, an owner and an admin, then for each round has the owner and admin open
+separate connections and transactions as `authenticated` and decide the same pending request at
+once, plus a held-lock interleave where the second decision must wait on the first.
+
+| Database | Isolation | App `status='pending'` predicate | Result (per mode) |
+| --- | --- | --- | --- |
+| All 86 migrations | read committed | with / without | 100/100 rounds: one winner, other updates 0 rows; row matches winner |
+| All 86 migrations | repeatable read, serializable | with / without | 100/100 rounds: one winner, other gets serialization failure |
+| Negative control: 85 migrations (without `20261222120000`) | read committed | without | **30/30 rounds both decisions succeed** — the race is real under the old policy |
+
+So the new UPDATE policy alone (without relying on the app's predicate) makes decisions single-use
+under PostgREST's default read-committed isolation, and the test detects the regression when the
+migration is removed.
+
+**Tenant semantics — finding, not a pass.** `approval_requests` has no tenant column, and
+`has_role`/`is_staff` ignore `user_roles.scope_type`/`scope_id`. Today any owner or admin may decide
+any request in the deployment, i.e. one deployment = one business. Also note `is_staff` = `admin` or
+`tradie` only, so `office`/`estimator` users cannot file approval requests.
