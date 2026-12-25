@@ -172,3 +172,49 @@ migration is removed.
 `has_role`/`is_staff` ignore `user_roles.scope_type`/`scope_id`. Today any owner or admin may decide
 any request in the deployment, i.e. one deployment = one business. Also note `is_staff` = `admin` or
 `tradie` only, so `office`/`estimator` users cannot file approval requests.
+
+## Business-scoped approvals (MIG-0087, stacked on #224) — 2026-12-25
+
+The tenant finding above is resolved by `supabase/migrations/20261225120000_approval_business_scope.sql`,
+on its own PR stacked on #224. The #224 evidence above (86 migrations, 12/12, 100/100 races, 30/30
+negative control) is retained as recorded; nothing in MIG-0086 changed.
+
+**Owner direction.** Scope approvals to the owning business using the existing tenancy and role
+architecture; every request has an explicit business; owners/admins approve only within it; users of
+several businesses act under an explicit active business; office staff and estimators may file within
+their assigned permissions; filing and deciding stay separate; cross-business approval only by explicit
+delegation; legacy requests without a verifiable business fail closed.
+
+**How it maps onto what already exists.**
+
+| Rule | Mechanism |
+| --- | --- |
+| Explicit business | `approval_requests.organisation_id` → `organisations`; `CHECK (organisation_id IS NOT NULL) NOT VALID` binds every new row and every update |
+| Active context | `active_organisation_id(auth.uid())` must equal the request's business, for filing and for member decisions |
+| Who may file | active `organisation_memberships` role in owner/admin/office/estimator/tradie **and** that role holds the permission in `role_permissions` |
+| Who may decide | active owner/admin membership in that business (`is_org_approver`), or a delegation below; global `user_roles` grant nothing |
+| Delegation | `approval_delegations`: granted by an owner/admin of the business via `grant_approval_delegation`, to an owner/admin of a different home business, exercised only with that home business active, revocable, optionally expiring, logged to `system_events`. Grants approval decisions only — not membership, not filing, not data access |
+| Entity coherence | trigger `guard_approval_request_org` refuses a request whose entity resolves (via `entity_scope`) to another business, or cannot be resolved |
+| Legacy rows | not backfilled; invisible to approvers, undecidable by policy and by the constraint; still visible to their requester |
+
+A delegation table rather than a scoped `user_roles` row: `has_role`/`is_staff` ignore `user_roles`
+scope and `user_roles` is unique on `(user_id, role)`, so a scoped admin row there would become a
+deployment-wide admin.
+
+**Local evidence** (Supabase-shaped PostgreSQL 18.7, stub auth/storage — not hosted Supabase):
+
+- 87/87 migrations replay; `approval_requests_rls.test.sql` 12/12 (same 12 assertions, fixture now
+  gives the four actors one business; assertion 3 checks `can_request_approval_in` instead of
+  `is_staff`); new `approval_business_scope.test.sql` 35/35 covering tenant isolation, active context,
+  role permissions for filing, delegation grant/use/revoke/expiry/home-standing, legacy fail-closed,
+  entity coherence and audit rows.
+- Mutation check: removing each guard in turn (global-role admission, active-context check,
+  revocation, expiry, delegate home standing, filing-role list, permission grant, entity trigger,
+  legacy policy) makes at least one named assertion fail.
+- `approval-concurrency.py` now races four separate connections per round — owner and admin of the
+  business, a delegated admin from a second business, and that business's undelegated owner:
+  600/600 rounds across three isolation levels, with and without the app predicate, exactly one winner;
+  the undelegated foreign owner never wins. `--scope-racers=0` reproduces the original two-racer run.
+
+Open: hosted Supabase replay before production; UI for granting/revoking delegations (SQL functions
+only for now); existing pending requests filed before MIG-0087 must be re-filed under a business.

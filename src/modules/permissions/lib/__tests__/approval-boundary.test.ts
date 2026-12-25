@@ -64,6 +64,7 @@ describe("approval decision boundary", () => {
       ...pending,
       status: "pending",
       approver_id: null,
+      organisation_id: "business-x",
       permission_key: "approval.test",
       entity_type: null,
       entity_id: null,
@@ -117,5 +118,61 @@ describe("approval decision boundary", () => {
     expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
     expect(results.filter(({ status }) => status === "rejected")).toHaveLength(1);
     expect(["approved", "rejected"]).toContain(row.status);
+  });
+});
+
+describe("business-scoped approval decisions (MIG-0087)", () => {
+  const scoped = { ...pending, organisation_id: "business-x" };
+
+  it("allows an independent actor with authority in the request's business", () => {
+    expect(
+      evaluateApprovalDecision({
+        request: scoped,
+        decisionActorId: "owner-x",
+        decisionActorRoles: [],
+        decisionActorBusinessAuthority: true,
+      }),
+    ).toEqual({ allowed: true, refusals: [] });
+  });
+
+  it("does not let a global owner/admin role stand in for business authority", () => {
+    const decision = evaluateApprovalDecision({
+      request: scoped,
+      decisionActorId: "global-admin",
+      decisionActorRoles: ["owner", "admin"],
+      decisionActorBusinessAuthority: false,
+    });
+    expect(decision.allowed).toBe(false);
+    expect(decision.refusals.map(({ code }) => code)).toEqual(["business-approver-required"]);
+  });
+
+  it("treats missing authority as no authority", () => {
+    const decision = evaluateApprovalDecision({
+      request: scoped,
+      decisionActorId: "owner-x",
+      decisionActorRoles: ["owner"],
+    });
+    expect(decision.refusals.map(({ code }) => code)).toEqual(["business-approver-required"]);
+  });
+
+  it("fails closed on a legacy request with no business", () => {
+    const decision = evaluateApprovalDecision({
+      request: { ...pending, organisation_id: null },
+      decisionActorId: "owner-x",
+      decisionActorRoles: ["owner"],
+      decisionActorBusinessAuthority: true,
+    });
+    expect(decision.allowed).toBe(false);
+    expect(decision.refusals.map(({ code }) => code)).toEqual(["business-identity-required"]);
+  });
+
+  it("keeps requester and approver separate inside the business", () => {
+    const decision = evaluateApprovalDecision({
+      request: scoped,
+      decisionActorId: "requester-1",
+      decisionActorRoles: [],
+      decisionActorBusinessAuthority: true,
+    });
+    expect(decision.refusals.map(({ code }) => code)).toEqual(["self-approval-forbidden"]);
   });
 });

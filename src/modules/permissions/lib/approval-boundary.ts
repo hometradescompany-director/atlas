@@ -6,10 +6,19 @@ export interface ApprovalStanding {
   id: string;
   requested_by: string;
   status: string;
+  /**
+   * Owning business (MIG-0087). When present on the standing, authority is the
+   * actor's business-scoped standing, never a global role. NULL fails closed.
+   */
+  organisation_id?: string | null;
 }
 
 export type ApprovalBoundaryRefusalCode =
-  "request-not-pending" | "self-approval-forbidden" | "approver-role-required";
+  | "request-not-pending"
+  | "self-approval-forbidden"
+  | "approver-role-required"
+  | "business-identity-required"
+  | "business-approver-required";
 
 export interface ApprovalBoundaryRefusal {
   code: ApprovalBoundaryRefusalCode;
@@ -44,6 +53,8 @@ export function evaluateApprovalDecision(input: {
   request: ApprovalStanding;
   decisionActorId: string;
   decisionActorRoles: readonly string[];
+  /** Result of can_decide_approval_in(request.organisation_id) for the actor. */
+  decisionActorBusinessAuthority?: boolean;
 }): ApprovalBoundaryDecision {
   const refusals: ApprovalBoundaryRefusal[] = [];
 
@@ -61,7 +72,20 @@ export function evaluateApprovalDecision(input: {
     });
   }
 
-  if (!input.decisionActorRoles.some((role) => APPROVER_ROLES.has(role))) {
+  if ("organisation_id" in input.request) {
+    if (!input.request.organisation_id) {
+      refusals.push({
+        code: "business-identity-required",
+        reason: `Approval request ${input.request.id} has no verifiable business and cannot be decided.`,
+      });
+    } else if (input.decisionActorBusinessAuthority !== true) {
+      refusals.push({
+        code: "business-approver-required",
+        reason:
+          "Approval decisions require owner/admin standing in the request's business as your active business, or an explicit delegation from it.",
+      });
+    }
+  } else if (!input.decisionActorRoles.some((role) => APPROVER_ROLES.has(role))) {
     refusals.push({
       code: "approver-role-required",
       reason: "Approval decisions require an owner or admin role resolved at decision time.",

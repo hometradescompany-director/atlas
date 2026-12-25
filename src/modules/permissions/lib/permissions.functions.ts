@@ -111,7 +111,18 @@ export const requestApproval = createServerFn({ method: "POST" })
     payload: i.payload ?? {},
   }))
   .handler(async ({ data, context }) => {
+    // Business scope (MIG-0087): a request belongs to the requester's explicit
+    // active business. No active business means no request — never a guess.
+    const { data: organisationId, error: orgError } = await context.supabase.rpc(
+      "active_organisation_id",
+      { _user_id: context.userId },
+    );
+    if (orgError) throw new Error(orgError.message);
+    if (!organisationId) {
+      throw new Error("Choose your active business before requesting approval.");
+    }
     const { data: row, error } = await context.supabase.from("approval_requests").insert({
+      organisation_id: organisationId,
       requested_by: context.userId,
       permission_key: data.permission_key,
       entity_type: data.entity_type,
@@ -124,7 +135,7 @@ export const requestApproval = createServerFn({ method: "POST" })
     await adminEmitEvents([{
       name: "approval.requested", pillar: "steward",
       cellKind: data.entity_type ?? undefined, cellId: data.entity_id ?? undefined,
-      payload: { key: data.permission_key, request_id: row.id },
+      payload: { key: data.permission_key, request_id: row.id, organisation_id: organisationId },
     }], { actorUserId: context.userId });
     return row as ApprovalRequestRow;
   });
@@ -136,24 +147,33 @@ async function decideRequest(
   status: "approved" | "rejected",
   reason: string | null,
 ) {
-  const [{ data: standing, error: standingError }, { data: roleRows, error: rolesError }] =
-    await Promise.all([
-      supabase
-        .from("approval_requests")
-        .select("id, requested_by, status")
-        .eq("id", request_id)
-        .maybeSingle(),
-      supabase.from("user_roles").select("role").eq("user_id", userId),
-    ]);
+  const { data: standing, error: standingError } = await supabase
+    .from("approval_requests")
+    .select("id, requested_by, status, organisation_id")
+    .eq("id", request_id)
+    .maybeSingle();
 
   if (standingError) throw new Error(standingError.message);
-  if (rolesError) throw new Error(rolesError.message);
+  // RLS hides requests outside the actor's business reach, so "not visible"
+  // and "does not exist" are deliberately indistinguishable here.
   if (!standing) throw new Error(`Approval request ${request_id} does not exist.`);
 
+  let businessAuthority = false;
+  if (standing.organisation_id) {
+    const { data: canDecide, error: authorityError } = await supabase.rpc(
+      "can_decide_approval_in",
+      { _org_id: standing.organisation_id },
+    );
+    if (authorityError) throw new Error(authorityError.message);
+    businessAuthority = canDecide === true;
+  }
+
+  // Global user_roles no longer grant approval reach; business standing does.
   const boundary = evaluateApprovalDecision({
     request: standing,
     decisionActorId: userId,
-    decisionActorRoles: (roleRows ?? []).map((r: { role: string }) => r.role),
+    decisionActorRoles: [],
+    decisionActorBusinessAuthority: businessAuthority,
   });
   if (!boundary.allowed) {
     throw new Error(`Approval refused: ${boundary.refusals.map((r) => r.reason).join(" ")}`);
@@ -168,7 +188,7 @@ async function decideRequest(
         pillar: "steward",
         cellKind: row.entity_type ?? undefined,
         cellId: row.entity_id ?? undefined,
-        payload: { key: row.permission_key, request_id },
+        payload: { key: row.permission_key, request_id, organisation_id: row.organisation_id },
       },
     ],
     { actorUserId: userId },
