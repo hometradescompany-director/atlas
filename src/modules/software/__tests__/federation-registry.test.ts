@@ -157,6 +157,8 @@ describe("federation registry", () => {
     expect(swarm.embodimentState).toBe("standalone_only");
     expect(swarm.capabilitiesConsumed.map((cap) => cap.scope)).toContain("authority.swarm.residence");
     expect(swarm.eventHandoff.direction).toBe("outbound");
+    expect(swarm.eventHandoff.contracts).toContain("atlas-event/v1");
+    expect(swarm.eventHandoff.idempotency.kind).toBe("known");
   });
 
   it("records existing workbench front doors without inventing owners or Atlas connections", () => {
