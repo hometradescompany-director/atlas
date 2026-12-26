@@ -5,6 +5,9 @@
 // unbound, builds the bounded fan-out, and returns turns with their evidence.
 
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 
 import { currentSeatStatuses, invokeSeat } from "../council.server";
 import {
@@ -41,12 +44,22 @@ export interface CouncilRoundResult {
   statuses: SeatStatus[];
 }
 
+async function requireStaff(supabase: SupabaseClient<Database>, userId: string) {
+  const { data, error } = await supabase.rpc("is_staff", { _user_id: userId });
+  if (error) throw error;
+  if (data !== true) throw new Error("Forbidden — staff role required");
+}
+
 /** Seat bindings resolved from configuration presence. Names only, no values. */
-export const getCouncilSeatStatus = createServerFn({ method: "GET" }).handler(
-  async (): Promise<SeatStatus[]> => currentSeatStatuses(),
-);
+export const getCouncilSeatStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<SeatStatus[]> => {
+    await requireStaff(context.supabase, context.userId);
+    return currentSeatStatuses();
+  });
 
 export const runCouncilRound = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: CouncilRoundInput) => {
     if (!data || typeof data !== "object") throw new Error("Invalid input");
     if (typeof data.topic !== "string" || data.topic.trim().length === 0) {
@@ -73,7 +86,8 @@ export const runCouncilRound = createServerFn({ method: "POST" })
       priorTurns: Array.isArray(data.priorTurns) ? (data.priorTurns as CouncilTurn[]) : [],
     } satisfies CouncilRoundInput;
   })
-  .handler(async ({ data }): Promise<CouncilRoundResult> => {
+  .handler(async ({ data, context }): Promise<CouncilRoundResult> => {
+    await requireStaff(context.supabase, context.userId);
     const statuses = currentSeatStatuses();
     const byId = new Map(statuses.map((s) => [s.seat.id, s]));
 

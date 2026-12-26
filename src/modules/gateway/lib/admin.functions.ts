@@ -1,6 +1,8 @@
 // Gateway admin — the human side of the customs gate.
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { FEDERATION_REGISTRY } from "@/modules/software/federation";
+import { projectComponentReceipts, type SpineEventRow } from "@/modules/software/component-receipts";
 import type {
   GatewayCapabilityRow, GatewayCapsuleRow, GatewayClientRow,
   GatewayProposalRow, GatewayRequestRow, GatewayTokenRow, GatewayVerb,
@@ -8,10 +10,15 @@ import type {
 import { GATEWAY_VERBS } from "../types";
 
 async function requireAdmin(supabase: any, userId: string): Promise<void> {
-  const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (error) throw error;
   if (data === true) return;
-  const { data: owner } = await supabase.rpc("has_role", { _user_id: userId, _role: "owner" });
-  if (owner !== true) throw new Error("Forbidden — gateway administration is admin-only");
+  const { data: owner, error: ownerError } = await supabase.rpc("has_role", {
+    _user_id: userId,
+    _role: "owner",
+  });
+  if (ownerError) throw ownerError;
+  if (owner !== true) throw new Error("Forbidden — gateway administration requires admin or owner");
 }
 
 async function emit(admin: any, name: string, cellId: string | null, payload: Record<string, unknown>) {
@@ -23,6 +30,7 @@ async function emit(admin: any, name: string, cellId: string | null, payload: Re
 export const listGatewayClients = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireAdmin(context.supabase, context.userId);
     const db = context.supabase as any;
     const [clients, caps, tokens] = await Promise.all([
       db.from("gateway_clients").select("*").order("created_at", { ascending: false }),
@@ -187,6 +195,7 @@ export const revokeGatewayToken = createServerFn({ method: "POST" })
 export const listGatewayTraffic = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireAdmin(context.supabase, context.userId);
     const db = context.supabase as any;
     const [requests, capsules] = await Promise.all([
       db.from("gateway_requests").select("*").order("created_at", { ascending: false }).limit(100),
@@ -201,6 +210,7 @@ export const listGatewayTraffic = createServerFn({ method: "GET" })
 export const listGatewayProposals = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireAdmin(context.supabase, context.userId);
     const { data, error } = await (context.supabase as any)
       .from("gateway_proposals").select("*").order("created_at", { ascending: false }).limit(100);
     if (error) throw new Error(error.message);
@@ -231,4 +241,19 @@ export const reviewGatewayProposal = createServerFn({ method: "POST" })
       proposal_id: row.id, kind: row.kind, decision: data.decision,
     });
     return { row: row as GatewayProposalRow };
+  });
+
+/** Visible acknowledgements: accepted consumer events, projected under federation identity. Metadata only. */
+export const listComponentReceipts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireAdmin(context.supabase, context.userId);
+    const { data, error } = await (context.supabase as any)
+      .from("system_events")
+      .select("id,name,cell_kind,cell_id,occurred_at,created_at,payload")
+      .eq("cell_kind", "gateway_client")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) throw new Error(error.message);
+    return projectComponentReceipts((data ?? []) as SpineEventRow[], FEDERATION_REGISTRY);
   });

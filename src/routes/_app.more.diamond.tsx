@@ -31,7 +31,9 @@ function DiamondError({ error, reset }: ErrorComponentProps) {
       <HtcCard variant="glass" className="mx-auto max-w-md p-5 text-center">
         <AlertTriangle className="mx-auto h-5 w-5 text-destructive" />
         <p className="mt-3 text-sm font-semibold">Diamond could not render</p>
-        <p className="mt-1 text-[12px] leading-snug text-muted-foreground">{getErrorMessage(error)}</p>
+        <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
+          {getErrorMessage(error)}
+        </p>
         <Button type="button" size="sm" onClick={reset} className="mt-4 rounded-lg">
           <RefreshCw className="h-4 w-4" /> Retry
         </Button>

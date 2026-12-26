@@ -35,7 +35,8 @@ function SoftwareRouteError({ error, reset }: ErrorComponentProps) {
         <AlertTriangle className="mx-auto h-5 w-5 text-destructive" />
         <p className="mt-3 text-sm font-semibold">Software Hub failed to render</p>
         <p className="mt-1 text-[12px] leading-snug text-muted-foreground">
-          The staff gate is open for this route, but the registry projection hit an error: {getErrorMessage(error)}
+          The staff gate is open for this route, but the registry projection hit an error:{" "}
+          {getErrorMessage(error)}
         </p>
         <Button type="button" size="sm" onClick={reset} className="mt-4 rounded-lg">
           <RefreshCw className="h-4 w-4" /> Retry
@@ -49,6 +50,8 @@ const LENSES: { to: string; label: string; exact?: boolean }[] = [
   { to: "/more/software", label: "Overview", exact: true },
   { to: "/more/software/map", label: "Map" },
   { to: "/more/software/federation", label: "Federation" },
+  { to: "/more/software/delivery", label: "Delivery" },
+  { to: "/more/software/receipts", label: "Receipts" },
   { to: "/more/software/products", label: "Products" },
   { to: "/more/software/repositories", label: "Repositories" },
   { to: "/more/software/modules", label: "Modules" },

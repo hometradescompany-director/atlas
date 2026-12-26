@@ -22,10 +22,10 @@
     "test:provenance-docs": "vitest run src/modules/provenance-docs",
     "test:eyes-provenance": "vitest run src/modules/eyes/__tests__/doctrine-provenance-lint.test.ts",
     "test:homeflow-boundary": "vitest run src/contracts/homeflow-boundary src/modules/homeflow-sync",
-    "test:e2e": "playwright test",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "test:holons": "vitest run src/modules/holons",
-    "test:e2e:holons": "playwright test --workers=2 e2e/atlas-holons.spec.ts e2e/atlas-holons-filters.spec.ts e2e/atlas-holons-a11y.spec.ts",
-    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:holons": "vitest run --config vitest.e2e.config.ts e2e/atlas-holons.spec.ts e2e/atlas-holons-filters.spec.ts e2e/atlas-holons-a11y.spec.ts e2e/atlas-holons-receipts.spec.ts",
+    "e2e:install-browser": "puppeteer browsers install chrome-headless-shell",
     "test:security:manifest": "vitest run src/modules/security/__tests__/restricted-surface.test.ts src/modules/security/__tests__/authenticated-surface.test.ts src/modules/security/__tests__/portal-token-surface.test.ts",
     "test:cohesion": "vitest run src/modules/cohesion",
     "cohesion:validate": "bun scripts/cohesion/validate.mjs",
@@ -34,6 +34,9 @@
     "test:federation": "vitest run src/contracts/product-federation src/contracts/atlas-snapshot-adapter src/modules/software/__tests__",
     "secrets:census": "bun scripts/secret-census.mjs",
     "test:secrets": "vitest run src/modules/secrets",
+    "control-evidence:generate": "node scripts/control-evidence/generate.mjs",
+    "control-evidence:validate": "node scripts/control-evidence/validate.mjs test-results/control-evidence/atlas-control-evidence.json",
+    "test:control-evidence": "vitest run scripts/control-evidence",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun run test && bun run build",
     "ci": "bun run check"
@@ -74,10 +77,10 @@
     "@supabase/supabase-js": "^2.111.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query": "^5.101.4",
-    "@tanstack/react-router": "^1.170.18",
+    "@tanstack/react-router": "1.170.41",
     "@tanstack/react-start": "1.168.60",
     "@tanstack/react-virtual": "^3.14.9",
-    "@tanstack/router-plugin": "^1.168.23",
+    "@tanstack/router-plugin": "1.168.42",
     "ai": "^7.0.48",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -106,7 +109,6 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@lovable.dev/vite-tanstack-config": "2.13.1",
-    "@playwright/test": "1.56.0",
     "@types/node": "^22.20.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
@@ -119,9 +121,10 @@
     "eslint-plugin-react-refresh": "^0.4.26",
     "fast-check": "^4.9.0",
     "globals": "^15.15.0",
-    "prettier": "^3.9.6",
+    "prettier": "3.9.6",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.65.0",
+    "puppeteer": "25.17.0",
     "vite": "^7.3.6",
     "vitest": "^4.1.10"
   },
@@ -135,7 +138,7 @@
     "@hono/node-server": "^2.1.0",
     "fast-uri": "^3.1.5",
     "shell-quote": "1.11.0",
-    "proxy-addr": "2.0.8",
-    "@modelcontextprotocol/sdk": "1.32.1"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "proxy-addr": "2.0.8"
   }
 }

@@ -30,7 +30,7 @@ jobs:
     env:
       VITE_MCP_PUBLIC_ORIGIN: https://atlas.invalid
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
@@ -42,7 +42,7 @@ jobs:
       - run: bun run test
       - name: Build
         env:
-          NODE_OPTIONS: --max-old-space-size=4096
+          NODE_OPTIONS: --max-old-space-size=8192
         run: bun run build
       - name: Record inherited repository lint debt
         continue-on-error: true

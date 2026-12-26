@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      approval_delegations: {
+        Row: {
+          closed_reason: string | null
+          created_at: string
+          delegate_home_organisation_id: string
+          delegate_user_id: string
+          expires_at: string | null
+          granted_by: string
+          id: string
+          organisation_id: string
+          reason: string
+          revoked_at: string | null
+          revoked_by: string | null
+        }
+        Insert: {
+          closed_reason?: string | null
+          created_at?: string
+          delegate_home_organisation_id: string
+          delegate_user_id: string
+          expires_at?: string | null
+          granted_by: string
+          id?: string
+          organisation_id: string
+          reason: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+        }
+        Update: {
+          closed_reason?: string | null
+          created_at?: string
+          delegate_home_organisation_id?: string
+          delegate_user_id?: string
+          expires_at?: string | null
+          granted_by?: string
+          id?: string
+          organisation_id?: string
+          reason?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+        }
+        Relationships: []
+      }
       approval_requests: {
         Row: {
           approver_id: string | null
@@ -24,6 +66,7 @@ export type Database = {
           id: string
           payload: Json
           permission_key: string
+          organisation_id: string | null
           request_reason: string | null
           requested_at: string
           requested_by: string
@@ -38,6 +81,7 @@ export type Database = {
           id?: string
           payload?: Json
           permission_key: string
+          organisation_id?: string | null
           request_reason?: string | null
           requested_at?: string
           requested_by: string
@@ -52,6 +96,7 @@ export type Database = {
           id?: string
           payload?: Json
           permission_key?: string
+          organisation_id?: string | null
           request_reason?: string | null
           requested_at?: string
           requested_by?: string
@@ -7204,6 +7249,11 @@ export type Database = {
         Args: { _orgs: string[] }
         Returns: undefined
       }
+      can_decide_approval_in: { Args: { _org_id: string }; Returns: boolean }
+      can_request_approval_in: {
+        Args: { _org_id: string; _permission_key: string }
+        Returns: boolean
+      }
       communication_in_active_org: {
         Args: { _communication_id: string }
         Returns: boolean
@@ -7231,6 +7281,16 @@ export type Database = {
           status: string
         }[]
       }
+      grant_approval_delegation: {
+        Args: {
+          _delegate_home_organisation_id: string
+          _delegate_user_id: string
+          _expires_at?: string
+          _reason: string
+        }
+        Returns: string
+      }
+      is_org_approver: { Args: { _org_id: string }; Returns: boolean }
       has_permission: {
         Args: { _permission_key: string; _user_id: string }
         Returns: {
@@ -7363,6 +7423,10 @@ export type Database = {
         }
         Returns: string
       }
+      revoke_approval_delegation: {
+        Args: { _delegation_id: string }
+        Returns: boolean
+      }
       resolve_or_create_property_ex: {
         Args: {
           _address_line1: string
@@ -7376,6 +7440,19 @@ export type Database = {
         }[]
       }
       set_active_organisation: { Args: { _org_id: string }; Returns: Json }
+      transfer_property_primary_for_actor: {
+        Args: {
+          _actor_user_id: string
+          _customer_id: string
+          _property_id: string
+          _role?: string
+        }
+        Returns: {
+          link_id: string
+          owner_changed: boolean
+          prior_owner_id: string
+        }[]
+      }
       transfer_property_primary: {
         Args: { _customer_id: string; _property_id: string; _role?: string }
         Returns: {

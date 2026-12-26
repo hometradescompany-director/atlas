@@ -16,7 +16,7 @@ import type {
 } from "../protocol/types";
 import { isSupportedProtocolVersion, PROTOCOL_VERSION } from "../protocol/version";
 import { computeEntryHash } from "./entry";
-import { verifyEntrySignature } from "./identity";
+import { deriveDeviceId, verifyEntrySignature } from "./identity";
 
 export interface ChainHead {
   readonly sequence: number;
@@ -78,14 +78,34 @@ export async function verifyChain(
         message: `Not device-attributed: ${entry.signature.reason}`,
       });
     } else {
-      const device = deviceMap.get(entry.signature.value.deviceId || entry.deviceId);
+      const signatureDeviceId = entry.signature.value.deviceId;
+      const signerMatchesEntry = signatureDeviceId === entry.deviceId;
+      if (!signerMatchesEntry)
+        findings.push({
+          ...at,
+          code: "SIGNER_DEVICE_MISMATCH",
+          message: `Signature names device ${signatureDeviceId}, but the entry names ${entry.deviceId}.`,
+        });
+
+      const device = deviceMap.get(entry.deviceId);
       if (!device) {
         findings.push({ ...at, code: "UNKNOWN_DEVICE", message: `No public key known for device ${entry.deviceId}.` });
       } else {
-        signaturesChecked += 1;
-        const ok = await verifyEntrySignature(entry.entryHash, entry.signature.value, device.publicKeyJwk);
-        if (!ok)
-          findings.push({ ...at, code: "SIGNATURE_INVALID", message: "Device signature does not verify against the entry hash." });
+        const derivedDeviceId = await deriveDeviceId(device.publicKeyJwk);
+        const keyMatchesDevice = derivedDeviceId === device.deviceId;
+        if (!keyMatchesDevice)
+          findings.push({
+            ...at,
+            code: "DEVICE_KEY_MISMATCH",
+            message: `Registered device ${device.deviceId} does not match the identity derived from its public key.`,
+          });
+
+        if (signerMatchesEntry && keyMatchesDevice) {
+          signaturesChecked += 1;
+          const ok = await verifyEntrySignature(entry.entryHash, entry.signature.value, device.publicKeyJwk);
+          if (!ok)
+            findings.push({ ...at, code: "SIGNATURE_INVALID", message: "Device signature does not verify against the entry hash." });
+        }
       }
     }
 
@@ -124,7 +144,7 @@ export async function verifyChain(
   };
 }
 
-/** Guard used before appending: refuse to write onto a chain that is already broken. */
+/** Guard the proposed sequence against the current head. Full integrity requires verifyChain(). */
 export function assertAppendable(entries: readonly LedgerEntry[], sequence: number): void {
   const head = headOf(entries);
   if (sequence !== head.sequence + 1)

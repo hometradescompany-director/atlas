@@ -4,7 +4,7 @@ name: Holons gate
 #   • the authority-seam / permission-breadth unit suites, which hold templates
 #     inert regardless of caller permissions, and
 #   • the browser suites, which guard the canonical route, the historical
-#     Companions alias, filter arithmetic and the mobile accessibility budget.
+#     Companions alias, filter arithmetic, mobile accessibility and receipts.
 
 on:
   pull_request:
@@ -18,39 +18,69 @@ concurrency:
 jobs:
   holons:
     name: Authority seam + browser suites
-    # Playwright 1.56.0 does not install Chromium dependencies on Ubuntu 26.04.
-    # Pin the supported runner image until the locked Playwright version is upgraded.
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Puppeteer ships its own Chromium; no OS pin is needed (supersedes the #248 ubuntu-24.04 pin).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
       - name: Install dependencies
+        id: dependencies
         run: bun install --frozen-lockfile
+
+      - name: Record the tested checkout and toolchain
+        env:
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          printf 'Event head %s\n' "$EVENT_HEAD"
+          git show -s --format='Checkout %H%nParents %P' HEAD
+          bun --version
+          node --version
+          node --print 'require("puppeteer/package.json").version'
 
       - name: Authority seam and reconciliation unit suites
         env:
           CI: "true"
         run: bun run test:holons
 
-      - name: Install Playwright Chromium
-        run: bunx playwright install --with-deps chromium
+      - name: Install Puppeteer Chromium (headless shell)
+        id: chromium
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          chrome_path="$(bunx --no-install puppeteer browsers install chrome-headless-shell --format '{{path}}')"
+          # Match Puppeteer's Linux dependency installer, elevating only APT.
+          deps="$(paste -sd, -- "$(dirname -- "$chrome_path")/deb.deps")"
+          sudo apt-get update
+          sudo apt-get satisfy -y --no-install-recommends -- "$deps"
+          "$chrome_path" --version
+          printf 'PUPPETEER_EXECUTABLE_PATH=%s\n' "$chrome_path" >> "$GITHUB_ENV"
 
-      - name: Holons and Companions browser suites
+      # Chromium's --no-sandbox mode is for disposable CI with fixture identities.
+      - name: Holons and Companions browser suites (including Saint Nick receipts)
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         env:
           CI: "true"
+          E2E_ARTIFACT_DIR: test-results/holons/failures
+          E2E_JUNIT_FILE: test-results/holons/junit.xml
         run: bun run test:e2e:holons
+
+      - name: Complete Chromium browser suite
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        env:
+          CI: "true"
+          E2E_ARTIFACT_DIR: test-results/full-browser/failures
+          E2E_JUNIT_FILE: test-results/full-browser/junit.xml
+        run: bun run test:e2e
 
       - name: Upload browser artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: holons-browser-results
           path: |
             test-results/
-            playwright-report/
           if-no-files-found: ignore

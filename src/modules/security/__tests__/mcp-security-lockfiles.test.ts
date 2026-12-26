@@ -20,7 +20,7 @@ const bunPackages = ts.parseConfigFileTextToJson("bun.lock", bunLock).config.pac
 describe("combined MCP dependency reconciliation", () => {
   it.each([
     ["proxy-addr", "2.0.8"],
-    ["@modelcontextprotocol/sdk", "1.32.1"],
+    ["@modelcontextprotocol/sdk", "1.32.2"],
     ["shell-quote", "1.11.0"],
   ])("retains the %s pin at every npm resolution and in Bun", (name, version) => {
     expect(manifest.overrides[name]).toBe(version);

@@ -64,7 +64,8 @@ function SoftwareOverviewError({ error }: ErrorComponentProps) {
     <HtcCard variant="glass" className="p-5 text-center">
       <p className="text-sm font-semibold">Software Hub data could not be shown.</p>
       <p className="mt-1 text-[12px] text-muted-foreground">
-        The route opened, but the registry projection failed while rendering: {getErrorMessage(error)}
+        The route opened, but the registry projection failed while rendering:{" "}
+        {getErrorMessage(error)}
       </p>
     </HtcCard>
   );

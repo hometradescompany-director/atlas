@@ -210,27 +210,34 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     truthOwnerNote: k("Narrative/worldbuilding truth stays with the product.", decl("workspace topology")),
     standalone: {
       state: "implemented",
-      entry: k("https://github.com/hometradescompany-director/media-forge (Lovable project 995593f6)", src("media-forge README.md")),
+      entry: k(
+        "https://github.com/hometradescompany-director/neural-forge-scape (Lovable project 995593f6)",
+        decl("production delivery plan #254, source map (2026-11-24)"),
+      ),
       contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
       evidence: [
+        { source: "Production delivery plan #254 source map (2026-11-24)", kind: "human" },
         { source: "hometradescompany-director/media-forge README.md", kind: "doc" },
         { source: "docs/integration/forge-media-handoff-2026-09-08.md", kind: "doc" },
       ],
+      note: "The Lovable app source is declared as neural-forge-scape. Media Forge is a separate core repository in the World Weaver lineage.",
     },
     atlasMount: {
       state: "declared",
-      entry: u(
-        "not-yet-declared",
-        "No Atlas receiving endpoint exists; a mount route would only follow an authorised transport.",
+      entry: k(
+        "POST /api/public/v1/events — atlas-event/v1, world_weaver.media.handoff (receiver source)",
+        src("src/routes/api/public/v1/events.ts"),
       ),
       contract: k("ForgeMediaHandoff/v1", src("src/contracts/forge-media-handoff/v1/index.ts")),
       evidence: [
         { source: "src/contracts/forge-media-handoff/v1/index.ts", kind: "code" },
         { source: "src/contracts/forge-media-handoff/__tests__/contract.test.ts", kind: "test" },
+        { source: "src/modules/gateway/lib/forge-event.ts", kind: "code" },
+        { source: "src/modules/gateway/__tests__/forge-event-route.test.ts", kind: "test" },
         { source: "docs/integration/world-weaver-federation-declaration-2026-09-14.md", kind: "doc" },
       ],
       note:
-        "Declared only. The evidence envelope exists in Atlas and the producer capability is observed in the separate product; no endpoint, webhook, token or transport has been built, so the edge is not implemented and not tested.",
+        "Receiver source is implemented with authenticated producer checks, payload validation and exact-replay receipts. The live authenticated producer/receiver roundtrip remains unverified; credentials and deployed revisions are not established by source tests. The federation edge stays declared.",
     },
     capabilitiesOffered: [],
     capabilitiesConsumed: [],
@@ -244,14 +251,15 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
       pseudonymousOnly: true,
       supersedes: [
         "Superseded 2026-09-14: the earlier claim that no seam of any kind exists. The ForgeMediaHandoff/v1 contract is present in Atlas; the transport still is not.",
+        "Superseded 2026-11-27: the claim that no Atlas receiving endpoint exists. The existing event gateway now validates Forge media evidence; this source implementation does not establish a live connection.",
       ],
     },
     eventHandoff: {
-      contracts: ["ForgeMediaHandoff/v1", "ForgeProviderObservation/v1"],
+      contracts: ["atlas-event/v1", "ForgeMediaHandoff/v1", "ForgeProviderObservation/v1"],
       direction: "inbound",
-      idempotency: u("not-yet-declared", "Idempotency is undefined until a transport exists."),
+      idempotency: k("Authenticated client + same event_id returns the original receipt only for an unchanged envelope; conflicting evidence is refused.", src("src/modules/gateway/lib/event-ingest.ts")),
     },
-    health: u("status-unknown", "No transport exists, so no health can be observed."),
+    health: u("status-unknown", "Receiver source tests do not establish live transport health or a configured producer."),
     compatibility: k(
       "ForgeMediaHandoff/v1 remains unchanged; ForgeProviderObservation/v1 adds bounded provider/model lifecycle and service-health evidence without media, prompts, PII, credentials or authority.",
       src("src/contracts/forge-media-handoff/__tests__/contract.test.ts"),
@@ -259,8 +267,9 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     releaseStatus: "unknown",
     lineage: ["Media Forge", "The Forge", "MindForge"],
     uncertainty: [
-      "Federation is declared only; no endpoint, token or runtime transport exists in this repository.",
-      "The media-forge repository is observed; Forge-side runtime behaviour was not independently re-tested in this pass.",
+      "The receiver source exists, but a scoped World Weaver token and the exact deployed producer/receiver revisions remain unverified.",
+      "The neural-forge-scape sender was merged to main by PR #1 (2026-11-27, with planning PR #2); merged source, CI and a published project do not prove an authenticated runtime roundtrip. The Lovable-managed project had not synchronised that merge at last report.",
+      "The Media Forge core repository is separate; its runtime is not connected by this receiver implementation.",
       "Campaign-identity membership (ALICE) is a steward declaration and changes no truth ownership.",
     ],
   },
@@ -741,7 +750,21 @@ export function getFederationDeclaration(softwareId: string): ProductFederationD
   return FEDERATION_REGISTRY.find((d) => d.softwareId === softwareId);
 }
 
+export function federationFrontDoorUrl(entry: string): string | null {
+  const candidate = entry.match(/https:\/\/[^\s)]+/)?.[0];
+  if (!candidate) return null;
+
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 /** Declarations that hold a real Lovable project id, in workspace order. */
 export function federationProjects(): readonly ProductFederationDeclaration[] {
   return FEDERATION_REGISTRY.filter((d) => d.lovableProjectId.kind === "known");
 }
+

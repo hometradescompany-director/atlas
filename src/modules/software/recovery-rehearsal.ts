@@ -67,6 +67,8 @@ export interface RecoveryRehearsalResult {
   readonly standing: RecoveryRehearsalStanding;
   readonly requiredStages: readonly RecoveryStage[];
   readonly missingStages: readonly RecoveryStage[];
+  readonly duplicateStages: readonly RecoveryStage[];
+  readonly malformedStages: readonly RecoveryStage[];
   readonly failedStages: readonly RecoveryStage[];
   readonly unknownStages: readonly RecoveryStage[];
   readonly evidenceRefs: readonly string[];
@@ -95,42 +97,85 @@ function requiredStages(scope: RecoveryScope): readonly RecoveryStage[] {
   return scope === "source_only" ? SOURCE_ONLY_STAGES : FULL_SYSTEM_STAGES;
 }
 
-function byStage(
+function stagesById(
   input: RecoveryRehearsalInput,
 ): ReadonlyMap<RecoveryStage, readonly RecoveryStageEvidence[]> {
   const out = new Map<RecoveryStage, RecoveryStageEvidence[]>();
   for (const evidence of input.stages) {
-    const receipts = out.get(evidence.stage) ?? [];
-    receipts.push(evidence);
-    out.set(evidence.stage, receipts);
+    const current = out.get(evidence.stage) ?? [];
+    current.push(evidence);
+    out.set(evidence.stage, current);
   }
   return out;
+}
+
+function isTimestamp(value: string | null): value is string {
+  return value !== null && Number.isFinite(Date.parse(value));
+}
+
+function isWellFormedStageEvidence(
+  evidence: RecoveryStageEvidence,
+  input: RecoveryRehearsalInput,
+): boolean {
+  if (!evidence.note.trim()) return false;
+  if (evidence.refs.some((ref) => !ref.trim())) return false;
+
+  if (
+    (evidence.standing === "observed" || evidence.standing === "failed") &&
+    evidence.refs.length === 0
+  ) {
+    return false;
+  }
+
+  if (evidence.standing !== "not_applicable") return true;
+
+  if (
+    evidence.stage === "database_restore" ||
+    evidence.stage === "object_restore" ||
+    evidence.stage === "secrets_rebind"
+  ) {
+    return evidence.refs.length > 0;
+  }
+
+  return evidence.stage === "cleanup" && !input.isolatedEnvironmentRef?.trim();
 }
 
 /**
  * Pure fail-closed evaluation.
  *
- * "proven" means every required stage is either observed or explicitly not
- * applicable, the rehearsal ran in an isolated environment, source custody is
- * separated, and provenance is present. It does not mean production is safe to
- * mutate or that future recovery will necessarily succeed.
+ * "proven" means every required stage has exactly one well-formed receipt and
+ * is either observed or narrowly not applicable, the rehearsal ran in an
+ * isolated environment, source custody is separated, and provenance is
+ * present. It does not mean production is safe to mutate or that future
+ * recovery will necessarily succeed.
  */
 export function evaluateRecoveryRehearsal(
   input: RecoveryRehearsalInput,
 ): RecoveryRehearsalResult {
   const required = requiredStages(input.scope);
-  const observed = byStage(input);
-  const missingStages = required.filter((stage) => !observed.has(stage));
-  const failedStages = required.filter(
-    (stage) => observed.get(stage)?.some((receipt) => receipt.standing === "failed"),
+  const grouped = stagesById(input);
+  const missingStages = required.filter(
+    (stage) => (grouped.get(stage)?.length ?? 0) === 0,
   );
   const duplicateStages = required.filter(
-    (stage) => (observed.get(stage)?.length ?? 0) > 1,
+    (stage) => (grouped.get(stage)?.length ?? 0) > 1,
+  );
+  const soleStage = (stage: RecoveryStage) => {
+    const evidence = grouped.get(stage);
+    return evidence?.length === 1 ? evidence[0] : undefined;
+  };
+  const malformedStages = required.filter((stage) =>
+    grouped.get(stage)?.some((evidence) => !isWellFormedStageEvidence(evidence, input)),
+  );
+  const failedStages = required.filter(
+    (stage) => grouped.get(stage)?.some(
+      (evidence) => evidence.standing === "failed" && isWellFormedStageEvidence(evidence, input),
+    ),
   );
   const unknownStages = required.filter(
-    (stage) =>
-      duplicateStages.includes(stage) ||
-      observed.get(stage)?.some((receipt) => receipt.standing === "unknown"),
+    (stage) => duplicateStages.includes(stage) || grouped.get(stage)?.some(
+      (evidence) => evidence.standing === "unknown" && isWellFormedStageEvidence(evidence, input),
+    ),
   );
 
   const gaps: string[] = [];
@@ -138,20 +183,17 @@ export function evaluateRecoveryRehearsal(
   if (!input.rehearsalId.trim()) gaps.push("rehearsalId is missing.");
   if (!input.target.trim()) gaps.push("Recovery target is missing.");
   if (!input.sourceCommit.trim()) gaps.push("Source commit identity is missing.");
+  if (!input.sourceTreeDigest?.trim()) {
+    gaps.push("Source tree identity is missing.");
+  }
   if (!input.startedAt) gaps.push("Rehearsal start time is unknown.");
+  else if (!isTimestamp(input.startedAt)) gaps.push("Rehearsal start time is invalid.");
   if (!input.completedAt) gaps.push("Rehearsal completion time is unknown.");
-  const startedAt = input.startedAt ? Date.parse(input.startedAt) : Number.NaN;
-  const completedAt = input.completedAt ? Date.parse(input.completedAt) : Number.NaN;
-  if (input.startedAt && !Number.isFinite(startedAt)) {
-    gaps.push("Rehearsal start time is invalid.");
-  }
-  if (input.completedAt && !Number.isFinite(completedAt)) {
-    gaps.push("Rehearsal completion time is invalid.");
-  }
+  else if (!isTimestamp(input.completedAt)) gaps.push("Rehearsal completion time is invalid.");
   if (
-    Number.isFinite(startedAt) &&
-    Number.isFinite(completedAt) &&
-    completedAt < startedAt
+    isTimestamp(input.startedAt) &&
+    isTimestamp(input.completedAt) &&
+    Date.parse(input.completedAt) < Date.parse(input.startedAt)
   ) {
     gaps.push("Rehearsal completion precedes its start time.");
   }
@@ -165,10 +207,8 @@ export function evaluateRecoveryRehearsal(
     gaps.push("No provenance references are attached to the rehearsal.");
   }
   const unreferencedObservedStages = required.filter((stage) =>
-    (observed.get(stage) ?? []).some(
-      (receipt) =>
-        receipt.standing === "observed" &&
-        !receipt.refs.some((ref) => ref.trim()),
+    grouped.get(stage)?.some(
+      (evidence) => evidence.standing === "observed" && !evidence.refs.some((ref) => ref.trim()),
     ),
   );
   if (unreferencedObservedStages.length > 0) {
@@ -176,11 +216,16 @@ export function evaluateRecoveryRehearsal(
       `Observed required stages lack evidence references: ${unreferencedObservedStages.join(", ")}.`,
     );
   }
+  if (missingStages.length > 0) {
+    gaps.push(`Missing required stages: ${missingStages.join(", ")}.`);
+  }
   if (duplicateStages.length > 0) {
     gaps.push(`Duplicate required stages: ${duplicateStages.join(", ")}.`);
   }
-  if (missingStages.length > 0) {
-    gaps.push(`Missing required stages: ${missingStages.join(", ")}.`);
+  if (malformedStages.length > 0) {
+    gaps.push(
+      `Malformed required stage evidence: ${malformedStages.join(", ")}.`,
+    );
   }
   if (unknownStages.length > 0) {
     gaps.push(`Unresolved required stages: ${unknownStages.join(", ")}.`);
@@ -200,18 +245,20 @@ export function evaluateRecoveryRehearsal(
   } else if (
     gaps.length === 0 &&
     required.every((stage) => {
-      const receipts = observed.get(stage) ?? [];
-      return (
-        receipts.length === 1 &&
-        (receipts[0].standing === "observed" ||
-          receipts[0].standing === "not_applicable")
-      );
+      const state = soleStage(stage)?.standing;
+      return state === "observed" || state === "not_applicable";
     })
   ) {
     standing = "proven";
   } else {
     const positiveStages = required.filter(
-      (stage) => observed.get(stage)?.some((receipt) => receipt.standing === "observed"),
+      (stage) => {
+        const evidence = soleStage(stage);
+        return (
+          evidence?.standing === "observed" &&
+          isWellFormedStageEvidence(evidence, input)
+        );
+      },
     ).length;
     standing = positiveStages > 0 ? "partial" : "unknown";
   }
@@ -223,6 +270,8 @@ export function evaluateRecoveryRehearsal(
     standing,
     requiredStages: required,
     missingStages,
+    duplicateStages,
+    malformedStages,
     failedStages,
     unknownStages,
     evidenceRefs: refs,
