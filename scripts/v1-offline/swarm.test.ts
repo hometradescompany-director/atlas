@@ -11,15 +11,12 @@ import { baseline, run, replay, scenario } from "./lifecycle.ts";
 
 const root = process.env.SWARM_DIST;
 if (!root) throw new Error("Set SWARM_DIST to the compiled Swarm directory");
-const moduleUrl = (relative: string) =>
-  pathToFileURL(resolve(root, relative)).href;
+const moduleUrl = (relative: string) => pathToFileURL(resolve(root, relative)).href;
 const { InMemoryEventJournal, HabitatCapacityConflict } = await import(
   moduleUrl("events/journal.js")
 );
 const { projectResidence } = await import(moduleUrl("projection/residence.js"));
-const { projectResidenceTimeline } = await import(
-  moduleUrl("query/residence-timeline.js")
-);
+const { projectResidenceTimeline } = await import(moduleUrl("query/residence-timeline.js"));
 
 const result = run(baseline);
 assert.ok(result.ok);
@@ -47,11 +44,7 @@ test("Swarm projects Atlas fixture history at every handoff", async () => {
   }
   const history = await journal.eventsForResidence(scenario.residenceId);
   assert.deepEqual(
-    replay(baseline, [
-      ...result.events.slice(0, 2),
-      ...history,
-      result.events.at(-1),
-    ]),
+    replay(baseline, [...result.events.slice(0, 2), ...history, result.events.at(-1)]),
     result,
   );
 });
@@ -60,10 +53,7 @@ test("stale, duplicate and broken writes leave the journal unchanged", async () 
   const journal = new InMemoryEventJournal();
   await journal.append(rows[0]);
   await assert.rejects(journal.append(rows[0]), /duplicate event id/);
-  await assert.rejects(
-    journal.append(rows[1], { expectedLastEventId: null }),
-    /stale residence/,
-  );
+  await assert.rejects(journal.append(rows[1], { expectedLastEventId: null }), /stale residence/);
   await assert.rejects(
     journal.append({ ...rows[1], previousEventId: null }),
     /predecessor mismatch/,
@@ -76,19 +66,13 @@ test("stale, duplicate and broken writes leave the journal unchanged", async () 
 });
 
 test("projection rejects altered identity, habitat and impossible transitions", () => {
-  for (const field of [
-    "agentIdentityRef",
-    "habitatId",
-    "residenceId",
-    "previousEventId",
-  ])
+  for (const field of ["agentIdentityRef", "habitatId", "residenceId", "previousEventId"])
     assert.throws(
       () => projectResidence([rows[0], { ...rows[1], [field]: "other" }]),
       /identity|identities|predecessor/,
     );
   assert.throws(
-    () =>
-      projectResidence([rows[0], { ...rows[3], previousEventId: rows[0].id }]),
+    () => projectResidence([rows[0], { ...rows[3], previousEventId: rows[0].id }]),
     /invalid residence transition/,
   );
 });
@@ -112,26 +96,15 @@ test("capacity conflict is recoverable only after the first occupant departs", a
   });
   await journal.append(second[0]);
   const expectation = { expectedLastEventId: second[0].id, habitatCapacity: 1 };
-  await assert.rejects(
-    journal.append(second[1], expectation),
-    HabitatCapacityConflict,
-  );
-  assert.equal(
-    projectResidence(await journal.eventsForResidence("other")).status,
-    "requested",
-  );
+  await assert.rejects(journal.append(second[1], expectation), HabitatCapacityConflict);
+  assert.equal(projectResidence(await journal.eventsForResidence("other")).status, "requested");
   for (const row of rows.slice(2)) await journal.append(row);
-  const afterDeparture = new Date(
-    Date.parse(rows.at(-1)!.observedAt) + 1000,
-  ).toISOString();
+  const afterDeparture = new Date(Date.parse(rows.at(-1)!.observedAt) + 1000).toISOString();
   await journal.append(
     { ...second[1], occurredAt: afterDeparture, observedAt: afterDeparture },
     expectation,
   );
-  assert.equal(
-    projectResidence(await journal.eventsForResidence("other")).status,
-    "admitted",
-  );
+  assert.equal(projectResidence(await journal.eventsForResidence("other")).status, "admitted");
 });
 
 test("lost confirmation at every write resumes exactly once from durable history", async () => {
@@ -197,10 +170,7 @@ test("a previously successful handoff cannot bypass a withdrawn decision", async
 
 test("simultaneous senders cannot duplicate a residence", async () => {
   const journal = new InMemoryEventJournal();
-  const attempts = await Promise.all([
-    handoff(baseline, journal),
-    handoff(baseline, journal),
-  ]);
+  const attempts = await Promise.all([handoff(baseline, journal), handoff(baseline, journal)]);
   assert.equal(attempts.filter((a) => a.ok).length, 1);
   assert.deepEqual(await journal.allEvents(), rows);
   assert.deepEqual(await handoff(baseline, journal), {
@@ -225,9 +195,7 @@ test("occupied habitat blocks admission and withholds final evidence", async () 
     ok: false,
     reason: "capacity",
   });
-  assert.deepEqual(await journal.eventsForResidence(scenario.residenceId), [
-    rows[0],
-  ]);
+  assert.deepEqual(await journal.eventsForResidence(scenario.residenceId), [rows[0]]);
 });
 
 function restart(input: string) {
@@ -247,9 +215,7 @@ function restart(input: string) {
 test("fresh processes rehydrate every prefix including typed absence and terminal replay", async () => {
   const original = new InMemoryEventJournal();
   for (let i = 0; i <= rows.length; i++) {
-    const exported = JSON.stringify(
-      await original.eventsForResidence(scenario.residenceId),
-    );
+    const exported = JSON.stringify(await original.eventsForResidence(scenario.residenceId));
     assert.deepEqual(restart(exported), {
       previous: i ? statuses[i - 1] : "cannot_be_located",
       state: "departed",
@@ -268,22 +234,17 @@ test("recovery distinguishes damaged data, wrong residence and impossible histor
   assert.deepEqual(restart(JSON.stringify([rows[0], rows[0]])), {
     state: "invalid-export",
   });
+  assert.deepEqual(restart(JSON.stringify([{ ...rows[0], residenceId: "other" }])), {
+    state: "wrong-residence",
+  });
   assert.deepEqual(
-    restart(JSON.stringify([{ ...rows[0], residenceId: "other" }])),
-    { state: "wrong-residence" },
-  );
-  assert.deepEqual(
-    restart(
-      JSON.stringify([rows[0], { ...rows[1], type: "swarm.residence.ready" }]),
-    ),
+    restart(JSON.stringify([rows[0], { ...rows[1], type: "swarm.residence.ready" }])),
     { state: "corrupted" },
   );
 });
 
 test("a projectable history can still contradict the Atlas evidence", () => {
-  const changed = rows.map((row, i) =>
-    i === 2 ? { ...row, evidenceReceiptIds: ["other"] } : row,
-  );
+  const changed = rows.map((row, i) => (i === 2 ? { ...row, evidenceReceiptIds: ["other"] } : row));
   assert.deepEqual(restart(JSON.stringify(changed)), {
     state: "conflicting-history",
   });

@@ -21,9 +21,7 @@ export async function handoff(input: Conditions, journal: Journal) {
   const result = run(input);
   if (!result.ok) return result;
   const id = result.scenario.residenceId;
-  const rows = result.events.filter((row) =>
-    row.type.startsWith("swarm.residence."),
-  );
+  const rows = result.events.filter((row) => row.type.startsWith("swarm.residence."));
   const conflict = { ok: false, reason: "conflicting-history" } as const;
   try {
     const saved = await journal.eventsForResidence(id);
@@ -34,14 +32,11 @@ export async function handoff(input: Conditions, journal: Journal) {
       const row = rows[index];
       await journal.append(row, {
         expectedLastEventId: row.previousEventId ?? null,
-        ...(row.type === "swarm.residence.admitted"
-          ? { habitatCapacity: 1 }
-          : {}),
+        ...(row.type === "swarm.residence.admitted" ? { habitatCapacity: 1 } : {}),
       });
       // Stop before the next transition if an acknowledgement was false.
       const persisted = await journal.eventsForResidence(id);
-      if (!isDeepStrictEqual(persisted, rows.slice(0, index + 1)))
-        return conflict;
+      if (!isDeepStrictEqual(persisted, rows.slice(0, index + 1))) return conflict;
     }
     return {
       ok: true,
@@ -50,8 +45,7 @@ export async function handoff(input: Conditions, journal: Journal) {
     } as const;
   } catch (error) {
     // Never attach an untrusted receiver error message to a receipt.
-    const full =
-      error instanceof Error && error.name === "HabitatCapacityConflict";
+    const full = error instanceof Error && error.name === "HabitatCapacityConflict";
     return { ok: false, reason: full ? "capacity" : "unconfirmed" } as const;
   }
 }

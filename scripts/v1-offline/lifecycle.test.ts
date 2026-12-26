@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  baseline,
-  replay,
-  run,
-  scenario,
-  type Conditions,
-} from "./lifecycle.ts";
+import { baseline, replay, run, scenario, type Conditions } from "./lifecycle.ts";
 
 const result = run(baseline);
 assert.ok(result.ok);
@@ -30,10 +24,7 @@ test("one synthetic residence with a stable, non-authoritative receipt", () => {
   assert.equal(receipt.count, 8);
   assert.equal(receipt.authoritative, false);
   assert.equal(receipt.lastEventId, events.at(-1)?.id);
-  assert.equal(
-    receipt.digest,
-    "e904e97cfb0580c5034197656fb4afe3cc57aaa27a2259e096394a0d5a3a851d",
-  );
+  assert.equal(receipt.digest, "e904e97cfb0580c5034197656fb4afe3cc57aaa27a2259e096394a0d5a3a851d");
   assert.equal(events[1].request?.subject_ref, scenario.subject);
   assert.equal(events[1].decision?.action, "swarm.residence.enter");
   assert.equal(events[2].previousEventId, null);
@@ -67,9 +58,7 @@ for (const [name, changes, reason] of cases) {
   });
 }
 
-for (const key of Object.keys(baseline.decision!).filter(
-  (k) => k !== "allowed",
-)) {
+for (const key of Object.keys(baseline.decision!).filter((k) => k !== "allowed")) {
   test("binds decision field " + key, () => {
     const decision = { ...baseline.decision!, [key]: "replacement" };
     assert.deepEqual(run({ ...baseline, decision }), {

@@ -85,8 +85,7 @@ function gate(input: Conditions) {
   if (input.actor !== request.subject_ref) return refuse("unauthorized-actor");
   if (!input.decision) return refuse("missing-authority");
   if (input.decision.allowed !== true) return refuse("denied");
-  if (!isDeepStrictEqual(input.decision, allowed))
-    return refuse("invalid-decision");
+  if (!isDeepStrictEqual(input.decision, allowed)) return refuse("invalid-decision");
   if (!input.receiver) return refuse("missing-receiver");
   if (input.receiver !== scenario.receiver) return refuse("wrong-receiver");
   return null;
@@ -138,12 +137,7 @@ export function replay(input: Conditions, history: readonly unknown[]) {
   if (failure) return failure;
   const seen = new Map<string, Entry>();
   for (const row of history) {
-    if (
-      !row ||
-      typeof row !== "object" ||
-      !("id" in row) ||
-      typeof row.id !== "string"
-    )
+    if (!row || typeof row !== "object" || !("id" in row) || typeof row.id !== "string")
       return refuse("invalid-event");
     const prior = seen.get(row.id);
     if (prior) {
@@ -157,9 +151,7 @@ export function replay(input: Conditions, history: readonly unknown[]) {
   }
   if (seen.size !== expected.length) return refuse("incomplete");
   const events = Object.freeze([...seen.values()]);
-  const digest = createHash("sha256")
-    .update(JSON.stringify(events))
-    .digest("hex");
+  const digest = createHash("sha256").update(JSON.stringify(events)).digest("hex");
   return Object.freeze({
     ok: true,
     scenario,
