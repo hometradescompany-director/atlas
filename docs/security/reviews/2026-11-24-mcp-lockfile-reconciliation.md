@@ -4,6 +4,23 @@ Observed 24 November 2026 (Australia/Brisbane), starting at PR #241 head
 `efd9be215e651f964ef90de551870b86e258effd`. Canonical main observed at
 `c23d2e550388c5ecfc4240eb87fbce421d84f453`.
 
+## OAuth origin follow-up, 26 December 2026
+
+The PR now also pins the MCP OAuth resource to a configured HTTPS origin,
+disables forwarded-host trust, and tests metadata and authentication challenges
+against hostile headers. This expands the dependency-only scope described in
+the historical phases below; those phases and their green SHAs are not evidence
+for this later work.
+
+Deployments must supply `VITE_MCP_PUBLIC_ORIGIN` as their real canonical HTTPS
+origin at Vite build time, without a path. No production value or deployment
+has been verified here. Browser tests use an isolated example origin.
+
+The [full suite and production build](https://github.com/hometradescompany-director/atlas/actions/runs/51916572137)
+passed on merge head `263d087fa2122bf4745af267b333903404e6d38c`; this does
+not certify later review fixes. The browser check was still in progress when
+inspected. Fresh checks on any later head remain necessary.
+
 Status: **draft; stack merge hold remains**. Frozen-install success does not
 complete the OAuth origin, integrated application or dependency-audit gates.
 

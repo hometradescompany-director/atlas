@@ -38,6 +38,15 @@ export const SECRET_DESCRIPTORS: readonly SecretDescriptor[] = [
     rotatable: false,
   }),
   D({
+    id: "VITE_MCP_PUBLIC_ORIGIN",
+    class: "public_config",
+    purpose: "Canonical public HTTPS origin for MCP OAuth metadata and challenges.",
+    consumers: ["src/lib/mcp/index.ts"],
+    required: true,
+    configOnly: true,
+    rotatable: false,
+  }),
+  D({
     id: "SUPABASE_URL",
     class: "public_config",
     purpose: "Server-side backend endpoint.",
