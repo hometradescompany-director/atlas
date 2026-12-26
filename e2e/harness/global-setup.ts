@@ -26,6 +26,7 @@ export default async function setup(project: TestProject) {
   process.env["SUPABASE_PUBLISHABLE_KEY"] = "sb_publishable_e2e";
   process.env["VITE_SUPABASE_URL"] = supabase.url;
   process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] = "sb_publishable_e2e";
+  process.env["VITE_MCP_PUBLIC_ORIGIN"] = "https://atlas.example.test";
 
   let server: ChildProcess | undefined;
   if (!(await reachable(BASE_URL))) {
@@ -39,6 +40,20 @@ export default async function setup(project: TestProject) {
       throw new Error(`Dev server did not answer at ${BASE_URL} within 120s`);
     }
     await new Promise((r) => setTimeout(r, 1000));
+  }
+  try {
+    const response = await fetch(new URL("/.well-known/oauth-protected-resource", BASE_URL));
+    const metadata = await response.json();
+    if (!response.ok || metadata.resource !== "https://atlas.example.test/mcp") {
+      throw new Error("MCP metadata does not use the E2E fixture origin");
+    }
+  } catch (error) {
+    server?.kill();
+    await supabase.close();
+    throw new Error(
+      "E2E server must be started with VITE_MCP_PUBLIC_ORIGIN=https://atlas.example.test",
+      { cause: error },
+    );
   }
   return async () => {
     server?.kill();

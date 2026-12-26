@@ -23,6 +23,7 @@ jobs:
     env:
       TARGET_SHA: ${{ github.event.inputs.target_sha || '83bad363ca1f130083f8bc4cc92f09e4dffbefc3' }}
       NODE_OPTIONS: --max-old-space-size=4096
+      VITE_MCP_PUBLIC_ORIGIN: https://atlas.invalid
     steps:
       - uses: actions/checkout@v7
         with:

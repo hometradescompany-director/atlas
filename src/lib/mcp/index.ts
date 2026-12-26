@@ -1,4 +1,5 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
+import { canonicalMcpResource } from "./oauth-origin";
 import configureInvoiceRemindersTool from "./tools/configure-invoice-reminders";
 import createLeadTool from "./tools/create-lead";
 import generateInvoiceRemindersTool from "./tools/generate-invoice-reminders";
@@ -45,6 +46,7 @@ export default defineMcp({
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
+    resource: canonicalMcpResource(import.meta.env.VITE_MCP_PUBLIC_ORIGIN),
   }),
   tools: [
     listCustomersTool,
@@ -77,5 +79,4 @@ export default defineMcp({
     generateQuotePdfTool,
     generateInvoicePdfTool,
   ],
-
 });
