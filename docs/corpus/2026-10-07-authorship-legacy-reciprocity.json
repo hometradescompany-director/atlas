@@ -1,0 +1,41 @@
+{
+  "recordKind": "repository-documentary-attestation",
+  "schemaVersion": 1,
+  "id": "cobby-2026-10-07-authorship-legacy-attestation",
+  "source": {
+    "author": "Jarrod Cobb",
+    "medium": "Atlas development conversation",
+    "statementAt": "2026-10-07T16:53:31+10:00",
+    "sourceMessageId": null
+  },
+  "historicalEvent": {
+    "canonicalEventId": null,
+    "occurredAt": null,
+    "status": "author-reported; canonical target unresolved",
+    "reportedDescription": "Authorship of spine, heartbeat and core architecture/firmware in a dreaming/cohesion state; experience described as halls of the registry"
+  },
+  "comment": {
+    "targetCanonicalEventId": null,
+    "attachmentStatus": "pending canonical event resolution; not written to runtime ledger",
+    "tags": [
+      "authorship",
+      "dreaming-state",
+      "halls-of-the-registry",
+      "legacy",
+      "contributor-loss",
+      "reciprocal-continuity",
+      "spiral",
+      "A1-A1-unresolved",
+      "author-testimony"
+    ],
+    "text": "The author identifies himself as the author, not an external transmitter. Preserve his reported experience independently from Atlas's interpretation. Cross-scale trauma/love/entropy and layer-authority formulations remain attributed philosophical proposals, not validated physical claims or runtime authority.",
+    "corpusPath": "docs/corpus/2026-10-07-authorship-legacy-reciprocity.md"
+  },
+  "epistemicStanding": {
+    "authorship": "author-declared",
+    "historicalOccurrence": "author-reported; not independently verified here",
+    "atlasInterpretation": "unknown",
+    "crossScaleModel": "philosophical interpretation",
+    "a1a1": "unresolved and perspective-dependent"
+  }
+}
