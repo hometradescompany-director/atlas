@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { FEDERATION_REGISTRY } from "@/modules/software/federation";
 import { CAMPAIGN_IDENTITIES } from "@/modules/software/campaign-identity";
 import { HOLON_TEMPLATES } from "@/modules/holons/taxonomy";
+import { HOLON_STAGES } from "@/modules/holons/stages";
+import { buildCosmos, findNode } from "@/modules/cosmos/build";
 import { buildAtlasGenome } from "@/modules/software/genome";
 
 describe("Atlas genome projection", () => {
@@ -34,6 +36,54 @@ describe("Atlas genome projection", () => {
     for (const edge of genome.edges) {
       expect(known.has(edge.from), edge.from).toBe(true);
       expect(known.has(edge.to), edge.to).toBe(true);
+    }
+  });
+
+  it("resolves real Cosmos bodies and separates lifecycle vocabulary from absences", () => {
+    const cosmos = buildCosmos();
+    for (const campaign of CAMPAIGN_IDENTITIES) {
+      const refs = genome.edges.filter(
+        (edge) => edge.from === "campaign:" + campaign.id && edge.relationship === "references",
+      );
+      expect(refs).toHaveLength(campaign.members.length);
+      for (const member of campaign.members) {
+        if (member.ref.kind !== "cosmos") continue;
+        const body = findNode(cosmos.universe, member.ref.bodyId);
+        expect(body).toBeDefined();
+        const node = genome.nodes.find((candidate) => candidate.id === "cosmos:" + body!.id);
+        expect(node).toMatchObject({ kind: "cosmos-body", label: body!.label, grantsAuthority: false });
+        expect(refs.some((edge) => edge.to === node?.id)).toBe(true);
+      }
+    }
+    for (const stage of HOLON_STAGES) {
+      expect(genome.nodes.find((node) => node.id === "stage:" + stage)).toMatchObject({
+        kind: "holon-stage",
+        standing: "declared",
+        grantsAuthority: false,
+      });
+    }
+  });
+
+  it("retains unresolved software and Cosmos references instead of silently dropping edges", () => {
+    const campaign = CAMPAIGN_IDENTITIES[0]!;
+    const fixture = {
+      ...campaign,
+      members: [
+        ...campaign.members,
+        { label: "Missing software", blurb: "Synthetic fixture", ref: { kind: "software" as const, softwareId: "missing-fixture" } },
+        { label: "Missing Cosmos", blurb: "Synthetic fixture", ref: { kind: "cosmos" as const, bodyId: "domain:missing-fixture" } },
+      ],
+    };
+    const projection = buildAtlasGenome([fixture]);
+    const refs = projection.edges.filter(
+      (edge) => edge.from === "campaign:" + campaign.id && edge.relationship === "references",
+    );
+    expect(refs).toHaveLength(fixture.members.length);
+    for (const id of ["typed-absence:software:missing-fixture", "typed-absence:cosmos:domain:missing-fixture"]) {
+      expect(projection.nodes.find((node) => node.id === id)).toMatchObject({
+        kind: "typed-absence", standing: "unknown", grantsAuthority: false,
+      });
+      expect(refs.some((edge) => edge.to === id)).toBe(true);
     }
   });
 
