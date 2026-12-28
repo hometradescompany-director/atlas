@@ -1,6 +1,8 @@
 // Steward Research — public module surface.
 export * from "./types";
 export { RESEARCH_EVENT_NAMES } from "./registry";
+export { buildRealityLens, SCIENCE_EPISTEMIC_LEGEND } from "./reality-lens";
+export type { RealityLensInput, RealityLensSnapshot } from "./reality-lens";
 export {
   DIMENSION_KEYS, DIMENSION_LABELS, aggregateConfidence,
   normaliseDimensions, confidenceBand,

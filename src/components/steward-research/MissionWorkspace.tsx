@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { HtcCard, SectionHeader } from "@/components/htc";
 import { MissionViews } from "./MissionViews";
+import { RealityLens } from "./RealityLens";
 import { AnswerConsole } from "./AnswerConsole";
 
 import {
@@ -176,6 +177,16 @@ export function MissionWorkspace({ missionId }: { missionId: string }) {
           ))}
         </div>
       </HtcCard>
+
+      {/* Science Hub: derived epistemic standing over the same research record. */}
+      <RealityLens
+        claims={data.claims}
+        evidence={data.evidence}
+        sources={sources}
+        unknowns={data.unknowns}
+        models={data.models}
+        candidates={data.candidates}
+      />
 
       {/* Visual inspection: map, graph, timeline, evidence */}
       <MissionViews
