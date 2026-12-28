@@ -81,7 +81,7 @@ describe("Council/v0 — seats", () => {
   });
 
   it("keeps unbound seat names as typed absences rather than guessing a vendor", () => {
-    for (const id of ["sol", "astra", "sam", "luna", "terra", "victor"] as CouncilSeatId[]) {
+    for (const id of ["astra", "sam", "luna", "terra", "victor"] as CouncilSeatId[]) {
       const seat = getSeat(id)!;
       expect(seat.binding.provider.kind).toBe("unknown");
       expect(seat.binding.model.kind).toBe("unknown");
@@ -96,11 +96,17 @@ describe("Council/v0 — seats", () => {
     expect(resolveSeatStatus(getSeat("lovable")!, { LOVABLE_API_KEY: true }).state).toBe("declared");
   });
 
-  it("resolves the one evidenced transport from configuration presence only", () => {
+  it("resolves evidenced transports from configuration presence only", () => {
     expect(status("gemini", { LOVABLE_API_KEY: true }).state).toBe("connected");
-    const off = status("gemini", { LOVABLE_API_KEY: false });
-    expect(off.state).toBe("unavailable");
-    expect(off.blockers.join(" ")).toContain("LOVABLE_API_KEY");
+    expect(status("sol", { OPENAI_API_KEY: true }).state).toBe("connected");
+
+    const geminiOff = status("gemini", { LOVABLE_API_KEY: false });
+    expect(geminiOff.state).toBe("unavailable");
+    expect(geminiOff.blockers.join(" ")).toContain("LOVABLE_API_KEY");
+
+    const solOff = status("sol", { OPENAI_API_KEY: false });
+    expect(solOff.state).toBe("unavailable");
+    expect(solOff.blockers.join(" ")).toContain("OPENAI_API_KEY");
   });
 });
 
@@ -112,7 +118,7 @@ describe("Model Commons / Rivendell", () => {
   });
 
   it("keeps residence class separate from runtime connectivity", () => {
-    const snapshot = modelCommonsSnapshot({ LOVABLE_API_KEY: true });
+    const snapshot = modelCommonsSnapshot({ LOVABLE_API_KEY: true, OPENAI_API_KEY: true });
     const gemini = snapshot.find((x) => x.seatId === "gemini")!;
     const sol = snapshot.find((x) => x.seatId === "sol")!;
     const astra = snapshot.find((x) => x.seatId === "astra")!;
@@ -120,7 +126,11 @@ describe("Model Commons / Rivendell", () => {
 
     expect(gemini.residenceClass).toBe("council-tier");
     expect(gemini.state).toBe("connected");
-    for (const resident of [sol, astra, sam]) {
+    expect(sol.residenceClass).toBe("council-tier");
+    expect(sol.state).toBe("connected");
+    expect(sol.transportKnown).toBe(true);
+
+    for (const resident of [astra, sam]) {
       expect(resident.residenceClass).toBe("council-tier");
       expect(resident.state).toBe("declared");
       expect(resident.transportKnown).toBe(false);
@@ -144,6 +154,20 @@ describe("Model roads", () => {
     expect(gemini.adapter.id).toBe("adapter.lovable-ai-gateway.chat");
     expect(gemini.offering.providerModelId).toBe("google/gemini-3-flash-preview");
     expect(gemini.road.roadClass).toBe("gateway");
+  });
+
+  it("normalizes Sol through the official OpenAI Agents SDK without granting authority", () => {
+    const snapshot = modelRoadSnapshot();
+    const sol = snapshot.find((entry) => entry.road.seatId === "sol")!;
+    expect(sol.adapter.id).toBe("adapter.openai.agents-sdk");
+    expect(sol.adapter.requiredEnvNames).toEqual(["OPENAI_API_KEY"]);
+    expect(sol.offering.providerModelId).toBe("gpt-5.6-sol");
+    expect(sol.road.roadClass).toBe("direct");
+
+    const preview = previewModelRoad("road.sol.via-openai-agents-sdk")!;
+    expect(preview.executionOccurred).toBe(false);
+    expect(preview.authorityGranted).toBe(false);
+    expect(preview.runtimeHandoffAllowed).toBe(false);
   });
 
   it("allows offerings with no council seat at all", () => {

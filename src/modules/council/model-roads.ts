@@ -254,6 +254,19 @@ export const MODEL_PROVIDER_ADAPTERS: readonly ModelProviderAdapter[] = [
     ],
     notes: "Observed gateway transport. This is not the Lovable build agent itself.",
   },
+  {
+    id: "adapter.openai.agents-sdk",
+    providerId: "openai",
+    protocol: "sdk",
+    endpoint: "@openai/agents -> OpenAI Responses API",
+    requiredEnvNames: ["OPENAI_API_KEY"],
+    standing: "observed",
+    evidence: [
+      "src/modules/council/openai-agents.server.ts",
+      "docs/integration/openai-agents-sdk-council-2026-09-22.md",
+    ],
+    notes: "Official OpenAI Agents SDK transport; Council/v0 exposes no tools or handoffs through this adapter.",
+  },
 ];
 
 export const MODEL_OFFERINGS: readonly ModelOffering[] = [
@@ -266,6 +279,19 @@ export const MODEL_OFFERINGS: readonly ModelOffering[] = [
     standing: "observed",
     evidence: ["src/modules/council/seats.ts", "src/routes/api/chat.ts"],
     notes: "Only the evidenced Council capability is declared here; additional model capabilities are not inferred.",
+  },
+  {
+    id: "offering.openai.gpt-5.6-sol.via-agents-sdk",
+    adapterId: "adapter.openai.agents-sdk",
+    providerModelId: "gpt-5.6-sol",
+    kind: "foundation-model",
+    capabilities: ["respond_text"],
+    standing: "observed",
+    evidence: [
+      "src/modules/council/openai-agents.server.ts",
+      "src/modules/council/seats.ts",
+    ],
+    notes: "Council/v0 intentionally binds only advisory text response; Agents SDK tool and handoff capabilities remain withheld here.",
   },
 ];
 
@@ -280,6 +306,21 @@ export const MODEL_ROADS: readonly ModelRoad[] = [
     standing: "observed",
     evidence: ["src/modules/council/council.server.ts", "src/modules/council/seats.ts"],
     notes: "Existing Council/v0 path, represented here as the first normalized road record.",
+  },
+  {
+    id: "road.sol.via-openai-agents-sdk",
+    offeringId: "offering.openai.gpt-5.6-sol.via-agents-sdk",
+    seatId: "sol",
+    roadClass: "direct",
+    ingress: "natural-language",
+    egress: "natural-language",
+    standing: "observed",
+    evidence: [
+      "src/modules/council/openai-agents.server.ts",
+      "src/modules/council/council.server.ts",
+      "src/modules/council/seats.ts",
+    ],
+    notes: "Direct advisory road through the official OpenAI Agents SDK. No Council tools, handoffs or action authority.",
   },
 ];
 
