@@ -30,14 +30,19 @@ describe("Software Hub core constellation", () => {
     ).toBe("reconciled");
   });
 
-  it("reconciles every currently observed repository embodiment", () => {
-    const repositoryIds = CORE_REPOSITORY_OBSERVATIONS.map((item) => item.softwareId);
-    for (const softwareId of repositoryIds) {
-      expect(
-        CORE_CONSTELLATION.find((star) => star.softwareId === softwareId)?.standing,
-        softwareId,
-      ).toBe("reconciled");
+  it("reconciles observed repositories when federation identity exists", () => {
+    const unresolved = new Set(["cropzero"]);
+    for (const { softwareId } of CORE_REPOSITORY_OBSERVATIONS) {
+      const standing = CORE_CONSTELLATION.find((star) => star.softwareId === softwareId)?.standing;
+      expect(standing, softwareId).toBe(unresolved.has(softwareId) ? "repository_only" : "reconciled");
     }
+  });
+
+  it("keeps CropZero repository custody visible without inventing a federation declaration", () => {
+    const cropzero = CORE_CONSTELLATION.find((star) => star.softwareId === "cropzero");
+    expect(cropzero?.repositoryFullName).toBe("hometradescompany-director/CropZero");
+    expect(cropzero?.standing).toBe("repository_only");
+    expect(cropzero?.absences).toContain("federation declaration: not-yet-declared");
   });
 
   it("keeps declared identities visible when no repository is observed", () => {
