@@ -72,6 +72,14 @@ export const ONTOLOGY_ROLES: OntologyRoleDefinition[] = [
   },
 ];
 
+export const NO_KING_STATE_INVARIANTS = [
+  "Temporal or causal precedence never implies rank, worth, authority, ownership, or moral priority.",
+  "Creating, founding, funding, hosting, teaching, or sacrificing for an identity may establish provenance, responsibility, or contribution; none alone establishes sovereignty.",
+  "Legal entitlement defines a boundary; compliance with the minimum does not by itself prove sufficient stewardship, reciprocity, or care.",
+  "Upstream contribution may be recognised through attribution or voluntary reciprocity without converting provenance into legal ownership.",
+  "No identity may convert its perspective, contribution, suffering, visibility, or causal position into absolute moral priority.",
+] as const;
+
 export const ONTOLOGY_INVARIANTS: string[] = [
   "identity != parentage != stewardship != legal ownership.",
   "A parent is provenance. A steward is responsibility.",
@@ -79,6 +87,7 @@ export const ONTOLOGY_INVARIANTS: string[] = [
   "Founding or creating an entity establishes a provenance relationship, not ownership of that entity's identity.",
   "No relationship type may be inferred from another; each must be declared with its own provenance.",
   "Legal ownership of assets is preserved separately and is neither disputed nor replaced by this model.",
+  ...NO_KING_STATE_INVARIANTS,
 ];
 
 export const ONTOLOGY_LIMITS: string[] = [
