@@ -60,6 +60,39 @@ export interface EvidenceAssessment {
   reason: string;
 }
 
+/**
+ * Interpretation standing for language that may describe literal intent,
+ * figurative loss, or unresolved ambiguity. This is an epistemic boundary,
+ * not a safety/action policy.
+ */
+export type IntentInterpretationStanding =
+  | "literal_intent"
+  | "figurative_expression"
+  | "clarified_nonliteral"
+  | "ambiguous";
+
+export interface IntentInterpretationInput {
+  /** Explicit literal statement of intended real-world action. */
+  explicitLiteralIntent?: boolean;
+  /** Concrete real-world plan, method, or immediate step is present. */
+  explicitPlanOrAction?: boolean;
+  /** Surrounding language establishes a figurative target such as a dream, project, role, or idea. */
+  figurativeContext?: boolean;
+  /** The speaker later explicitly corrected the earlier interpretation as nonliteral. */
+  speakerClarifiedNonliteral?: boolean;
+  /** Newer evidence independently re-establishes literal intent after a correction. */
+  laterLiteralEvidence?: boolean;
+}
+
+export interface IntentInterpretationAssessment {
+  standing: IntentInterpretationStanding;
+  /** True only when literal intent is actually established by the supplied evidence. */
+  mayTreatAsLiteralIntent: boolean;
+  /** True when the meaning remains unresolved rather than safely inferable. */
+  requiresClarification: boolean;
+  reason: string;
+}
+
 /** §5 — incongruence signals. Raise inquiry priority only, never guilt. */
 export type IncongruenceSignal =
   | "narrow_denial"
