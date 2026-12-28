@@ -75,3 +75,30 @@ expected to go. As above, so below.
 ## Historical name clarification
 
 The earlier label **Heartbeat V4** is a structural mnemonic for the four-chamber recognition pattern through which a generated pulse was identified as a heartbeat. It is not semantic versioning, must not be normalised to `v4.0`, and must not be auto-incremented. The executable successor is the universal heartbeat liveness ladder defined in this article. See `mem://doctrine/heartbeat-v4`.
+
+## Causal motion geometry
+
+Recursive auditability also governs recurrence through time. The event spine remains the only history; causal motion is a read-only projection over that history, never a second store.
+
+```text
+loop -> chain -> swirl -> swell -> twell
+```
+
+- **Loop** — an observed recurrence of the same declared event signature. Recurrence alone is sequence, not causality.
+- **Chain** — the loop unrolled through remembered event history. A later return is a new state visit, never the original state silently reused.
+- **Swirl** — the chain with recurrence depth retained. Every turn carries the path that produced it.
+- **Swell** — a swirl or chain whose radius changes according to an explicit observed or declared numeric metric. Growth or contraction does not explain its own cause.
+- **Twell** — two or more independently auditable strands braided only through explicit, evidenced junctions. Temporal proximity is insufficient.
+
+This geometry applies unchanged at every auditable level: event, entity, registry, module, console, domain, steward and Atlas. Level changes scale and emphasis, not the evidentiary rules.
+
+### Causal-motion invariants
+
+1. **Memory converts recurrence into progression.** A repeated signature may close visually, but its later visit is represented as a later turn in the chain.
+2. **Sequence never upgrades itself into causality.** Derived loop, chain, swirl and swell projections carry `sequence_only` standing until separate evidence supports a causal relation.
+3. **No metric, no swell.** Atlas must not invent expansion, contraction, salience or gain from geometry alone.
+4. **No junction evidence, no twell.** Independent strands remain independent unless the junction identifies both events, the relationship and an evidence reference.
+5. **No second truth store.** Causal motion derives from existing audit events and relationships. It owns no registry, table, event family or parallel timeline.
+6. **Typed absence survives geometry.** If the source event timeline is unavailable, causal motion is unobserved with the source absence kind preserved.
+
+Implementation: `src/modules/auditability/lib/causal-motion.ts` with invariants in `src/modules/auditability/__tests__/causal-motion.test.ts`.
