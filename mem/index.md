@@ -109,6 +109,8 @@ Console layer (Domain → Console → Module → Entity). "Console" not "Workspa
 
 ## Post-baseline changes and directives
 
+- [Cosmos / Swarm topology + provenance checkpoint (2026-09-20)](mem://changes/COSMOS-SWARM-TOPOLOGY-PROVENANCE-2026-09-20) — preserves the star-map causal loop, Swarm evidence snapshots, OpenAI evidence-routing receipts, bounded-client rendering invariant, local scene-window implementation, and explicit unclosed remote-spatial-source edge without rewriting earlier observations.
+
 - [PR6 post-baseline hardening record](mem://changes/PR6-post-baseline-hardening-2026-08-18) — closes the four late PR5 P2 findings without promoting doctrine or changing the release boundary.
 - [Post-PR5 Google Cloud seed incubation directive](mem://changes/post-pr5-google-cloud-seed-incubation-2026-08-18) — accepted direction for a bounded, falsification-oriented research sprint; execution and spend remain gated.
 - [Stewarded Contribution and Retained Livelihood (C19)](mem://doctrine/stewarded-contribution) — approved Policy-layer boundary for contributing designated learning without implied ownership, assignment or unrelated commercial rights; authority begins on human merge.
