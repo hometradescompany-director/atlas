@@ -30,6 +30,20 @@ export interface ApprovalBoundaryDecision {
   refusals: readonly ApprovalBoundaryRefusal[];
 }
 
+export type PermissionExecutionBlockCode = "permission-denied" | "approval-required";
+
+export interface PermissionExecutionStanding {
+  allowed: boolean;
+  requires_approval: boolean;
+  reason: string;
+}
+
+export interface PermissionExecutionDecision {
+  allowed: boolean;
+  block: PermissionExecutionBlockCode | null;
+  reason: string;
+}
+
 interface PendingDecisionQuery {
   eq(column: string, value: string): PendingDecisionQuery;
   select(columns?: string): PendingDecisionQuery;
@@ -118,3 +132,42 @@ export async function updatePendingApprovalDecision(
     );
   return data;
 }
+
+/**
+ * Evaluate permission-lookup standing as an advisory preflight only.
+ *
+ * This helper is not an enforcement path: existing can() and
+ * requirePermission() do not invoke it. It receives no approval receipt or
+ * approval-state input and cannot recognise a granted approval. A conditional
+ * lookup remains blocked here; callers must use the separate business-scoped
+ * approval path and its independent execution checks. A positive result here
+ * alone is not sufficient evidence that a specific action is authorised.
+ * Ported from draft #69 through #333.
+ */
+export function evaluatePermissionExecution(
+  standing: PermissionExecutionStanding,
+): PermissionExecutionDecision {
+  if (!standing.allowed) {
+    return {
+      allowed: false,
+      block: "permission-denied",
+      reason: standing.reason || "Permission denied.",
+    };
+  }
+  if (standing.requires_approval) {
+    return {
+      allowed: false,
+      block: "approval-required",
+      reason: "Permission is conditional: an independent approval is required before execution.",
+    };
+  }
+  return { allowed: true, block: null, reason: standing.reason };
+}
+
+export const APPROVAL_CONTROL_PLANE_INVARIANTS: readonly string[] = [
+  "Content is not authorization: a plan, payload, proposal or approval request is data until an authorised actor decides.",
+  "A requester cannot satisfy the approval gate on their own request.",
+  "Approval authority is re-resolved at decision time; stale or ambient authority is not inherited from the request.",
+  "A decided request is single-use and cannot be replayed into a second decision.",
+  "A permission that requires approval is not execution authority; this advisory helper does not enforce the existing permission paths or recognise an approved request.",
+];
