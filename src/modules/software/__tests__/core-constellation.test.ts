@@ -61,6 +61,18 @@ describe("Software Hub core constellation", () => {
     ]);
   });
 
+  it("distinguishes the current World Weaver app source from the retained Media Forge lineage", () => {
+    const worldWeaver = CORE_CONSTELLATION.find((star) => star.softwareId === "world-weaver");
+    expect(worldWeaver?.repositoryFullName).toBe("hometradescompany-director/neural-forge-scape");
+    expect(worldWeaver?.previousRepositoryFullNames).toContain("hometradescompany-director/media-forge");
+    expect(CORE_CONSTELLATION.filter((star) => star.softwareId === "world-weaver")).toHaveLength(1);
+    expect(findCoreStars("neural-forge-scape").map((star) => star.softwareId)).toEqual(["world-weaver"]);
+    expect(findCoreStars("media-forge").map((star) => star.softwareId)).toContain("world-weaver");
+    expect(worldWeaver?.edgeState).toBe("declared");
+    expect(worldWeaver?.releaseStatus).toBe("unknown");
+    expect(worldWeaver?.evidence.some((entry) => entry.includes("2026-09-19") && entry.includes("media-forge"))).toBe(true);
+  });
+
   it("reports the unresolved circumference from the same projection", () => {
     const summary = coreConstellationSummary(buildCoreConstellation());
     expect(summary.total).toBe(CORE_CONSTELLATION.length);
