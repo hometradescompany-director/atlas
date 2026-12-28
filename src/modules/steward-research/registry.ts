@@ -2,6 +2,7 @@
 // Mirrors the pattern in src/modules/steward/lib/registry.ts.
 
 export const RESEARCH_EVENT_NAMES: ReadonlyArray<string> = [
+  "research.seed.submitted",
   "research.mission.created",
   "research.boundary.proposed",
   "research.boundary.approved",

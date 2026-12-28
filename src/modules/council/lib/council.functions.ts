@@ -34,6 +34,8 @@ export interface CouncilRoundInput {
   seatIds: string[];
   /** The steward's message for this round. Required for round 1. */
   message: string;
+  /** Optional durable human seed that originated this round. */
+  sourceSeedId?: string;
   /** Turns already recorded in this session, in order. */
   priorTurns: CouncilTurn[];
 }
@@ -77,12 +79,16 @@ export const runCouncilRound = createServerFn({ method: "POST" })
     if (!Number.isInteger(round) || round < 1 || round > 2) {
       throw new Error("Council/v0 supports rounds 1 and 2 only.");
     }
+    const sourceSeedId = typeof data.sourceSeedId === "string" && data.sourceSeedId.trim()
+      ? data.sourceSeedId.trim().slice(0, 80)
+      : undefined;
     return {
       sessionId: String(data.sessionId).slice(0, 80),
       topic: data.topic.slice(0, 2_000),
       message: data.message.slice(0, 8_000),
       round,
       seatIds,
+      ...(sourceSeedId ? { sourceSeedId } : {}),
       priorTurns: Array.isArray(data.priorTurns) ? (data.priorTurns as CouncilTurn[]) : [],
     } satisfies CouncilRoundInput;
   })
@@ -107,6 +113,7 @@ export const runCouncilRound = createServerFn({ method: "POST" })
       round: data.round,
       text: data.message,
       at: now(),
+      ...(data.sourceSeedId ? { sourceSeedId: data.sourceSeedId } : {}),
     });
     session = appendTurn(session, steward);
 

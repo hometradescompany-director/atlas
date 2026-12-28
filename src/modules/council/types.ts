@@ -106,6 +106,8 @@ export interface CouncilTurn {
   /** `null` for the steward's own turns. */
   seatId: CouncilSeatId | null;
   parentTurnId: string | null;
+  /** Durable human seed identity that originated this turn, when present. */
+  sourceSeedId?: string;
   at: string;
   text: string;
   outcome: TurnOutcome;

@@ -18,6 +18,7 @@ import {
   type CouncilTurn,
   type SeatStatus,
 } from "@/modules/council";
+import { submitHumanSeed } from "@/modules/steward-research";
 
 export const Route = createFileRoute("/_app/more/council")({
   head: () => ({
@@ -59,6 +60,7 @@ function CouncilPage() {
   const [chosen, setChosen] = useState<Set<CouncilSeatId>>(new Set());
   const [turns, setTurns] = useState<CouncilTurn[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [seedId, setSeedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,6 +81,25 @@ function CouncilPage() {
       return next;
     });
 
+  const dropSeed = useCallback(async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await submitHumanSeed({
+        data: {
+          title: topic.trim() || undefined,
+          text: message,
+          tags: ["council", "human-seed"],
+        },
+      });
+      setSeedId(result.seed.id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The seed could not be recorded.");
+    } finally {
+      setBusy(false);
+    }
+  }, [message, topic]);
+
   const send = useCallback(
     async (round: number) => {
       setBusy(true);
@@ -92,6 +113,7 @@ function CouncilPage() {
             round,
             seatIds: [...chosen],
             message: round === 1 ? message : "Respond to the transcript above. Add, disagree, or say nothing new.",
+            ...(round === 1 && seedId ? { sourceSeedId: seedId } : {}),
             priorTurns: round === 1 ? [] : turns,
           },
         });
@@ -105,7 +127,7 @@ function CouncilPage() {
         setBusy(false);
       }
     },
-    [chosen, message, sessionId, topic, turns],
+    [chosen, message, seedId, sessionId, topic, turns],
   );
 
   const connected = statuses.filter((s) => s.state === "connected").length;
@@ -118,10 +140,7 @@ function CouncilPage() {
       />
 
       <HtcCard>
-        <SectionHeader
-          eyebrow={`${connected} of ${statuses.length} seats live`}
-          title="Seats"
-        />
+        <SectionHeader eyebrow={`${connected} of ${statuses.length} seats live`} title="Seats" />
         <div className="grid gap-2 sm:grid-cols-2">
           {statuses.map((s) => {
             const on = chosen.has(s.seat.id);
@@ -147,27 +166,34 @@ function CouncilPage() {
       </HtcCard>
 
       <HtcCard>
-        <SectionHeader eyebrow="New session" title="Put a question to the council" />
+        <SectionHeader eyebrow="Human ingress" title="Drop a seed or convene the council" />
         <div className="space-y-3">
           <Input placeholder="Topic" value={topic} onChange={(e) => setTopic(e.target.value)} />
           <Textarea
-            placeholder="Your message to the council"
+            placeholder="Observation, friction, proposal, question or unfinished thought"
             rows={4}
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => {
+              setMessage(e.target.value);
+              setSeedId(null);
+            }}
           />
           <div className="flex flex-wrap gap-2">
+            <Button variant="outline" disabled={busy || message.trim().length === 0} onClick={() => void dropSeed()}>
+              {busy ? "Recording…" : "Drop seed"}
+            </Button>
             <Button disabled={busy || chosen.size === 0 || message.trim().length === 0} onClick={() => void send(1)}>
               {busy ? "Convening…" : "Send to council"}
             </Button>
-            <Button
-              variant="outline"
-              disabled={busy || !sessionId || turns.length === 0}
-              onClick={() => void send(2)}
-            >
+            <Button variant="outline" disabled={busy || !sessionId || turns.length === 0} onClick={() => void send(2)}>
               Second round
             </Button>
           </div>
+          {seedId && (
+            <p className="text-xs text-muted-foreground">
+              Seed recorded as <span className="font-mono">{seedId}</span>. Recording grants no authority or promotion.
+            </p>
+          )}
           {error && <p className="text-xs text-destructive">{error}</p>}
         </div>
       </HtcCard>
@@ -186,6 +212,11 @@ function CouncilPage() {
                   {t.role === "seat" && <StateTag state={t.bindingAtTime} />}
                 </div>
                 <p className="mt-1.5 whitespace-pre-wrap text-sm">{t.text || "— no reply —"}</p>
+                {t.role === "steward" && t.sourceSeedId && (
+                  <p className="mt-2 text-[11px] text-muted-foreground">
+                    source seed · <span className="font-mono">{t.sourceSeedId}</span>
+                  </p>
+                )}
                 {t.role === "seat" && (
                   <p className="mt-2 text-[11px] text-muted-foreground">
                     {t.outcome} ·{" "}

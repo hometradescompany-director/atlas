@@ -1,5 +1,6 @@
 // Steward Research — public module surface.
 export * from "./types";
+export * from "./seed-ingress";
 export { RESEARCH_EVENT_NAMES } from "./registry";
 export {
   DIMENSION_KEYS, DIMENSION_LABELS, aggregateConfidence,
@@ -10,6 +11,7 @@ export {
   listMissions, getMissionWorkspace, createMission,
   proposeBoundary, reviewBoundary, setRunStage, setRunPaused,
 } from "./lib/missions.functions";
+export { submitHumanSeed } from "./lib/seed-ingress.functions";
 export {
   assertRunActive, isProhibitedPromotion, normaliseAlias, resolveIdentity,
   PROHIBITED_PROMOTION_TYPES,
