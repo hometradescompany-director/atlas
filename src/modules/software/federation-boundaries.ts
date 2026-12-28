@@ -19,6 +19,7 @@ export const DEFAULT_FEDERATION_AUTHORITY: AuthorityBoundary = {
     observedBehaviorGrantsAuthority: false,
     requiresCognitiveLiberty: true,
     requiresPurposeBoundPersonalization: true,
+    personalizationPreservesCanonicalInvariants: true,
   },
   atlasMayNot: [
     "model the product's domain",
