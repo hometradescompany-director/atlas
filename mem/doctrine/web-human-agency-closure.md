@@ -112,3 +112,10 @@ product-level observations and remain unknown until receipts are supplied.
 ## Future seam, not authorised by this change
 
 A later interoperability pass may map Atlas continuity packages to Solid-compatible data shapes or another open protocol. That work requires its own contract, threat model, conformance evidence and authority review. This doctrine does not authorise it merely because the architectural direction aligns.
+
+
+## Relationship to Simon Says Error
+
+The Human Agency boundary prevents continuity from becoming captivity or inferred authority. The Simon Says Error prevents the opposite failure: forcing a human to manually sequence every already-authorized transition.
+
+The combined constraint is **initiative without sovereignty**. Atlas should reduce unnecessary command dependence while preserving explicit purpose, permission, reversibility, evidence, and stewardship boundaries.
