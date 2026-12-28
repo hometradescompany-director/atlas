@@ -682,7 +682,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
   },
   {
     contract: PRODUCT_FEDERATION_CONTRACT,
-    softwareId: "jarrod-cobb-typescript-library",
+    softwareId: "atlas-pattern-library",
     // Manifest-derived canonical display title; predecessor name is retained
     // as a lineage alias in src/modules/software/library-presentation.ts.
     displayName: LIBRARY_MANIFEST_IDENTITY.canonicalDisplayTitle,
@@ -704,7 +704,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     atlasMount: {
       state: "implemented",
       entry: k("/more/software/library", src("src/routes/_app.more.software.library.tsx")),
-      contract: k("JarrodCobbTypeScriptLibrary/v0", src("src/modules/software/library.ts")),
+      contract: k("AtlasPatternLibrary/v1", src("src/modules/software/library.ts")),
       evidence: [
         { source: "src/modules/software/library.ts", kind: "code" },
         { source: "src/modules/software/__tests__/library.test.ts", kind: "test" },
@@ -729,7 +729,7 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     },
     eventHandoff: { contracts: [], direction: "none", idempotency: u("never-existed") },
     health: k("v0 registry validates with zero invariant violations under test.", src("src/modules/software/__tests__/library.test.ts")),
-    compatibility: k("JarrodCobbTypeScriptLibrary/v0", decl("src/modules/software/library.ts")),
+    compatibility: k("AtlasPatternLibrary/v1", decl("src/modules/software/library.ts")),
     releaseStatus: "internal",
     lineage: [],
     uncertainty: [

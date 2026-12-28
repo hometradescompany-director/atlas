@@ -1,4 +1,4 @@
-// The Jarrod Cobb TypeScript Library — v0 registry invariants.
+// Atlas Pattern Library — enterprise registry invariants.
 import { describe, expect, it } from "vitest";
 import {
   EVIDENCE_PROJECTIONS,
@@ -27,7 +27,7 @@ describe("library registry invariants", () => {
   });
 
   it("keeps the canonical programme name and treats alternatives as unsettled vocabulary", () => {
-    expect(LIBRARY_IDENTITY.canonicalName).toBe("The Jarrod Cobb TypeScript Library");
+    expect(LIBRARY_IDENTITY.canonicalName).toBe("Atlas Pattern Library");
     for (const alias of LIBRARY_IDENTITY.aliases) {
       expect(alias.standing).toBe("unsettled_research_vocabulary");
       expect(alias.term).not.toBe(LIBRARY_IDENTITY.canonicalName);
@@ -115,7 +115,7 @@ describe("publication semantics", () => {
             ...LIBRARY_PUBLICATION,
             publicArtifact: {
               kind: "known",
-              value: "npm:@jarrod/library",
+              value: "npm:@endless-technologies/pattern-library",
               provenance: { source: "invented", confidence: "declared" },
             },
           },
@@ -181,7 +181,7 @@ describe("bidirectional traceability", () => {
 
 describe("federation registration", () => {
   it("registers the library as a research programme without fabricating a project or repo", () => {
-    const d = getFederationDeclaration("jarrod-cobb-typescript-library")!;
+    const d = getFederationDeclaration("atlas-pattern-library")!;
     expect(d).toBeDefined();
     expect(d.classification).toBe("research_programme");
     expect(d.embodimentState).toBe("nested_only");
