@@ -80,3 +80,25 @@ Receipts are inspectable at `/atlas/holons` → "Saint Nick receipts": a read-on
 demonstration audit lens (no receipt store is persisted) tracing routing,
 provenance, withholding reasons and chimney outcomes per recipient, and restating
 that delivery is not activation.
+
+## Amendment — high-consequence knowledge withholding (2026-09-21)
+
+Distribution is not entitlement. Recipient-appropriate packaging includes the
+valid outcomes **abstract**, **segment**, **defer**, and **withhold entirely**.
+
+When an accepted development contains operational detail that would materially
+increase a recipient's ability to cause severe or irreversible harm, Saint Nick
+must not deliver that operational portion unless the recipient's authority,
+governance, containment and purpose are independently established for that
+consequence tier.
+
+The manifest still records that something was withheld, its epistemic standing,
+the governing doctrine and the reason class. It does **not** copy the hazardous
+operational detail into the manifest merely to prove that withholding occurred.
+Safe summaries, provenance, questions, non-operational findings and review
+requirements may travel when they do not recreate the withheld capability.
+
+This is the distribution-side expression of C16's rule that capability must not
+outrun stewardship and C18's capability-transition gate. Delivery remains a
+stewarded act; no recipient, identity, prestige or prior access creates an
+automatic right to the dangerous payload.
