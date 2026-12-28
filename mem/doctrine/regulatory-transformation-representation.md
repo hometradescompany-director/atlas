@@ -46,6 +46,29 @@ requirement.
 - **Model quality limits progress.** Resources amplify an existing explanatory
   model and cannot compensate for defects in it. When progress stalls, improve
   understanding before increasing resources.
+- **Progress is relational, not intrinsic.** A state is not "progress" by itself.
+  An improvement claim exists only relative to a preserved prior state or an
+  explicit counterfactual, on named dimensions, under stated evidence. Atlas
+  should therefore retain the comparison boundary rather than merely storing the
+  later state.
+- **A repaired failure becomes information, not virtue.** Preserving the state
+  that was repaired is necessary to explain the transition and learn from it; that
+  preservation does not make the failure desirable, necessary, justified, or
+  "good."
+- **Local improvement is not universal improvement.** A transition may improve
+  one measured dimension while degrading another. "Better" must remain scoped to
+  the dimensions actually compared, rather than silently becoming a total
+  judgement about the state.
+- **Baselines must survive success.** Once a later state exists, the earlier
+  baseline must not be rewritten to make the path look inevitable. The explanatory
+  unit is the relation:
+  `baseline/counterfactual → transition → resulting state`, with provenance for
+  each side and for the comparison claim itself.
+
+This clarification extends the existing event-history and auditability model; it
+does not create a Progress Registry, a score, or a new truth owner. A future
+promotion would need to show that the comparison semantics are irreducible rather
+than already fully owned by Events + Relationships + Evidence.
 
 Direct tie to C4 (Threshold Observer) and C3 (trust-as-measured): both are
 regulator-observation mechanisms, not output-observation mechanisms.
