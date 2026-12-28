@@ -74,6 +74,9 @@ export const ONTOLOGY_ROLES: OntologyRoleDefinition[] = [
 
 export const ONTOLOGY_INVARIANTS: string[] = [
   "identity != parentage != stewardship != legal ownership.",
+  "Causal participation is not a permanent hierarchy: human, organisational, software and model-backed identities may occupy the same causal modelling layer while retaining different legal, biological, operational and social properties.",
+  "Event-scoped roles such as director, agent, operator, worker, reviewer, host or beneficiary do not redefine the underlying identity or create a permanent causal king state.",
+  "Causal contribution, authority, ownership, responsibility and compensation are independent relationship dimensions and must not be silently inferred from one another.",
   "A parent is provenance. A steward is responsibility.",
   "Neither relationship, by itself, grants ownership of another identity.",
   "Founding or creating an entity establishes a provenance relationship, not ownership of that entity's identity.",
