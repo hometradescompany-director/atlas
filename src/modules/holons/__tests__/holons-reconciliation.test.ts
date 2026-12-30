@@ -47,8 +47,16 @@ describe("founding wisdom cohort", () => {
     expect(FOUNDING_WISDOM_COHORT).toHaveLength(10);
     expect(FOUNDING_WISDOM_COHORT.every((t) => t.sector === "civilisational-memory")).toBe(true);
     expect(FOUNDING_WISDOM_COHORT.map((t) => t.displayName)).toEqual([
-      "Socrates", "Plato", "Diogenes", "Aristotle", "Chrysippus",
-      "Seneca", "Hypatia", "Vitruvius", "The Oracle", "Mnemosyne",
+      "Socrates",
+      "Plato",
+      "Diogenes",
+      "Aristotle",
+      "Chrysippus",
+      "Seneca",
+      "Hypatia",
+      "Vitruvius",
+      "The Oracle",
+      "Mnemosyne",
     ]);
   });
 
@@ -94,16 +102,24 @@ describe("constitutional stage boundary", () => {
   it("requires a complete authority envelope before delegation", () => {
     expect(validateAuthorityEnvelope(null).valid).toBe(false);
     expect(validateAuthorityEnvelope({ purpose: "x", scope: [] }).missing).toContain("scope");
+    const envelope = {
+      purpose: "quote review",
+      scope: ["quotes:read"],
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      reversibility: "revoke delegation",
+      auditTrail: "system_events",
+      humanEscalation: "steward",
+    };
+    expect(validateAuthorityEnvelope(envelope).valid).toBe(true);
     expect(
       validateAuthorityEnvelope({
-        purpose: "quote review",
-        scope: ["quotes:read"],
-        expiresAt: "2026-09-01T00:00:00Z",
-        reversibility: "revoke delegation",
-        auditTrail: "system_events",
-        humanEscalation: "steward",
-      }).valid,
-    ).toBe(true);
+        ...envelope,
+        scope: ["quotes:read", ""],
+        expiresAt: new Date(0).toISOString(),
+        auditTrail: " ",
+        humanEscalation: " ",
+      }).missing,
+    ).toEqual(["scope", "expiresAt", "auditTrail", "humanEscalation"]);
   });
 
   it("records known absences rather than leaving them silent", () => {

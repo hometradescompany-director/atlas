@@ -19,7 +19,11 @@ const DEVICES = "devices";
 
 function idb(): IDBFactory {
   const factory = (globalThis as { indexedDB?: IDBFactory }).indexedDB;
-  if (!factory) throw new WitnessError("STORE_FAILURE", "This runtime has no IndexedDB; use the in-memory store instead.");
+  if (!factory)
+    throw new WitnessError(
+      "STORE_FAILURE",
+      "This runtime has no IndexedDB; use the in-memory store instead.",
+    );
   return factory;
 }
 
@@ -28,24 +32,43 @@ function open(): Promise<IDBDatabase> {
     const request = idb().open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
-      if (!db.objectStoreNames.contains(ENTRIES)) db.createObjectStore(ENTRIES, { keyPath: "entryId" });
-      if (!db.objectStoreNames.contains(BLOBS)) db.createObjectStore(BLOBS, { keyPath: "artifactId" });
-      if (!db.objectStoreNames.contains(DEVICES)) db.createObjectStore(DEVICES, { keyPath: "deviceId" });
+      if (!db.objectStoreNames.contains(ENTRIES))
+        db.createObjectStore(ENTRIES, { keyPath: "entryId" });
+      if (!db.objectStoreNames.contains(BLOBS))
+        db.createObjectStore(BLOBS, { keyPath: "artifactId" });
+      if (!db.objectStoreNames.contains(DEVICES))
+        db.createObjectStore(DEVICES, { keyPath: "deviceId" });
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(new WitnessError("STORE_FAILURE", String(request.error?.message ?? "IndexedDB open failed")));
+    request.onerror = () =>
+      reject(
+        new WitnessError(
+          "STORE_FAILURE",
+          String(request.error?.message ?? "IndexedDB open failed"),
+        ),
+      );
   });
 }
 
 function run<T>(store: IDBObjectStore, request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(new WitnessError("STORE_FAILURE", String(request.error?.message ?? "IndexedDB write failed")));
+    request.onerror = () =>
+      reject(
+        new WitnessError(
+          "STORE_FAILURE",
+          String(request.error?.message ?? "IndexedDB write failed"),
+        ),
+      );
     void store;
   });
 }
 
-async function tx<T>(name: string, mode: IDBTransactionMode, fn: (store: IDBObjectStore) => Promise<T>): Promise<T> {
+async function tx<T>(
+  name: string,
+  mode: IDBTransactionMode,
+  fn: (store: IDBObjectStore) => Promise<T>,
+): Promise<T> {
   const db = await open();
   try {
     const transaction = db.transaction(name, mode);
@@ -59,11 +82,57 @@ export class IndexedDbStore implements WitnessStore {
   readonly name = "indexeddb";
 
   async appendEntry(entry: LedgerEntry): Promise<void> {
-    await tx(ENTRIES, "readwrite", (store) => run(store, store.add(entry)));
+    // Sealing reads the head before signing. Another tab may have committed since then.
+    // Compare and append in one serialized transaction, and wait for commit, not request success.
+    await tx(
+      ENTRIES,
+      "readwrite",
+      (store) =>
+        new Promise<void>((resolve, reject) => {
+          const transaction = store.transaction;
+          transaction.oncomplete = () => resolve();
+          transaction.onabort = () =>
+            reject(
+              new WitnessError(
+                "STORE_FAILURE",
+                transaction.error?.message ?? "Witness append aborted",
+              ),
+            );
+          const read = store.getAll();
+          read.onsuccess = () => {
+            const rows: LedgerEntry[] = read.result;
+            const matches =
+              entry.sequence === rows.length &&
+              (rows.length === 0
+                ? entry.previousEntryHash === null
+                : rows.some(
+                    (row) =>
+                      row.sequence === entry.sequence - 1 &&
+                      row.entryHash === entry.previousEntryHash,
+                  ));
+            if (!matches) {
+              reject(
+                new WitnessError(
+                  "CHAIN_BROKEN",
+                  "Ledger head changed before append. Verify and retry.",
+                ),
+              );
+              return;
+            }
+            try {
+              store.add(entry);
+            } catch (error) {
+              reject(error);
+            }
+          };
+        }),
+    );
   }
 
   async listEntries(): Promise<readonly LedgerEntry[]> {
-    const all = await tx(ENTRIES, "readonly", (store) => run(store, store.getAll() as IDBRequest<LedgerEntry[]>));
+    const all = await tx(ENTRIES, "readonly", (store) =>
+      run(store, store.getAll() as IDBRequest<LedgerEntry[]>),
+    );
     return all.sort((a, b) => a.sequence - b.sequence);
   }
 
@@ -72,12 +141,16 @@ export class IndexedDbStore implements WitnessStore {
   }
 
   async getBlob(artifactId: string): Promise<StoredBlob | null> {
-    const found = await tx(BLOBS, "readonly", (store) => run(store, store.get(artifactId) as IDBRequest<StoredBlob | undefined>));
+    const found = await tx(BLOBS, "readonly", (store) =>
+      run(store, store.get(artifactId) as IDBRequest<StoredBlob | undefined>),
+    );
     return found ?? null;
   }
 
   async deleteBlob(artifactId: string): Promise<void> {
-    await tx(BLOBS, "readwrite", (store) => run(store, store.delete(artifactId) as unknown as IDBRequest<undefined>));
+    await tx(BLOBS, "readwrite", (store) =>
+      run(store, store.delete(artifactId) as unknown as IDBRequest<undefined>),
+    );
   }
 
   async saveDevice(identity: DeviceIdentity, privateKeyJwk: JsonWebKey | null): Promise<void> {
