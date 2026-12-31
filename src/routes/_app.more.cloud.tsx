@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { PageHeader } from "@/components/PageHeader";
+import { CustodyProvisionCard } from "@/components/cloud/CustodyProvisionCard";
 import { ReadOnlyInspectorPanel } from "@/components/cloud/ReadOnlyInspectorPanel";
 import { TokenCalculatorCard } from "@/components/cloud/TokenCalculatorCard";
 import { HtcCard, MetricCard, SectionHeader } from "@/components/htc";
@@ -162,6 +163,7 @@ function CloudConsole() {
         </div>
       )}
 
+      <CustodyProvisionCard />
       <SetupGuide
         integrations={integrations}
         busy={testMutation.isPending || toggleMutation.isPending}

@@ -41,6 +41,7 @@ import {
   type CheckSeverity,
   type DiagnosticsSummary,
 } from "@/modules/software/github-diagnostics";
+import { EngineeringWorkdesk } from "@/components/software/EngineeringWorkdesk";
 import { GithubWatchPanel } from "@/components/software/GithubWatchPanel";
 import { HtmlReportPreviewDialog } from "@/components/software/HtmlReportPreviewDialog";
 import { Switch } from "@/components/ui/switch";
@@ -276,6 +277,7 @@ function GithubInspectorPage() {
     <div className="space-y-6 pb-6">
       {diagnostics && <DiagnosticsPanel summary={diagnostics} />}
 
+      <EngineeringWorkdesk />
       <GithubWatchPanel focusAccount={focusAccount} />
 
       <HtcCard variant="glass" className="p-4">

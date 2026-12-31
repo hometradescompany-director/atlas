@@ -1,3 +1,4 @@
+import { useContextCreateAction } from "@/components/atlas/contextual-create";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore, store, customerById, fmtMoney, uid, LEAD_STAGES, SERVICE_CATEGORIES, type LeadStage, type ServiceCategory } from "@/lib/store";
@@ -11,6 +12,7 @@ function LeadsPage() {
   const leads = useStore((s) => s.leads);
   const customers = useStore((s) => s.customers);
   const [adding, setAdding] = useState(false);
+  useContextCreateAction("lead", () => setAdding(true));
 
   const grouped = LEAD_STAGES.map((stage) => ({ stage, items: leads.filter((l) => l.stage === stage) }));
 
