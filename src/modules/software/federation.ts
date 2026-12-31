@@ -266,6 +266,9 @@ export const FEDERATION_REGISTRY: readonly ProductFederationDeclaration[] = [
     ),
     releaseStatus: "unknown",
     lineage: ["Media Forge", "The Forge", "MindForge"],
+    // ✅ 2026-09-19: later steward-supplied ChatGPT capture corroborated this
+    // boundary/lineage interpretation (Atlas substrate; Forge/World Weaver
+    // imagination lane). This is corroboration of topology, not market proof.
     uncertainty: [
       "The receiver source exists, but a scoped World Weaver token and the exact deployed producer/receiver revisions remain unverified.",
       "The neural-forge-scape sender was merged to main by PR #1 (2026-11-27, with planning PR #2); merged source, CI and a published project do not prove an authenticated runtime roundtrip. The Lovable-managed project had not synchronised that merge at last report.",
