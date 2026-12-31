@@ -46,7 +46,7 @@ function IntelligencePage() {
     <div className="pb-10">
       <PageHeader
         title="Intelligence"
-        subtitle="Observes Operations · Comms · Strategy"
+        subtitle="Observes Operations · Communications · Education · historical events"
         back="/more"
       />
 

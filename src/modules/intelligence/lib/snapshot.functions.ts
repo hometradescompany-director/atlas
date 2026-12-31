@@ -13,7 +13,7 @@ const PILLAR_LABELS: Record<Pillar, string> = {
   operations: "Operations",
   intelligence: "Intelligence",
   communications: "Communications",
-  strategy: "Strategy",
+  strategy: "Legacy planning history",
   steward: "Steward",
 };
 

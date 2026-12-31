@@ -37,7 +37,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
 
   const tabs = [
     ...ATLAS_LENSES,
-    { to: "/education/hermes.html", label: "Education", icon: BookOpen },
+    { to: "/education/index.html", label: "Education", icon: BookOpen },
     { to: "__search", label: "Search", icon: Search },
     { to: "/more", label: "More", icon: MoreHorizontal },
   ];
@@ -52,7 +52,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
           </div>
 
           {/* Desktop top rail */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1">
             {ATLAS_LENSES.map((l) => {
               const Icon = l.icon;
               const active = isActive(l.to, l.exact);
@@ -72,7 +72,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
               );
             })}
             <a
-              href="/education/hermes.html"
+              href="/education/index.html"
               className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-[12px] font-semibold text-muted-foreground hover:text-foreground transition"
             >
               <BookOpen className="h-4 w-4" />
@@ -122,20 +122,20 @@ export function AtlasShell({ children }: { children: ReactNode }) {
         <AtlasBreadcrumb />
       </div>
 
-      <main className="flex-1 pb-28 md:pb-10 w-full max-w-5xl mx-auto">{children}</main>
+      <main className="flex-1 pb-28 lg:pb-10 w-full max-w-5xl mx-auto">{children}</main>
 
       <ThemeToggle />
       <CommandPalette />
 
       {/* Mobile bottom navigation */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 safe-bottom border-t border-border/60 glass-nav">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 safe-bottom border-t border-border/60 glass-nav">
         <ul
           className="grid max-w-md mx-auto"
           style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
         >
           {tabs.map((t) => {
             const Icon = t.icon;
-            if (t.to === "/education/hermes.html") {
+            if (t.to === "/education/index.html") {
               return (
                 <li key={t.to}>
                   <a
@@ -145,7 +145,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
                     <span className="grid place-items-center h-9 w-9 rounded-xl">
                       <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
                     </span>
-                    {t.label}
+                    <span className="max-w-full truncate">{t.label}</span>
                   </a>
                 </li>
               );

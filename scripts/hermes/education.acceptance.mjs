@@ -24,8 +24,9 @@ test("all artifacts remain reference-only", () => {
 test("Atlas desktop/mobile and More link to real static destination", () => {
   const shell = read("../../src/components/atlas/AtlasShell.tsx");
   const more = read("../../src/routes/_app.more.index.tsx");
-  assert.match(shell, /href="\/education\/hermes.html"/);
-  assert.match(shell, /t.to === "\/education\/hermes.html"/);
-  assert.match(more, /href="\/education\/hermes.html"/);
+  assert.match(shell, /href="\/education\/index.html"/);
+  assert.match(shell, /t.to === "\/education\/index.html"/);
+  assert.match(more, /href="\/education\/index.html"/);
+  assert.match(read("../../public/education/index.html"), /href="\.\/hermes.html"/);
   assert.match(read("../../public/education/hermes.html"), /src="\.\/hermes.mjs"/);
 });

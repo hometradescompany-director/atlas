@@ -49,6 +49,7 @@ const PILLARS: Pillar[] = [
     name: "Operations",
     tagline: "Execution · money · materials",
     items: [
+      { to: "/more/library", label: "Smart Quote Library (legacy)", desc: "SOP source — merged into Task Library", icon: BookOpen },
       { to: "/more/document-intake", label: "Document Intake", desc: "Upload quotes, invoices & receipts — auto-extract & route", icon: Inbox },
       { to: "/more/properties", label: "Properties", desc: "Sites · timelines · health · long-term memory", icon: Building2 },
       { to: "/more/property-os", label: "Property OS", desc: "Assets · condition · warranty · linked work", icon: Building2 },
@@ -87,19 +88,10 @@ const PILLARS: Pillar[] = [
     name: "Communications",
     tagline: "Identities · conversations · relationships",
     items: [
+      { to: "/more/leads", label: "Lead pipeline", desc: "Track prospects from new to won", icon: TrendingUp },
       { to: "/more/communications", label: "Communication Intake", desc: "Import SMS history · live Twilio · auto-link evidence", icon: Phone },
       { to: "/more/relationships", label: "Customer Relationships", desc: "LTV · health · last contact · open balances", icon: Heart },
       { to: "/more/messages", label: "Quick messages", desc: "Deposit, reschedule, delays, thanks", icon: MessageSquareText },
-    ],
-  },
-  {
-    id: "strategy",
-    name: "Strategy",
-    tagline: "Future systems · pipeline · IP",
-    items: [
-      { to: "/more/leads", label: "Lead pipeline", desc: "Track prospects from new to won", icon: TrendingUp },
-      { to: "/more/library", label: "Smart Quote Library (legacy)", desc: "SOP source — merged into Task Library", icon: BookOpen },
-      { to: "/more/ip-archive", label: "IP Archive", desc: "Future systems, inventions & strategic IP vault", icon: Shield },
     ],
   },
   {
@@ -107,6 +99,7 @@ const PILLARS: Pillar[] = [
     name: "Steward",
     tagline: "Rules · architecture · system events",
     items: [
+      { to: "/more/ip-archive", label: "IP Archive", desc: "Future systems, inventions & strategic IP vault", icon: Shield },
       { to: "/more/software", label: "Software Hub", desc: "Products · repositories · decisions · constraints · unknowns", icon: Layers },
       { to: "/more/architecture/reconciliation", label: "Architecture Reconciliation", desc: "Observed holon & capability graph · ledger · contradiction queue · inspection only", icon: Network },
       { to: "/more/logic", label: "Logic layer", desc: "Business rules · statuses · Trade Assistant", icon: Cog },
@@ -161,15 +154,15 @@ function MorePage() {
             Education
           </p>
           <a
-            href="/education/hermes.html"
+            href="/education/index.html"
             className="flex items-center gap-3 surface rounded-2xl p-4 border border-border shadow-card"
           >
             <div className="grid place-items-center h-11 w-11 rounded-xl gradient-primary text-primary-foreground shadow-glow">
               <BookOpen className="h-5 w-5" />
             </div>
             <div className="flex-1">
-              <p className="font-semibold">Hermes · Cloud learning</p>
-              <p className="text-xs text-muted-foreground">References · practice · four learning perspectives</p>
+              <p className="font-semibold">Education · practice and reference</p>
+              <p className="text-xs text-muted-foreground">Hermes · philosophy · science · Second World</p>
             </div>
             <ChevronRight className="h-5 w-5 text-muted-foreground" />
           </a>
