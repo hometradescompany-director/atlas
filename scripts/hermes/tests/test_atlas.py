@@ -1,4 +1,4 @@
-import hashlib, json, os, pathlib, subprocess, tempfile, unittest
+import hashlib, json, os, pathlib, platform, subprocess, tempfile, unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 class TestAtlas(unittest.TestCase):
     def setUp(self):
@@ -8,8 +8,13 @@ class TestAtlas(unittest.TestCase):
     def cli(self,*args,input=None):
         return subprocess.run([str(ROOT/'atlas'),*args],cwd=ROOT,env=self.env,text=True,input=input,capture_output=True,timeout=20)
     def test_doctor(self):
-        x=json.loads(self.cli('doctor').stdout)
-        self.assertEqual(x['distribution']['ID'],'debian')
+        result=self.cli('doctor')
+        self.assertEqual(result.returncode,0,result.stderr)
+        x=json.loads(result.stdout)
+        expected=platform.freedesktop_os_release()
+        self.assertEqual(x['distribution']['ID'],expected['ID'])
+        self.assertEqual(x['architecture'],platform.machine())
+        self.assertEqual(x['authority'],'user-space; no automatic elevation')
         self.assertIn('python3', x['available_tools'])
     def test_lenses(self):
         cards=json.loads((ROOT/'artifacts/reference.json').read_text())
