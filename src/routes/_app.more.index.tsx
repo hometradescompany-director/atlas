@@ -153,9 +153,27 @@ function MorePage() {
 
   return (
     <div>
-      <PageHeader title="More" subtitle="Five Pillars · operating system for trades" />
+      <PageHeader title="More" subtitle="Operating system · work and learning" />
 
       <div className="px-4 pt-4 space-y-6">
+        <section aria-labelledby="education-heading">
+          <p id="education-heading" className="px-1 mb-2 text-[11px] uppercase tracking-[0.18em] font-semibold">
+            Education
+          </p>
+          <a
+            href="/education/hermes.html"
+            className="flex items-center gap-3 surface rounded-2xl p-4 border border-border shadow-card"
+          >
+            <div className="grid place-items-center h-11 w-11 rounded-xl gradient-primary text-primary-foreground shadow-glow">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div className="flex-1">
+              <p className="font-semibold">Hermes · Cloud learning</p>
+              <p className="text-xs text-muted-foreground">References · practice · four learning perspectives</p>
+            </div>
+            <ChevronRight className="h-5 w-5 text-muted-foreground" />
+          </a>
+        </section>
         {PILLARS.map((pillar) => (
           <section key={pillar.id}>
             <div className="px-1 mb-2 flex items-baseline justify-between">

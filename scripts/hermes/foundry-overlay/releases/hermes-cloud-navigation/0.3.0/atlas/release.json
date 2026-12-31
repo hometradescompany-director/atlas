@@ -1,0 +1,48 @@
+{
+  "name": "hermes-cloud-navigation",
+  "version": "0.3.0",
+  "target": "atlas",
+  "artifactClass": "skill",
+  "contentHash": "sha256:db370eee7ef4949070318c993e6adf8e2391434f153e06e118976c66ddddc044",
+  "generatedAt": "2026-12-31T13:11:05.275Z",
+  "files": [
+    "SKILL.md",
+    "agents/openai.yaml",
+    "references/cloud-artifacts.json"
+  ],
+  "sourceProvenance": {
+    "project": "Hermes Atlas Debian",
+    "snapshotOrCommit": {
+      "state": "known",
+      "sha256": "acf114fc2a303edc98f536a9a5f00c779fa5d003e74c23aee17850cfad97b5fe"
+    },
+    "paths": [
+      "docs/harvests/hermes-2026-12-31.md"
+    ],
+    "harvestedAt": "2026-12-31",
+    "evidenceStatus": "known",
+    "note": "Official CLI references plus derived original learning text; not live provider state."
+  },
+  "lineage": {
+    "predecessor": {
+      "state": "known",
+      "artifact": "Hermes v0.2",
+      "sha256": "acf114fc2a303edc98f536a9a5f00c779fa5d003e74c23aee17850cfad97b5fe"
+    },
+    "supersedes": [],
+    "supersededBy": {
+      "state": "unknown"
+    }
+  },
+  "dependencies": [],
+  "targetProfile": {
+    "id": "atlas",
+    "activationRules": [
+      "Atlas owns its own truth. A Foundry skill informs Atlas work; it never governs Atlas doctrine.",
+      "Where a skill and Atlas doctrine disagree, Atlas wins and the skill is superseded.",
+      "Product-layer features do not belong in Atlas; route them to the consuming product.",
+      "Cross-boundary data carries opaque pseudonymous references, never PII."
+    ]
+  },
+  "notice": "Generated release. Derived procedure, not governing truth for the source system. Do not edit; author in .agents/skills and export again."
+}

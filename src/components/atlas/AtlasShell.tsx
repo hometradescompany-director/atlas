@@ -5,7 +5,7 @@
 // integration boundary: visible in development, hidden in production until
 // the real Mythic registry is transplanted.
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Map as MapIcon, LayoutGrid, Sparkles, Search, MoreHorizontal, Bell, Plus, Home } from "lucide-react";
+import { Map as MapIcon, LayoutGrid, Sparkles, Search, MoreHorizontal, Bell, Plus, Home, BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -37,6 +37,7 @@ export function AtlasShell({ children }: { children: ReactNode }) {
 
   const tabs = [
     ...ATLAS_LENSES,
+    { to: "/education/hermes.html", label: "Education", icon: BookOpen },
     { to: "__search", label: "Search", icon: Search },
     { to: "/more", label: "More", icon: MoreHorizontal },
   ];
@@ -70,6 +71,13 @@ export function AtlasShell({ children }: { children: ReactNode }) {
                 </Link>
               );
             })}
+            <a
+              href="/education/hermes.html"
+              className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-[12px] font-semibold text-muted-foreground hover:text-foreground transition"
+            >
+              <BookOpen className="h-4 w-4" />
+              Education
+            </a>
             <Link
               to="/more"
               className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-[12px] font-semibold text-muted-foreground hover:text-foreground transition"
@@ -127,6 +135,21 @@ export function AtlasShell({ children }: { children: ReactNode }) {
         >
           {tabs.map((t) => {
             const Icon = t.icon;
+            if (t.to === "/education/hermes.html") {
+              return (
+                <li key={t.to}>
+                  <a
+                    href={t.to}
+                    className="flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium tracking-wide uppercase text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <span className="grid place-items-center h-9 w-9 rounded-xl">
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                    </span>
+                    {t.label}
+                  </a>
+                </li>
+              );
+            }
             if (t.to === "__search") {
               return (
                 <li key={t.to}>
