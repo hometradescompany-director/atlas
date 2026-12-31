@@ -28,7 +28,7 @@ export const UNRESOLVED = "unresolved" as const;
 export type Unresolved = typeof UNRESOLVED;
 
 /** Owner spine layer, per the five permanent pillars. */
-export type SpineLayer = "operations" | "intelligence" | "communication" | "strategy" | "steward";
+export type SpineLayer = "operations" | "intelligence" | "communication" | "strategy" | "education" | "steward";
 
 /**
  * Established owner spine layer per module. Absence here is a typed absence:
@@ -74,7 +74,9 @@ export const SPINE_LAYER: Readonly<Record<string, SpineLayer>> = {
   "src/modules/integration": "communication",
   "src/modules/homeflow-sync": "communication",
   "src/modules/gateway": "communication",
-  // Strategy
+  // Education — curriculum and read-only learning contracts
+  "src/modules/education": "education",
+  // Legacy Strategy ownership — retained pending a governed migration
   "src/modules/consoles": "strategy",
   "src/modules/software": "strategy",
   "src/modules/holonarchy": "strategy",

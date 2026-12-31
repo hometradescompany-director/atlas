@@ -24,6 +24,14 @@ describe("A/B/C/D/E subsystem classification", () => {
     expect(unclassifiedModules(moduleDirs)).toEqual([]);
   });
 
+  it("classifies Education as an Atlas-owned portable read-only contract", () => {
+    expect(subsystemAt("src/modules/education")).toMatchObject({
+      klass: "B",
+      truthOwner: "atlas",
+      interfaceMode: "read_only",
+    });
+  });
+
   it("uses only the five approved classes and no silent default", () => {
     for (const s of SUBSYSTEMS) {
       expect(CLASS_ORDER).toContain(s.klass);
