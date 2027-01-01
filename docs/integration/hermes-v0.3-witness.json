@@ -1,0 +1,312 @@
+{
+  "schema": "atlas.hermes.integration-witness/v1",
+  "standing": "local acceptance passed; live deployment unverified",
+  "atlas_parent": "cc37299180729dfc3da21b7a2da8f8a1e41f2f08",
+  "foundry_source_commit": "9e06d6b92085970e9af22b99255cb4475ab7fc7b",
+  "foundry_merge_commit": "fcc3eb196e7febce50e590be02537a793870076b",
+  "parent_archive_sha256": "d0f4fdb7e360b6198f8d096fd0aedddcb758c5c7732c8b8455d9561b3ee833f4",
+  "local_checks": {
+    "python": {
+      "pass": 18,
+      "fail": 0
+    },
+    "education_node": {
+      "pass": 4,
+      "fail": 0
+    },
+    "full_atlas_ci": "pending"
+  },
+  "commission": {
+    "status": "verified local Foundry release",
+    "content_hash": "sha256:db370eee7ef4949070318c993e6adf8e2391434f153e06e118976c66ddddc044",
+    "artifact_count": 30,
+    "education": "local reference projection; production core not verified",
+    "remote_calls": 0,
+    "receipt": "e4eb4812-d8e2-4bce-b172-7784ef570a87"
+  },
+  "local_plan_and_commission_receipts": [
+    {
+      "action": "hermes.cloudflare.zones",
+      "artifact_hash": "966d06960ba919862e97d8839106de416297bb42cd703d5987ef690dfb42dd3f",
+      "at": "2026-12-31T14:03:17.794179+00:00",
+      "id": "2c05f2bd-9db0-4224-9072-c24ac992a178",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.cloudflare.buckets",
+      "artifact_hash": "9d1e4bbe293336f9e7c4ca4a6aace61abb4108ba57789071bd596ee68ad69913",
+      "at": "2026-12-31T14:03:17.921577+00:00",
+      "id": "edcad1c2-00d4-4a34-815e-cbacf7af9a9e",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.cloudflare.deployments",
+      "artifact_hash": "42d3c087b682222ed041f0adcbfe3a6ece7c4d7f1fbbf2cb5b2672510a733f0b",
+      "at": "2026-12-31T14:03:17.995781+00:00",
+      "id": "84486e2b-53f7-4770-8b91-6304af46d4a7",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.gcp.projects",
+      "artifact_hash": "f63fa9d28d797ce23056119dbeaba8eb7346abb00bc3977a5f06c39a0eb4eebb",
+      "at": "2026-12-31T14:03:18.142967+00:00",
+      "id": "2d99c93c-afff-4d59-95da-dcdf819ef955",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.gcp.buckets",
+      "artifact_hash": "87b33940494c9e9a8c41cfd7549edec3846f94aa03898aa5cd04f48c7552beb4",
+      "at": "2026-12-31T14:03:18.252425+00:00",
+      "id": "0b1019b3-63ea-4ae8-96da-9fe2ab676900",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.gcp.instances",
+      "artifact_hash": "5c03465ef0462f5a4bcdc39f5b76daf1b914dafae58a665780960e4271a9eb82",
+      "at": "2026-12-31T14:03:18.374558+00:00",
+      "id": "e9832664-1be5-41b0-ae8c-686912a5724a",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.azure.subscriptions",
+      "artifact_hash": "e273b1fd2e850eed7bbe2696d73dbbbb84d9ca93f4b0efc1e867db85b3a4bd62",
+      "at": "2026-12-31T14:03:18.469984+00:00",
+      "id": "d5b3826a-58b1-4f7b-86cc-8e1704cb0c5d",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.azure.groups",
+      "artifact_hash": "a1e8155232f370fec76f075b83ce01089f2b98f8406308f4ecdec823099027ff",
+      "at": "2026-12-31T14:03:18.538046+00:00",
+      "id": "e3f53701-0a68-4f9d-a370-b833fafc5381",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.azure.accounts",
+      "artifact_hash": "04d1e6a0c484ec9a91ce003befd768220931644a37ea5d1da6c0d2ec4531ce4e",
+      "at": "2026-12-31T14:03:18.617516+00:00",
+      "id": "998471bc-c7f2-4cde-b0cc-cf80a8626558",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.aws.caller",
+      "artifact_hash": "1827efea9e44b90c3580e6b0b71a6c5dd46b38599d9d74eed54423a1ec5a4a85",
+      "at": "2026-12-31T14:03:18.729118+00:00",
+      "id": "45ab2c6c-3508-4148-b2ae-005600fde3cd",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.aws.buckets",
+      "artifact_hash": "17edd62c546baa6d17387256312e45bf8c41b2999a41b8a50e2f42f0911bd32e",
+      "at": "2026-12-31T14:03:18.803690+00:00",
+      "id": "af80c9c4-91e6-463e-b3c8-8b4ab6f66350",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.aws.instances",
+      "artifact_hash": "753506a1b9a9bef91c5a58f67e02cf23d2a78cc0b2ebbe4c5e168a267e2e2d97",
+      "at": "2026-12-31T14:03:18.922985+00:00",
+      "id": "41fbe226-2f03-441f-b4a7-c4e0f588736f",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.cloudflare.caller",
+      "artifact_hash": "7592506347b293b12943831fc201bdd0002bb1a38469d1d8e3f5035d8c9f5558",
+      "at": "2026-12-31T14:03:19.113779+00:00",
+      "id": "ade50f16-0753-4695-852f-b5c73e1816be",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.azure.vms",
+      "artifact_hash": "436a08876782b72db5431f027ae0de3a77b8b8e3cc71c4e6313ad301077d55f3",
+      "at": "2026-12-31T14:03:19.318968+00:00",
+      "id": "96005120-5ed5-4a0f-a980-1c1f2f79fc0e",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.cloudflare.records",
+      "artifact_hash": "43a432c9e0a85d82f835d1cf38fdaf423f6969d21b1b049df064312b9cbbaf91",
+      "at": "2026-12-31T14:03:19.435586+00:00",
+      "id": "773bf08f-e91c-4c34-9290-59b9472fae72",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.cloudflare.tunnels",
+      "artifact_hash": "cd5bfccf4cbeca33700bc211eea79b924f7a79a9c7c463b483e95946709f927d",
+      "at": "2026-12-31T14:03:19.605763+00:00",
+      "id": "d5f20323-44aa-4a6d-b4c6-ee1bda572460",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.cloudflare.d1",
+      "artifact_hash": "a2addf20f2da51dd72a1456135bc37ea7115eec617eb3c9f6598cf035cc1f0db",
+      "at": "2026-12-31T14:03:19.699566+00:00",
+      "id": "0132132b-7884-46f4-8a21-676e1e310245",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.cloudflare.versions",
+      "artifact_hash": "20b78b6e1ddaec31acc1b86bd017765a4db75860e991e63f7575b9b7e27e245b",
+      "at": "2026-12-31T14:03:19.808260+00:00",
+      "id": "23abf7be-625a-4428-a41b-c89450c1d0d3",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.gcp.dns-zones",
+      "artifact_hash": "3a10973a2868e1c3dd1c0015c6ff7ffb29347dcf52ebdfc172a3528032313850",
+      "at": "2026-12-31T14:03:19.894940+00:00",
+      "id": "055decd1-5fdc-46dc-8ad4-aa910f7970f4",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.gcp.networks",
+      "artifact_hash": "4d4d31c5e325479f950b386023d4b89e53b4a8e2f2a07dd69c77234b6ed7d65f",
+      "at": "2026-12-31T14:03:20.000367+00:00",
+      "id": "00061f96-f551-4959-bf58-0c699bcc5f76",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.gcp.sql",
+      "artifact_hash": "0af32d813c42db687ec29023e37ce95f69fd9a46a123639dbdb1f9ed537892cd",
+      "at": "2026-12-31T14:03:20.086833+00:00",
+      "id": "39b9af58-8769-4963-8747-c31e034865cb",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.gcp.run",
+      "artifact_hash": "5aabe25cb0f7101fe1dcfa03db71927ed29c1573d62f971272ea3755f2d19a1b",
+      "at": "2026-12-31T14:03:20.149455+00:00",
+      "id": "24dfdf55-627f-42bd-97d7-3203b90ebe60",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.azure.dns-zones",
+      "artifact_hash": "d61df776ea5c59cc2b14798140eb6ef71ba50f1f14fd3211f67a317f3533754d",
+      "at": "2026-12-31T14:03:20.223642+00:00",
+      "id": "5d1598ea-96d0-4927-9058-213dd7c617ad",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.azure.vnets",
+      "artifact_hash": "5db760b74423fac1c85bebc58221be591b76ff851acb68d785cedd93b4fac610",
+      "at": "2026-12-31T14:03:20.281727+00:00",
+      "id": "5c3d4dee-220d-441b-8c82-e37baf67cab1",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.azure.sql-servers",
+      "artifact_hash": "4b5dedc2d7d1c7d34bbe642e256721b970e11a7f87ab5e3e3342bd88c6dec17c",
+      "at": "2026-12-31T14:03:20.361315+00:00",
+      "id": "df6b3a8f-b3fb-4581-a274-616e0ffff343",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.azure.functionapps",
+      "artifact_hash": "10aa8bc3a7662c7e20d834982ea0ec0ba4f7e82b4fbb319aba8bfbf94fac5d1d",
+      "at": "2026-12-31T14:03:20.438582+00:00",
+      "id": "f5648c8d-38e3-4215-87e7-2666a65f9a63",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.aws.hosted-zones",
+      "artifact_hash": "43cd2e7b86e507701c563ba75df463732e0c5599a353b6c11859953aa3105eae",
+      "at": "2026-12-31T14:03:20.557961+00:00",
+      "id": "7b8ca90f-c580-4b70-9627-a78c5e14c41b",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.aws.vpcs",
+      "artifact_hash": "18ef1d7c8577346761daa75d09f29a87fb6dbf647daf920ecc67c989761b7154",
+      "at": "2026-12-31T14:03:20.613645+00:00",
+      "id": "76ee7958-4251-41ca-9995-5f74f28d46af",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.aws.rds",
+      "artifact_hash": "eba0f559861ec9c2ec49fe167da9bcf0b591040fb598c21af0ea3cc4e70ef5e1",
+      "at": "2026-12-31T14:03:20.668992+00:00",
+      "id": "c3809aaa-ef79-4d35-825f-7f601db8c516",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.aws.lambda",
+      "artifact_hash": "edc5f69c3ddb282e4c917bc00f0a75e43428e513d9f9ae6d443aeb7781b4963f",
+      "at": "2026-12-31T14:03:20.756409+00:00",
+      "id": "6e5b8efa-b74a-46a3-998c-a09518cdc291",
+      "outcome": "plan-only",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    },
+    {
+      "action": "hermes.commission",
+      "artifact_count": 30,
+      "at": "2026-12-31T14:03:20.840347+00:00",
+      "content_hash": "sha256:db370eee7ef4949070318c993e6adf8e2391434f153e06e118976c66ddddc044",
+      "id": "e4eb4812-d8e2-4bce-b172-7784ef570a87",
+      "outcome": "verified-local",
+      "remote_calls": 0,
+      "schema": "atlas.local-witness/v1"
+    }
+  ],
+  "remote_provider_calls": 0,
+  "lovable_build_credits": 0,
+  "private_termux_observations": "excluded from public repo"
+}

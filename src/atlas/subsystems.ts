@@ -136,6 +136,8 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
     rationale: "Default-deny admission rule for the workspace contract." },
 
   // ---------------- B · shared portable contract ----------------
+  { path: "src/modules/education", name: "Education curriculum / Second World mappings", klass: "B", truthOwner: "atlas", interfaceMode: "read_only",
+    rationale: "Atlas owns versioned learning mappings; guest simulations consume pinned copies without gaining authority or asserting scientific equivalence." },
   { path: "src/contracts", name: "Contract root", klass: "B", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Root of every versioned Atlas-governed contract; consumable elsewhere, canonically governed here." },
   { path: "src/contracts/atlas-host-contract.v1.ts", name: "AtlasHostContract/v1", klass: "B", truthOwner: "atlas", interfaceMode: "read_only",

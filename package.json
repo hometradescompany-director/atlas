@@ -39,7 +39,8 @@
     "test:control-evidence": "vitest run scripts/control-evidence",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun run test && bun run build",
-    "ci": "bun run check"
+    "test:education": "node --experimental-strip-types --test scripts/hermes/education.acceptance.mjs scripts/hermes/mappings.acceptance.mjs && python3 -m unittest discover -s scripts/hermes/tests -v",
+    "ci": "bun run check && bun run test:education"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.25",

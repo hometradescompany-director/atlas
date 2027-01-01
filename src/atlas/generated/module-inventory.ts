@@ -39,6 +39,7 @@ export const INVENTORY_NODES: readonly InventoryNode[] = [
   { path: "src/modules/devices", fileCount: 30 },
   { path: "src/modules/diamond", fileCount: 30 },
   { path: "src/modules/document-intake", fileCount: 9 },
+  { path: "src/modules/education", fileCount: 1 },
   { path: "src/modules/entity-core", fileCount: 15 },
   { path: "src/modules/epistemic-middleware", fileCount: 14 },
   { path: "src/modules/eyes", fileCount: 25 },

@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Atlas Debian user-space preview: original tools, contextual learning, local receipts."""
+import argparse, datetime, hashlib, json, os, pathlib, shlex, shutil, subprocess, sys, uuid, urllib.parse
+import hermes
+ROOT=pathlib.Path(__file__).resolve().parent
+CARDS={x['id']:x for x in json.loads((ROOT/'artifacts/reference.json').read_text())}
+LENSES=('quick','teach','systems','agent')
+TOOLS=('cf','cloudflare','wrangler','cloudflared','bash','git','python3','node','bun','npm','curl','man','apt','dpkg','systemctl','gh','gcloud','az','aws','kubectl','docker','podman','chromium','firefox','ls','df','uname')
+def state():
+    return pathlib.Path(os.environ.get('XDG_STATE_HOME', pathlib.Path.home()/'.local/state'))/'atlas-debian'
+def record(action, outcome, **fields):
+    directory=state(); directory.mkdir(parents=True,exist_ok=True,mode=0o700)
+    p=directory/'witness.jsonl'
+    receipt={'schema':'atlas.local-witness/v1','id':str(uuid.uuid4()),'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'action':action,'outcome':outcome,**fields}
+    fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_APPEND|os.O_NOFOLLOW,0o600)
+    with os.fdopen(fd,'a') as file: file.write(json.dumps(receipt,sort_keys=True)+'\n')
+    return receipt['id']
+def doctor():
+    values={}
+    try:
+        for line in pathlib.Path('/etc/os-release').read_text().splitlines():
+            if '=' in line:
+                k,v=line.split('=',1)
+                if k in ('ID','VERSION_ID','PRETTY_NAME'): values[k]=v.strip('"')
+    except OSError: pass
+    print(json.dumps({'distribution':values,'architecture':os.uname().machine,'available_tools':[x for x in TOOLS if shutil.which(x)],'authority':'user-space; no automatic elevation','atlas_runtime':'local prototype; remote spine not commissioned'},indent=2))
+def show_card(ident,lens):
+    card=CARDS.get(ident)
+    if card is None: print('Unknown artifact; use atlas artifacts.',file=sys.stderr); return 2
+    print(f"{card['title']} [{lens}]\n{card[lens]}\nPurpose: {card['purpose']}\nBoundary: {card['boundary']}\nSource: {card['source']}")
+    return 0
+def run_card(ident):
+    card=CARDS.get(ident)
+    if card is None: print('Unknown artifact; only reviewed fixed-argument actions supported.',file=sys.stderr); return 2
+    if ident not in ('git.status','files.list','disk.space','python.version','os.identity') or card.get('execution')=='plan-only':
+        print('Cloud actions are plan-only: use atlas hermes plan '+ident, file=sys.stderr)
+        return 2
+    executable=shutil.which(card['tool'])
+    if not executable:
+        print(f"Unavailable: {card['tool']}. No installation attempted.",file=sys.stderr)
+        print('Witness:',record(ident,'unavailable')); return 127
+    try:
+        # Fixed argument list. Never invoke shell, persist stdout, or elevate.
+        result=subprocess.run([executable,*card['argv'][1:]],timeout=15,check=False,env={**os.environ,'GIT_OPTIONAL_LOCKS':'0'})
+        code=result.returncode
+        print('Witness:',record(ident,'observed' if code==0 else 'failed',exit_code=code,artifact_hash=hashlib.sha256(json.dumps(card,sort_keys=True).encode()).hexdigest()))
+        return code
+    except (OSError,subprocess.TimeoutExpired):
+        print('Command unavailable or timed out.',file=sys.stderr); print('Witness:',record(ident,'failed')); return 1
+def browser(url=None,preview=False):
+    engine=shutil.which('chromium') or shutil.which('firefox')
+    if not engine: print('No supported browser installed. No installation attempted.'); return 127
+    target=(ROOT/'browser.html').as_uri()
+    if url:
+        try: parsed=urllib.parse.urlsplit(url)
+        except ValueError: print('Invalid URL.',file=sys.stderr); return 2
+        if parsed.scheme not in ('https','http') or not parsed.hostname or parsed.username or parsed.password:
+            print('Only ordinary HTTP(S) destinations accepted.',file=sys.stderr); return 2
+        target=url
+    if preview:
+        print(json.dumps({'engine':pathlib.Path(engine).name,'start_page':str(ROOT/'browser.html'),'profile':'separate Atlas profile','launch':'not executed'},indent=2)); return 0
+    if not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
+        print('No graphical display available. Open browser.html in your existing browser.'); return 2
+    profile=state()/'browser-profile'; profile.mkdir(parents=True,exist_ok=True,mode=0o700)
+    argv=[engine,'--user-data-dir='+str(profile),target] if pathlib.Path(engine).name.startswith('chromium') else [engine,'-no-remote','-profile',str(profile),target]
+    try: subprocess.Popen(argv,start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    except OSError: print('Browser launch failed.'); return 1
+    print('Browser launch requested. Render not yet verified. Witness:',record('browser.launch','requested',engine=pathlib.Path(engine).name)); return 0
+def parser():
+    p=argparse.ArgumentParser(prog='atlas',description='Atlas Debian — learn, inspect and operate existing tools.')
+    s=p.add_subparsers(dest='command'); s.add_parser('doctor'); s.add_parser('tools'); s.add_parser('artifacts'); s.add_parser('shell')
+    a=s.add_parser('learn'); a.add_argument('artifact'); a.add_argument('--lens',choices=LENSES,default='teach')
+    a=s.add_parser('run'); a.add_argument('artifact')
+    a=s.add_parser('browser'); a.add_argument('url',nargs='?'); a.add_argument('--preview',action='store_true')
+    s.add_parser('witness'); hermes.configure(s.add_parser('hermes')); return p
+def main(argv=None):
+    p=parser(); a=p.parse_args(argv)
+    if a.command=='doctor': doctor()
+    elif a.command=='tools':
+        for tool in TOOLS: print(f"{tool:12} {'available' if shutil.which(tool) else 'not installed'}")
+    elif a.command=='artifacts':
+        for key,card in CARDS.items(): print(f"{key:18} {card['title']}")
+    elif a.command=='learn': return show_card(a.artifact,a.lens)
+    elif a.command=='run': return run_card(a.artifact)
+    elif a.command=='browser': return browser(a.url,a.preview)
+    elif a.command=='hermes': return hermes.main(a,CARDS,record)
+    elif a.command=='witness':
+        file=state()/'witness.jsonl'; print(file.read_text() if file.is_file() else 'No local receipts yet.')
+    elif a.command=='shell':
+        print('Atlas · type artifacts, learn <id>, run <id>, tools, doctor, browser --preview, hermes map, witness, or exit.')
+        while True:
+            try: line=input('atlas> ')
+            except (EOFError,KeyboardInterrupt): print(); break
+            if line.strip() in ('exit','quit'): break
+            try:
+                args=shlex.split(line)
+                if args and args[0]!='shell': main(args)
+            except (ValueError,SystemExit): pass
+    else: p.print_help()
+    return 0
+if __name__=='__main__': sys.exit(main())

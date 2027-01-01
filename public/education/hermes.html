@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hermes | Atlas Education</title>
+  <link rel="stylesheet" href="./hermes.css">
+</head>
+<body>
+  <main>
+    <header><a href="./index.html">← Education</a><a href="https://github.com/hometradescompany-director/skills-foundry/blob/9e06d6b92085970e9af22b99255cb4475ab7fc7b/.agents/skills/hermes-cloud-navigation/SKILL.md" rel="noreferrer">Foundry source</a></header>
+    <h1>Hermes · Cloud learning</h1>
+    <p>Explore native tools across four cloud providers. All commands are references, not executable actions.</p>
+    <div class="filters">
+      <label>Search <input id="search" type="search" placeholder="DNS, storage, VPC…"></label>
+      <label>Provider <select id="provider"><option value="all">All providers</option><option value="cloudflare">Cloudflare</option><option value="gcp">Google Cloud</option><option value="azure">Microsoft Azure</option><option value="aws">AWS</option></select></label>
+      <label>Domain <select id="domain"><option value="all">All domains</option></select></label>
+      <label>Perspective <select id="lens"><option value="teach">Learn</option><option value="quick">Quick reference</option><option value="systems">Systems</option><option value="agent">Agent workflow</option></select></label>
+    </div>
+    <p id="count" role="status"></p>
+    <section id="cards" class="cards" aria-label="Learning artifacts"></section>
+    <noscript>JavaScript is required to browse the references. The Foundry source remains available through the link above.</noscript>
+  </main>
+  <script type="module" src="./hermes.mjs"></script>
+</body>
+</html>

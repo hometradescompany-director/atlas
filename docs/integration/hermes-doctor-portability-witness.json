@@ -1,0 +1,9 @@
+{
+  "contract": "HermesDoctorPortability/v1",
+  "parent": "414d81740de5baff6d9865e4e7c9e7a26edb7e87",
+  "observed_failure": "Ubuntu runner correctly reported ubuntu; test incorrectly expected debian",
+  "run": 52987831960,
+  "job": 164062645672,
+  "local_python_tests": 18,
+  "standing": "passed locally; new remote checks pending"
+}
