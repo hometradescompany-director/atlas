@@ -40,7 +40,8 @@
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun run test && bun run build",
     "test:education": "node --experimental-strip-types --test scripts/hermes/education.acceptance.mjs scripts/hermes/mappings.acceptance.mjs && python3 -m unittest discover -s scripts/hermes/tests -v",
-    "ci": "bun run check && bun run test:education"
+    "test:discernment": "node --test scripts/discernment/harness.test.mjs scripts/discernment/dryad-ent.test.mjs",
+    "ci": "bun run check && bun run test:education && bun run test:discernment"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.25",
