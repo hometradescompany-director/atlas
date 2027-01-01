@@ -224,7 +224,7 @@ export async function checkTelnyx(key: string, fetcher: Fetch = fetch): Promise<
 export async function sendTelnyxSms(
   key: string,
   input: { from: string; to: string; text: string; operationId: string },
-  claim: (input: Readonly<typeof input>) => Promise<boolean>,
+  claim: (intent: Readonly<typeof input>) => Promise<boolean>,
   fetcher: Fetch = fetch,
 ): Promise<{ status: "accepted"; providerId: string } | { status: "unknown" }> {
   if (!key) throw new ProviderBlocked("not_connected");
@@ -244,7 +244,10 @@ export async function sendTelnyxSms(
       fetcher,
       "https://api.telnyx.com/v2/messages",
       { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      { method: "POST", body: JSON.stringify({ from: value.from, to: value.to, text: value.text }) },
+      {
+        method: "POST",
+        body: JSON.stringify({ from: value.from, to: value.to, text: value.text }),
+      },
     );
     return { status: "accepted", providerId: id(object(result.data).id) };
   } catch {

@@ -3,9 +3,15 @@
 ## Ancestry and ownership
 
 GitHub main observed at `8379e22a6e82ada85d92da05a178bcb6ee950547`.
-Atlas Project's separately observed Lovable editor revision is
-`c07110fccb98165bb813c36126ee94d5790c4845`; GitHub returned 422 when
-asked for that exact commit. Do not treat the two revisions as interchangeable.
+Atlas Project's observed Lovable editor revision
+`c07110fccb98165bb813c36126ee94d5790c4845` is the exact main HEAD of
+[onsite-hero-app](https://github.com/hometradescompany-director/onsite-hero-app),
+not this repository. That commit merged the native Gmail client in PR #55.
+The two GitHub repositories must remain independent. Port this change to
+onsite-hero-app rather than transplanting or overwriting its history.
+A later Lovable edit `e8aaa2d425db86ad95354984b1d1779b88fe5575` was listed
+as "Added commercial workflows"; its GitHub commit is unavailable (422)
+and must be preserved separately until its source diff is reconciled.
 
 Existing owners (not duplicated):
 
@@ -55,7 +61,7 @@ delivery, if later required, must carry the same envelope and receipt contract.
 
 ## Commission in this order
 
-1. Reconcile the exact GitHub and Lovable ancestries; preserve the newer
+1. Reconcile the exact onsite-hero-app and Lovable ancestries; preserve the newer
    mailbox and ledger code and the existing safety/consent policy. Do not
    overwrite the editor with GitHub main. Review this draft, run full CI,
    and validate the final merged preview in a controlled environment.

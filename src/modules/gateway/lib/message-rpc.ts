@@ -38,8 +38,7 @@ export async function handleMessageRpc(
   // must carry a correlation ID, and its durable outcome is independent.
   if (request.jsonrpc !== "2.0" || id === null || Object.keys(request).length !== 4)
     return error(null, -32600, "Invalid request");
-  if (request.method !== "atlas.message.submit")
-    return error(id, -32601, "Method not found");
+  if (request.method !== "atlas.message.submit") return error(id, -32601, "Method not found");
   if (!request.params || typeof request.params !== "object" || Array.isArray(request.params))
     return error(id, -32602, "Invalid params");
   const params = request.params as Record<string, unknown>;

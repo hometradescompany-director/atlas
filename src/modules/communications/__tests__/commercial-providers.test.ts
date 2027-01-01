@@ -9,8 +9,7 @@ import {
   sendTelnyxSms,
 } from "../lib/commercial-providers.server";
 
-const response = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status });
+const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const campaign = {
   id: 9,
   project_id: 2,
@@ -45,10 +44,9 @@ test("Explee refuses a wrong project and distinguishes a billing block", async (
     ).list(),
     { message: "identity_unproven" },
   );
-  await assert.rejects(
-    expleeClient("test", "2", async () => response({}, 402)).list(),
-    { message: "payment_required" },
-  );
+  await assert.rejects(expleeClient("test", "2", async () => response({}, 402)).list(), {
+    message: "payment_required",
+  });
 });
 
 test("Explee start rejects a budget violation and denied claim without POST", async () => {
@@ -58,12 +56,18 @@ test("Explee start rejects a budget violation and denied claim without POST", as
     requests++;
     return response({ campaigns: [campaign] });
   });
-  await assert.rejects(client.start({ ...approval, maxDailyUsd: 4 }, async () => true), {
-    message: "approval_required",
-  });
-  await assert.rejects(client.start(approval, async () => false), {
-    message: "approval_required",
-  });
+  await assert.rejects(
+    client.start({ ...approval, maxDailyUsd: 4 }, async () => true),
+    {
+      message: "approval_required",
+    },
+  );
+  await assert.rejects(
+    client.start(approval, async () => false),
+    {
+      message: "approval_required",
+    },
+  );
   assert.equal(requests, 2);
 });
 
@@ -112,9 +116,12 @@ test("Telnyx claim refusal prevents network I/O; acceptance is not delivery", as
     assert.equal(new Headers(init?.headers).get("Authorization"), "Bearer t");
     return response({ data: { id: "message-1" } });
   };
-  await assert.rejects(sendTelnyxSms("t", input, async () => false, fake), {
-    message: "approval_required",
-  });
+  await assert.rejects(
+    sendTelnyxSms("t", input, async () => false, fake),
+    {
+      message: "approval_required",
+    },
+  );
   assert.equal(requests, 0);
   assert.deepEqual(await sendTelnyxSms("t", input, async (v) => Object.isFrozen(v), fake), {
     status: "accepted",
@@ -137,43 +144,55 @@ test("Outlook verifies a pinned principal before every message read", async () =
   };
   let profileReads = 0;
   let mailReads = 0;
-  const reader = outlookReader("principal", async () => "token", async (url, init) => {
-    if (String(url).includes("/me?")) {
-      profileReads++;
-      return response({ id: "principal" });
-    }
-    mailReads++;
-    assert.equal(new Headers(init?.headers).get("Prefer"), 'outlook.body-content-type="text"');
-    if (String(url).includes("/messages?")) return response({ value: [row] });
-    assert.ok(String(url).includes("Abc%2B123%3D"));
-    return response({ ...row, body: { contentType: "text", content: "Hello" } });
-  });
+  const reader = outlookReader(
+    "principal",
+    async () => "token",
+    async (url, init) => {
+      if (String(url).includes("/me?")) {
+        profileReads++;
+        return response({ id: "principal" });
+      }
+      mailReads++;
+      assert.equal(new Headers(init?.headers).get("Prefer"), 'outlook.body-content-type="text"');
+      if (String(url).includes("/messages?")) return response({ value: [row] });
+      assert.ok(String(url).includes("Abc%2B123%3D"));
+      return response({ ...row, body: { contentType: "text", content: "Hello" } });
+    },
+  );
   assert.equal((await reader.list())[0]?.id, row.id);
   assert.equal((await reader.open(row.id)).body, "Hello");
   assert.equal(profileReads, 2);
   assert.equal(mailReads, 2);
   let called = 0;
-  const wrong = outlookReader("principal", async () => "token", async () => {
-    called++;
-    return response({ id: "wrong" });
-  });
+  const wrong = outlookReader(
+    "principal",
+    async () => "token",
+    async () => {
+      called++;
+      return response({ id: "wrong" });
+    },
+  );
   await assert.rejects(wrong.list(), { message: "identity_unproven" });
   assert.equal(called, 1);
 });
 
 test("Outlook refuses HTML and path traversal", async () => {
   let called = 0;
-  const reader = outlookReader("p", async () => "token", async (url) => {
-    called++;
-    if (String(url).includes("/me?")) return response({ id: "p" });
-    return response({
-      id: "1",
-      subject: "x",
-      receivedDateTime: "now",
-      isRead: true,
-      body: { contentType: "html", content: "<script>x</script>" },
-    });
-  });
+  const reader = outlookReader(
+    "p",
+    async () => "token",
+    async (url) => {
+      called++;
+      if (String(url).includes("/me?")) return response({ id: "p" });
+      return response({
+        id: "1",
+        subject: "x",
+        receivedDateTime: "now",
+        isRead: true,
+        body: { contentType: "html", content: "<script>x</script>" },
+      });
+    },
+  );
   await assert.rejects(reader.open("../secret"), { message: "provider_error" });
   assert.equal(called, 0);
   await assert.rejects(reader.open("1"), { message: "provider_error" });

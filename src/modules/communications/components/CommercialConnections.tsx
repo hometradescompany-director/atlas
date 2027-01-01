@@ -7,8 +7,7 @@ import {
   openCommercialOutlook,
 } from "../lib/commercial.functions";
 
-const action =
-  "rounded-lg border border-border px-3 py-2 text-sm font-medium disabled:opacity-50";
+const action = "rounded-lg border border-border px-3 py-2 text-sm font-medium disabled:opacity-50";
 
 export function CommercialConnections() {
   const list = useServerFn(listCommercialCampaigns);
@@ -85,9 +84,13 @@ export function CommercialConnections() {
             )}
           </div>
         ) : campaigns ? (
-          <p className="text-sm" role="status">Unavailable: {campaigns.block.replaceAll("_", " ")}</p>
+          <p className="text-sm" role="status">
+            Unavailable: {campaigns.block.replaceAll("_", " ")}
+          </p>
         ) : null}
-        <p className="text-xs text-muted-foreground">Read-only. Campaign start and sending are not commissioned.</p>
+        <p className="text-xs text-muted-foreground">
+          Read-only. Campaign start and sending are not commissioned.
+        </p>
       </div>
       <div className="flex flex-wrap gap-2">
         {(["apollo", "telnyx"] as const).map((item) => (
@@ -116,7 +119,12 @@ export function CommercialConnections() {
           <a className={action} href="https://mail.google.com/" target="_blank" rel="noreferrer">
             Open Gmail
           </a>
-          <a className={action} href="https://outlook.office.com/mail/" target="_blank" rel="noreferrer">
+          <a
+            className={action}
+            href="https://outlook.office.com/mail/"
+            target="_blank"
+            rel="noreferrer"
+          >
             Open Outlook
           </a>
           <button
@@ -148,17 +156,25 @@ export function CommercialConnections() {
                   })
                 }
               >
-                <span className={row.isRead ? "" : "font-semibold"}>{row.subject || "(No subject)"}</span>
-                <span className="block text-xs text-muted-foreground break-words">{row.sender}</span>
+                <span className={row.isRead ? "" : "font-semibold"}>
+                  {row.subject || "(No subject)"}
+                </span>
+                <span className="block text-xs text-muted-foreground break-words">
+                  {row.sender}
+                </span>
               </button>
             ))}
           </div>
         ) : mail ? (
-          <p className="text-sm" role="status">Unavailable: {mail.block.replaceAll("_", " ")}</p>
+          <p className="text-sm" role="status">
+            Unavailable: {mail.block.replaceAll("_", " ")}
+          </p>
         ) : null}
         {message?.ok ? (
           <div className="rounded-lg border border-border p-3 space-y-2">
-            <button className={action} onClick={() => setMessage(null)}>Close message</button>
+            <button className={action} onClick={() => setMessage(null)}>
+              Close message
+            </button>
             <h4 className="font-medium break-words">{message.message.subject}</h4>
             <p className="text-xs break-words">{message.message.sender}</p>
             <pre className="whitespace-pre-wrap break-words font-sans text-sm max-h-96 overflow-auto">
@@ -166,11 +182,21 @@ export function CommercialConnections() {
             </pre>
           </div>
         ) : message ? (
-          <p className="text-sm" role="status">Unavailable: {message.block.replaceAll("_", " ")}</p>
+          <p className="text-sm" role="status">
+            Unavailable: {message.block.replaceAll("_", " ")}
+          </p>
         ) : null}
       </div>
-      {busy ? <p role="status" className="text-sm">Checking connection…</p> : null}
-      {status ? <p role="status" className="text-sm">{status}</p> : null}
+      {busy ? (
+        <p role="status" className="text-sm">
+          Checking connection…
+        </p>
+      ) : null}
+      {status ? (
+        <p role="status" className="text-sm">
+          {status}
+        </p>
+      ) : null}
     </section>
   );
 }

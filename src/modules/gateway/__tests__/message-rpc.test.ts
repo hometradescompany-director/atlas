@@ -2,17 +2,21 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import { handleMessageRpc } from "../lib/message-rpc";
 
-const envelope = JSON.stringify({
-  contract: "atlas-message-envelope/v1",
-  id: "synthetic-1",
-  actorRef: "synthetic:actor",
-  recipientRef: "swarm",
-  purpose: "message",
-  priority: "normal",
-  issuedAtMs: 1000,
-  expiresAtMs: 2000,
-  contentRef: "artifact:sample",
-}, null, 2);
+const envelope = JSON.stringify(
+  {
+    contract: "atlas-message-envelope/v1",
+    id: "synthetic-1",
+    actorRef: "synthetic:actor",
+    recipientRef: "swarm",
+    purpose: "message",
+    priority: "normal",
+    issuedAtMs: 1000,
+    expiresAtMs: 2000,
+    contentRef: "artifact:sample",
+  },
+  null,
+  2,
+);
 
 const rpc = (raw: string) =>
   JSON.stringify({
