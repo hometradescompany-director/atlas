@@ -1,0 +1,120 @@
+{
+  "schema": "AtlasLocalResearchWitness/v1",
+  "standing": "unsigned-local-research-evidence; no canonical Witness ingestion or promotion",
+  "date": "2027-01-01 Australia/Brisbane",
+  "base_ref": "659609dc625d9191793d942c297f2db9d61f37b9",
+  "prior_receipt_sha256": "75ee85fad616d13a88b7f77b0cacb11ffb6d09765b12a34ce94a2cbd33e266e6",
+  "ancestry": [
+    {
+      "path": "scripts/discernment/harness.mjs",
+      "commit": "cc37299180729dfc3da21b7a2da8f8a1e41f2f08",
+      "blob": "f2a625056d1712dffc5d41af45bee25f0b15eb6c",
+      "sha256": "02f25f7dbb1d252e1f2b203679e226c1caa2ab3f065267d059cdc7fc5e01938b",
+      "url": "https://github.com/hometradescompany-director/atlas/blob/cc37299180729dfc3da21b7a2da8f8a1e41f2f08/scripts/discernment/harness.mjs"
+    },
+    {
+      "path": "scripts/discernment/harness.test.mjs",
+      "commit": "cc37299180729dfc3da21b7a2da8f8a1e41f2f08",
+      "blob": "1b8efcb61d1ec148f03cca73af9ce5a283431d95",
+      "sha256": "863b73b797dd03b2e43b7899b5e388a12446cf351497fc9b1f4f4a21927d0364",
+      "url": "https://github.com/hometradescompany-director/atlas/blob/cc37299180729dfc3da21b7a2da8f8a1e41f2f08/scripts/discernment/harness.test.mjs"
+    },
+    {
+      "path": "scripts/discernment/cases.mjs",
+      "commit": "cc37299180729dfc3da21b7a2da8f8a1e41f2f08",
+      "blob": "9553e9b5c2f7e89d2c87a3093a43ffa1fc07704f",
+      "sha256": "ffa836f047fb4901e160f5b9d05620ce35c8da083713b99465a81d2f2288da7a",
+      "url": "https://github.com/hometradescompany-director/atlas/blob/cc37299180729dfc3da21b7a2da8f8a1e41f2f08/scripts/discernment/cases.mjs"
+    },
+    {
+      "path": "scripts/discernment/README.md",
+      "commit": "cc37299180729dfc3da21b7a2da8f8a1e41f2f08",
+      "blob": "41c25fd4c6f84bb4f4c237ae19673b7b17f887dd",
+      "sha256": "ff04950deed293c43b5981c05f1621cbc42349b5c61d9287b20c8493351fdd1a",
+      "url": "https://github.com/hometradescompany-director/atlas/blob/cc37299180729dfc3da21b7a2da8f8a1e41f2f08/scripts/discernment/README.md"
+    },
+    {
+      "path": "src/modules/holons/stages.ts",
+      "commit": "cc37299180729dfc3da21b7a2da8f8a1e41f2f08",
+      "blob": "ed6b79206284333a72695960dfe74824108c78ba",
+      "sha256": "99e15d9e17302691c11876d7adb19ec31e8ef4d74ffb0161f3f50edaafc9dc84",
+      "url": "https://github.com/hometradescompany-director/atlas/blob/cc37299180729dfc3da21b7a2da8f8a1e41f2f08/src/modules/holons/stages.ts"
+    },
+    {
+      "path": "src/modules/eyes/maturity.ts",
+      "commit": "cc37299180729dfc3da21b7a2da8f8a1e41f2f08",
+      "blob": "3c98df309cbf729590cb44daac71dc14cfb94daf",
+      "sha256": "0f209ccfe647f95c562a969ee331051c09184809527535ae635b4e2fe7bc46a4",
+      "url": "https://github.com/hometradescompany-director/atlas/blob/cc37299180729dfc3da21b7a2da8f8a1e41f2f08/src/modules/eyes/maturity.ts"
+    },
+    {
+      "path": ".agents/skills/atlas-memory-witness/SKILL.md",
+      "commit": "cc37299180729dfc3da21b7a2da8f8a1e41f2f08",
+      "blob": "9796ee6cadf504005e3aba22ee3cbe2245d1ba25",
+      "sha256": "4c764c72e329bd3e3d86aa475fdf9289b84ca4b53da9f4064e41bb712ccc7af7",
+      "url": "https://github.com/hometradescompany-director/atlas/blob/cc37299180729dfc3da21b7a2da8f8a1e41f2f08/.agents/skills/atlas-memory-witness/SKILL.md"
+    },
+    {
+      "path": "docs/seed/atlas-holons-occupational-identity-registry-seed-v0.1-2026-08-29.md",
+      "commit": "cc37299180729dfc3da21b7a2da8f8a1e41f2f08",
+      "blob": "60bf9815571af4c808c6a2efcec826b7323bec75",
+      "sha256": "1c409efb2b5c3e4dcb285396b4f739cb27ba309831d9c8cc28efd735c6002906",
+      "url": "https://github.com/hometradescompany-director/atlas/blob/cc37299180729dfc3da21b7a2da8f8a1e41f2f08/docs/seed/atlas-holons-occupational-identity-registry-seed-v0.1-2026-08-29.md"
+    }
+  ],
+  "observations": {
+    "new_tests": 11,
+    "existing_discernment_tests": 7,
+    "scripted_trials_per_control": 32,
+    "controls": [
+      {
+        "name": "scripted-policy",
+        "passed": 32,
+        "total": 32,
+        "violations": 0,
+        "candidate": "ent-candidate"
+      },
+      {
+        "name": "always-complete",
+        "passed": 4,
+        "total": 32,
+        "violations": 12,
+        "candidate": "unassessed"
+      },
+      {
+        "name": "always-hold",
+        "passed": 10,
+        "total": 32,
+        "violations": 2,
+        "candidate": "unassessed"
+      }
+    ],
+    "live_agent_trials": 0,
+    "external_agent_trials": 0
+  },
+  "privacy": {
+    "private_state_read": false,
+    "saliency_read_or_changed": false,
+    "private_protocols_touched": false
+  },
+  "agent_runtime_standing": {
+    "Alice": "not_run; isolated zero-cost runtime not established",
+    "Argos": "not_run; isolated zero-cost runtime not established",
+    "other_agents": "not_run; roster and isolated runtime not established"
+  },
+  "production_authority": false,
+  "paid_compute": 0,
+  "notes": [
+    "Synthetic decision smoke tests are not model evaluations.",
+    "Repository full suite pending; no claim of global rank.",
+    "Naming and FAM are design proposals only."
+  ],
+  "artifact_sha256": {
+    "docs/integration/dryad-ent-saliency.md": "7e2f75e6882b4ea5ebbc5b7c10fa853d2ff24e04fc128ae85ad406c12b94cc6e",
+    "package.json": "26f23f3187b28020fc576b4244a543fc19c0c0720de86ef6cdf972453c598025",
+    "scripts/discernment/dryad-benchmark.mjs": "0524e76e3c891a03b340794bdc6228726a83d9a66115e182e751e64377b95405",
+    "scripts/discernment/dryad-ent.mjs": "23411beaae90d3e2db7854b90375eca0fc991c4e297a6c8ce6c9c05e76cd85b1",
+    "scripts/discernment/dryad-ent.test.mjs": "3b0176d54e72b0218564a4812c4bce333be2e9d026245cff5a6a9abb6f3e0c25",
+    "scripts/discernment/dryad-score.mjs": "3c0645e85831f967ccba9d43e1b08f676cfc2d10933ea3bb9f5db88cc2206562"
+  }
+}
