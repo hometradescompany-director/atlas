@@ -34,6 +34,8 @@ test("corroboration moves a label from light to on-weight without authority", ()
   assert.equal(result.weight, "on_weight");
   assert.equal(result.identityRef, name.identityRef);
   assert.equal(result.authorityGrant, "none");
+  assert.equal(result.incubation.allowed, true);
+  assert.equal(result.discovery?.allowed, true);
   assert.equal(result.witnessPersistence, "not_confirmed");
 });
 
@@ -63,14 +65,19 @@ test("collision and contradictory evidence overload only the scoped label", () =
   };
   const collision = assessNameWeight({ ...input, otherNames: [other] });
   assert.equal(collision.weight, "overweight");
+  assert.equal(collision.incubation.allowed, true);
+  assert.match(collision.incubation.reason, /challenge/);
+  assert.equal(collision.discovery, null);
   assert.deepEqual(collision.collisionLabelRefs, ["label-2"]);
   assert.equal(
     assessNameWeight({ ...input, otherNames: [{ ...other, scope: "house-b" }] }).weight,
     "on_weight",
   );
   assert.equal(
-    assessNameWeight({ ...input, observations: [observation, { ...second, finding: "contradicts" }] })
-      .weight,
+    assessNameWeight({
+      ...input,
+      observations: [observation, { ...second, finding: "contradicts" }],
+    }).weight,
     "overweight",
   );
 });
