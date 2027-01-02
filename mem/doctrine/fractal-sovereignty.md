@@ -41,6 +41,72 @@ Identity → Doctrine → Firmware → Memory → Events → Continuity → Curr
 Without firmware, doctrine stays descriptive.
 Without memory, the identity wakes without history every time.
 
+## Firmware continuity (candidate clarification, 2026-09-24)
+
+Firmware is not an ordinary mutable file. It is the currently governing
+projection of doctrine into behaviour. A sovereign identity may therefore
+**change which firmware governs now** without erasing the fact that earlier
+firmware governed before.
+
+Canonical rule:
+
+> **Firmware may evolve. Firmware history may not disappear.**
+>
+> **A governing rule may cease to govern without ceasing to have governed.**
+
+Permitted transitions are non-destructive:
+
+```text
+active -> superseded
+active -> disabled
+active -> rolled_back
+active -> replaced
+candidate -> active
+```
+
+A firmware transition must preserve, where applicable:
+
+- the identity and version of the prior governing firmware;
+- the replacement, supersession, disablement or rollback event;
+- who or what authorised the transition;
+- effective time and observation/system time where distinct;
+- the reason/evidence for the change;
+- relationships to the doctrine, capability boundary or incident that motivated it;
+- the recovery path to the prior version.
+
+Ordinary runtime authority must not include a destructive `delete firmware`
+operation. The identity governed by firmware cannot silently erase inconvenient
+governing history, and an executing agent cannot manufacture authority by
+removing the rule that constrains it.
+
+Physical infrastructure may still be capable of destroying bytes. That is not a
+normal firmware transition. It is an infrastructure-level loss/destruction
+event and must be treated through Preserve the Path: attributable where
+possible, with the resulting absence typed honestly if recovery is lost.
+
+This clarification creates no firmware table, no immutable-storage mandate and
+no new event family. It constrains the semantics of any future firmware
+embodiment. C17 preserves the historical path; C14 governs continuity and
+transformation; C12 owns which identities carry firmware and how that firmware
+may govern.
+
+### Developmental provenance
+
+- **Change:** firmware lifecycle now explicitly distinguishes changing current
+  governance from deleting historical governance.
+- **Replaces:** the earlier implicit assumption that firmware mutability could be
+  inferred from generic state-transition and provenance rules.
+- **Why:** a concrete deletion thought experiment exposed the causal gap:
+  deleting a rule that previously governed an identity makes later behaviour
+  harder or impossible to explain.
+- **Evidence:** user-authored architectural correction on 2026-09-24; existing
+  C12 firmware definition; C17 Preserve the Path and append-only provenance
+  constraints.
+- **Status:** candidate clarification under held C12.
+- **Consequence:** future firmware implementations must model change as
+  attributable supersession/disablement/rollback/replacement rather than silent
+  deletion.
+
 ## Sovereignty test
 
 An identity requires firmware + active memory only if it holds one or more of:
