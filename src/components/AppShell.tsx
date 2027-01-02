@@ -2,6 +2,7 @@ import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Home, Users, FileText, Hammer, Sparkles, Search, Bell, Plus, Bot, Boxes } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useContextualCreate } from "@/components/atlas/contextual-create";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
 import { OrganisationSwitcher } from "@/modules/tenancy/components/OrganisationSwitcher";
@@ -24,13 +25,14 @@ const tabs = [
 ];
 
 // Fires the same shortcut the CommandPalette listens for, so external
-// affordances (search button, quick-create button) open the palette.
+// search affordances open the palette; creation is dispatched independently.
 function openPalette() {
   window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }));
 }
 
 export function AppShell() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const contextualCreate = useContextualCreate(path);
   const isActive = (to: string) => path.startsWith(to);
 
   useEffect(() => {
@@ -79,9 +81,11 @@ export function AppShell() {
             <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-primary pulse-dot" />
           </button>
           <button
-            onClick={openPalette}
+            onClick={contextualCreate.run}
             className="grid place-items-center h-9 w-9 shrink-0 rounded-xl gradient-primary text-primary-foreground shadow-glow active:scale-95 transition"
-            aria-label="Quick create"
+            aria-label={contextualCreate.label}
+            title={contextualCreate.label}
+            aria-disabled={!contextualCreate.available}
           >
             <Plus className="h-4 w-4" />
           </button>

@@ -34,24 +34,26 @@ export function custodyBucketPolicy(project: string, loc = "australia-southeast1
 export type ProvisionState = "created" | "already_present" | "permission_denied" | "root_not_configured";
 
 export interface BucketProvision {
-  state: ProvisionState;
+  state: ProvisionState | "planned" | "verification_required" | "configuration_mismatch";
   bucket: string | null;
   policy: BucketPolicy | null;
 }
 
 export async function ensureCustodyBucket(dryRun = true): Promise<BucketProvision> {
-  if (authMethodInUse() === "none") {
+  if (authMethodInUse() === "none" || !process.env["GOOGLE_CLOUD_PROJECT"]) {
     return { state: "root_not_configured", bucket: null, policy: null };
   }
   const project = projectId();
   const policy = custodyBucketPolicy(project, region());
-  if (dryRun) return { state: "already_present", bucket: policy.name, policy };
+  if (process.env["GCS_BUCKET"] && process.env["GCS_BUCKET"] !== policy.name)
+    return { state: "configuration_mismatch", bucket: null, policy };
+  if (dryRun) return { state: "planned", bucket: policy.name, policy };
 
   const token = await accessToken();
   const res = await fetch(
     `https://storage.googleapis.com/storage/v1/b?project=${encodeURIComponent(project)}`,
     {
-      method: "POST",
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(15_000),
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify({
         name: policy.name,
@@ -64,7 +66,24 @@ export async function ensureCustodyBucket(dryRun = true): Promise<BucketProvisio
       }),
     },
   );
-  if (res.status === 409) return { state: "already_present", bucket: policy.name, policy };
+  if (res.status === 409 || res.ok) {
+    // A 409 is global name conflict, NOT proof of ownership. Verify the exact
+    // bucket by listing in the configured project and checking its protection.
+    const list = await fetch("https://storage.googleapis.com/storage/v1/b?project=" +
+      encodeURIComponent(project) + "&prefix=" + encodeURIComponent(policy.name), {
+      method: "GET", redirect: "error", signal: AbortSignal.timeout(15_000),
+      headers: { authorization: "Bearer " + token },
+    });
+    if (!list.ok) return { state: "verification_required", bucket: null, policy };
+    const body = await list.json() as { items?: Array<{ name?: string; location?: string; storageClass?: string;
+      iamConfiguration?: { uniformBucketLevelAccess?: { enabled?: boolean }; publicAccessPrevention?: string } }> };
+    const bucket = body.items?.find(b => b.name === policy.name);
+    if (!bucket || bucket.location?.toUpperCase() !== policy.location || bucket.storageClass !== policy.storageClass ||
+        bucket.iamConfiguration?.uniformBucketLevelAccess?.enabled !== true ||
+        bucket.iamConfiguration?.publicAccessPrevention !== "enforced")
+      return { state: "verification_required", bucket: null, policy };
+    return { state: res.status === 409 ? "already_present" : "created", bucket: policy.name, policy };
+  }
   if (res.status === 403) return { state: "permission_denied", bucket: null, policy };
   if (!res.ok) {
     throw cloudError("service_unavailable", "request", "cloud_storage", {
@@ -72,7 +91,7 @@ export async function ensureCustodyBucket(dryRun = true): Promise<BucketProvisio
       providerMessage: redactedExcerpt(await res.text()),
     });
   }
-  return { state: "created", bucket: policy.name, policy };
+  return { state: "verification_required", bucket: null, policy };
 }
 
 export interface DriveIdentityProvision {

@@ -1,3 +1,4 @@
+import { useContextCreateAction } from "@/components/atlas/contextual-create";
 // Registry Console — Mission Control surface for the Universal Registry Framework.
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -33,6 +34,7 @@ function RegistryConsole() {
   const fetchViolations = useServerFn(listTablesMissingEventTriggers);
   const [selected, setSelected] = useState<string | null>(null);
   const [birthOpen, setBirthOpen] = useState(false);
+  useContextCreateAction("registry", () => setBirthOpen(true));
   const [filter, setFilter] = useState<RegistryStatus | "all">("all");
   const [query, setQuery] = useState("");
 

@@ -1,3 +1,4 @@
+import { useContextCreateAction } from "@/components/atlas/contextual-create";
 // Properties Index — Property OS front door. Premium visual + virtualized
 // so it stays smooth as the portfolio scales into thousands of sites.
 
@@ -21,6 +22,7 @@ function PropertiesIndex() {
   const [items, setItems] = useState<PropertyRow[] | null>(null);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
+  useContextCreateAction("property", () => setOpen(true));
   const [form, setForm] = useState({ address_line1: "", suburb: "", state: "", postcode: "" });
   const nav = useNavigate();
 

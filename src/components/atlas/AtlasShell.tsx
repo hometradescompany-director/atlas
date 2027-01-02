@@ -8,6 +8,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Map as MapIcon, LayoutGrid, Sparkles, Search, MoreHorizontal, Bell, Plus, Home, BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useContextualCreate } from "@/components/atlas/contextual-create";
 import { CommandPalette } from "@/components/CommandPalette";
 import { HubSwitcher } from "@/components/atlas/HubSwitcher";
 import { AtlasBreadcrumb } from "@/components/atlas/AtlasBreadcrumb";
@@ -32,6 +33,7 @@ export function openPalette() {
 
 export function AtlasShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const contextualCreate = useContextualCreate(path);
   const isActive = (to: string, exact?: boolean) =>
     exact ? path === to || path === `${to}/` : path.startsWith(to);
 
@@ -109,9 +111,11 @@ export function AtlasShell({ children }: { children: ReactNode }) {
             <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-primary pulse-dot" />
           </button>
           <button
-            onClick={openPalette}
+            onClick={contextualCreate.run}
             className="grid shrink-0 place-items-center h-9 w-9 rounded-xl gradient-primary text-primary-foreground shadow-glow active:scale-95 transition"
-            aria-label="Quick create"
+            aria-label={contextualCreate.label}
+            title={contextualCreate.label}
+            aria-disabled={!contextualCreate.available}
           >
             <Plus className="h-4 w-4" />
           </button>

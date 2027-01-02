@@ -79,14 +79,13 @@ async function probe<T>(
   try {
     const res = await fetch(`${GATEWAY_URL}/${path}`, { method: "GET", headers: headers(connectionKey) });
     if (!res.ok) {
-      const body = await res.text();
-      probes.push({ path, purpose, status: res.status, ok: false, error: body.slice(0, 400) });
+      probes.push({ path, purpose, status: res.status, ok: false, error: `GitHub connector refused HTTP ${res.status}; provider body withheld.` });
       return null;
     }
     probes.push({ path, purpose, status: res.status, ok: true, error: null });
     return (await res.json()) as T;
-  } catch (e) {
-    probes.push({ path, purpose, status: null, ok: false, error: (e as Error).message });
+  } catch {
+    probes.push({ path, purpose, status: null, ok: false, error: "GitHub connector unavailable; no fallback attempted" });
     return null;
   }
 }
@@ -151,7 +150,7 @@ export async function inspectGithubInstallations(
       ...empty,
       status: first?.status === 401 || first?.status === 403 ? "unauthorised" : "error",
       statement:
-        "The connection is linked but GitHub refused the identity probe. The provider response is preserved verbatim below; no retry against the GitHub API was attempted.",
+        "The connection is linked but GitHub refused the identity probe. The provider status is preserved below; no retry against the GitHub API was attempted.",
     };
   }
 

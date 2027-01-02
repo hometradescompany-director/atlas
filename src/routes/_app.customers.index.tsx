@@ -1,3 +1,4 @@
+import { useContextCreateAction } from "@/components/atlas/contextual-create";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useStore, store, uid } from "@/lib/store";
@@ -11,6 +12,7 @@ function CustomersPage() {
   const customers = useStore((s) => s.customers);
   const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
+  useContextCreateAction("customer", () => setAdding(true));
 
   const list = customers.filter((c) => (c.name + c.address + c.phone).toLowerCase().includes(q.toLowerCase()));
 
