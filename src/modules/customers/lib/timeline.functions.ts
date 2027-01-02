@@ -7,6 +7,7 @@
 // no parallel events table.
 
 import { createServerFn } from "@tanstack/react-start";
+import { communicationEventName } from "@/modules/communications/lib/event-name";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export interface CustomerTimelineEntry {
@@ -107,7 +108,7 @@ export const getCustomerTimeline = createServerFn({ method: "POST" })
     }));
     (cRes.data ?? []).forEach((c: any) => out.push({
       id: `c:${c.id}`, at: c.occurred_at,
-      kind: c.direction === "outbound" ? "communication.sms.sent" : "communication.sms.received",
+      kind: communicationEventName(c.channel, c.direction),
       pillar: "communications", cellKind: "communication", cellId: c.id,
       label: `${c.channel.toUpperCase()} ${c.direction === "outbound" ? "→" : "←"} ${c.contact_handle ?? ""}: ${(c.body ?? "").slice(0, 80)}`,
       payload: { channel: c.channel, direction: c.direction },
@@ -150,6 +151,8 @@ function humanize(name: string, payload: any): string {
       return `Imported ${payload?.inserted ?? 0} messages`;
     case "communication.sms.sent": return "SMS sent";
     case "communication.sms.received": return "SMS received";
+    case "communication.email.sent": return "Email sent";
+    case "communication.email.received": return "Email received";
     case "document.committed": return "Document committed";
     default: return name;
   }

@@ -2,6 +2,7 @@
 // link customer, update components. All authenticated.
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { communicationEventName } from "@/modules/communications/lib/event-name";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { assertCanLinkCustomerToProperty } from "./property-link-auth";
@@ -310,7 +311,7 @@ export const getPropertyTimeline = createServerFn({ method: "POST" })
     }));
     (cRes.data ?? []).forEach((c: any) => out.push({
       id: `c:${c.id}`, at: c.occurred_at,
-      kind: c.direction === "outbound" ? "communication.sms.sent" : "communication.sms.received",
+      kind: communicationEventName(c.channel, c.direction),
       pillar: "communications",
       cellKind: "communication", cellId: c.id,
       label: `${c.channel.toUpperCase()} ${c.direction === "outbound" ? "→" : "←"} ${c.contact_handle ?? ""}: ${(c.body ?? "").slice(0, 80)}`,

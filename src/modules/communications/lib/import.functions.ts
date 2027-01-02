@@ -6,6 +6,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ParsedMessage } from "../types";
 import { dedupHash } from "./dedup";
+import { communicationEventName } from "./event-name";
 import { autoParse, handlesMatch } from "./parsers";
 import { linkCommunicationToEvidence } from "./linker";
 
@@ -78,7 +79,7 @@ export const importCommunications = createServerFn({ method: "POST" })
     const { data: inserted, error } = await supabase
       .from("communications")
       .upsert(rows, { onConflict: "dedup_hash", ignoreDuplicates: true })
-      .select("id,occurred_at,direction,body");
+      .select("id,occurred_at,direction,body,channel");
     if (error) throw error;
     const insertedCount = inserted?.length ?? 0;
 
@@ -121,10 +122,10 @@ export const importCommunications = createServerFn({ method: "POST" })
       }];
       for (const r of inserted ?? []) {
         evs.push({
-          name: r.direction === "outbound" ? "communication.sms.sent" : "communication.sms.received",
+          name: communicationEventName(r.channel, r.direction),
           pillar: "communications" as const,
           cellKind: "communication", cellId: r.id,
-          payload: { communication_id: r.id, source: data.source, customer_id: customer?.id ?? null },
+          payload: { communication_id: r.id, source: data.source, customer_id: customer?.id ?? null, channel: r.channel },
           occurredAt: r.occurred_at,
           dedupKey: `comm:${r.id}`,
         });
