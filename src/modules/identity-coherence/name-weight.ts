@@ -1,6 +1,8 @@
 // Name Weight v1 — a read-only projection adjacent to the C11 coherence policy.
 // Names are contextual labels, not identity, authority, worth or legal status.
 // References: W3C SKOS lexical labels; Unicode UTS #39 identifier-security guidance.
+import { evaluateProposedWork, INCUBATION_STATE, type IncubationState } from "../incubation";
+
 export type NameWeight = "light" | "on_weight" | "overweight";
 
 export interface ScopedName {
@@ -42,7 +44,10 @@ function comparisonKey(label: string): string {
 }
 
 /** Assess the label in one context and one time window. No automatic rename or merge. */
-export function assessNameWeight(input: NameWeightInput) {
+export function assessNameWeight(
+  input: NameWeightInput,
+  incubationState: IncubationState = INCUBATION_STATE,
+) {
   const { name, observations, otherNames, asOf, maxAgeMs } = input;
   if (
     !Number.isFinite(asOf) ||
@@ -110,6 +115,14 @@ export function assessNameWeight(input: NameWeightInput) {
     maxAgeMs,
     weight,
     reasons,
+    incubation: evaluateProposedWork(
+      { kind: weight === "overweight" ? "challenge" : "observe" },
+      incubationState,
+    ),
+    discovery:
+      weight === "on_weight"
+        ? evaluateProposedWork({ kind: "discover_invariant" }, incubationState)
+        : null,
     supportingSourceCount: sources.size,
     evidenceRefs: [...new Set(relevant.map((o) => o.evidenceRef))].sort(),
     collisionLabelRefs: [...new Set(collisions)].sort(),
