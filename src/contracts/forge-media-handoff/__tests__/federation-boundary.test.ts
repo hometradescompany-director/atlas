@@ -26,12 +26,10 @@ describe("Forge media federation boundary", () => {
     expect(media!.embodiments).toContain("svc.world-weaver.standalone");
   });
 
-  // Superseded 2026-09-14: the mount is now DECLARED, because the evidence
-  // contract exists in Atlas. It must never reach implemented or tested while
-  // no endpoint, token or transport exists.
-  it("keeps the Atlas mount declared and never implemented without a transport", () => {
+  it("records receiver source while keeping the live federation edge unverified", () => {
     expect(forge().atlasMount.state).toBe("declared");
-    expect(forge().atlasMount.entry.kind).toBe("unknown");
+    expect(forge().atlasMount.entry).toMatchObject({ kind: "known", value: expect.stringContaining("/api/public/v1/events") });
+    expect(forge().atlasMount.note).toContain("live authenticated producer/receiver roundtrip remains unverified");
     expect(forge().embodimentState).toBe("standalone_only");
   });
 
@@ -40,7 +38,8 @@ describe("Forge media federation boundary", () => {
       expect.objectContaining({ kind: "known", value: FORGE_MEDIA_HANDOFF_CONTRACT }),
     );
     expect(forge().eventHandoff.direction).toBe("inbound");
-    expect(forge().eventHandoff.idempotency.kind).toBe("unknown");
+    expect(forge().eventHandoff.contracts).toContain("atlas-event/v1");
+    expect(forge().eventHandoff.idempotency).toMatchObject({ kind: "known", value: expect.stringContaining("same event_id") });
     expect(forge().capabilitiesOffered).toEqual([]);
     expect(forge().capabilitiesConsumed).toEqual([]);
     expect(forge().authority.grantsAuthority).toBe(false);
@@ -51,3 +50,4 @@ describe("Forge media federation boundary", () => {
     expect(forge().provenance.supersedes.join(" ")).toContain("no seam of any kind");
   });
 });
+

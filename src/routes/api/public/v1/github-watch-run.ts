@@ -15,13 +15,12 @@ export const Route = createFileRoute("/api/public/v1/github-watch-run")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const key =
-          request.headers.get("apikey") ??
-          request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
-          "";
-        const expected =
-          process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"] ?? "";
-        if (!key || !expected || key !== expected) return unauthorised();
+        const key = request.headers.get("x-github-watch-secret") ?? "";
+        const expected = process.env["ATLAS_GITHUB_WATCH_SCHEDULER_SECRET"] ?? "";
+        if (!key || !expected) return unauthorised();
+        const { createHash, timingSafeEqual } = await import("node:crypto");
+        const digest = (value: string) => createHash("sha256").update(value, "utf8").digest();
+        if (!timingSafeEqual(digest(key), digest(expected))) return unauthorised();
 
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -32,13 +31,6 @@ export const Route = createFileRoute("/api/public/v1/github-watch-run")({
               ok: true,
               ran: outcomes.length,
               changed: outcomes.filter((o) => o.changed).length,
-              outcomes: outcomes.map((o) => ({
-                focusAccount: o.focusAccount,
-                status: o.status,
-                changed: o.changed,
-                changeCount: o.changes.length,
-                observedAt: o.observedAt,
-              })),
             }),
             { headers: { "Content-Type": "application/json" } },
           );

@@ -65,20 +65,20 @@ describe("HomeFlow observed evidence — defaults, never canon", () => {
 
 
 describe("HomeFlow evidence intake — declares the gap, never fills it", () => {
-  it("names both HomeFlow gaps with an exact missing declaration and an existing route", () => {
+  it("names both HomeFlow evidence intake topics with a source and an existing route", () => {
     expect(EVIDENCE_GAPS).toHaveLength(2);
     for (const g of EVIDENCE_GAPS) {
       expect(g.missing.length).toBeGreaterThan(10);
-      expect(g.absenceSource).toContain("src/modules/software/registry.ts");
+      expect(g.absenceSource).toContain("src/modules/software/");
       expect(g.inspectionRoute.startsWith("/more/software/")).toBe(true);
       expect(g.fields.some((f) => f.key === "witnessedBy" && f.required)).toBe(true);
     }
   });
 
-  it("leaves the canonical HomeFlow absences untouched", () => {
+  it("preserves observed repository fields and unknown deployment health", () => {
     const repo = REPOSITORIES.find((r) => r.id === "repo.homeflow")!;
-    expect(repo.provider.kind).not.toBe("known");
-    expect(repo.url.kind).not.toBe("known");
+    expect(repo.provider.kind).toBe("known");
+    expect(repo.url.kind).toBe("known");
     const product = PRODUCTS.find((p) => p.id === "product.homeflow")!;
     expect(product.health.deployment).toBe("unknown");
   });

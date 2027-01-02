@@ -41,8 +41,13 @@ export const SOFTWARE_FILTER_PRESETS: SavedSoftwareSearch[] = [
   },
 ];
 
-function isBrowser(): boolean {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+function getStorage(): Storage | undefined {
+  try {
+    return typeof window === "undefined" ? undefined : window.localStorage;
+  } catch {
+    // Accessing the getter itself can throw in a restricted browser context.
+    return undefined;
+  }
 }
 
 function normalise(value: unknown): SavedSoftwareSearch | null {
@@ -59,9 +64,8 @@ function normalise(value: unknown): SavedSoftwareSearch | null {
 }
 
 export function loadSavedSearches(): SavedSoftwareSearch[] {
-  if (!isBrowser()) return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = getStorage()?.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -72,12 +76,10 @@ export function loadSavedSearches(): SavedSoftwareSearch[] {
 }
 
 function persist(rows: SavedSoftwareSearch[]): SavedSoftwareSearch[] {
-  if (isBrowser()) {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
-    } catch {
-      /* storage unavailable — presets still work for this session */
-    }
+  try {
+    getStorage()?.setItem(STORAGE_KEY, JSON.stringify(rows));
+  } catch {
+    /* storage unavailable — presets still work for this session */
   }
   return rows;
 }

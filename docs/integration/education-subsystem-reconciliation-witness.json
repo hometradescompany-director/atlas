@@ -1,0 +1,18 @@
+{
+  "contract": "EducationSubsystemReconciliation/v1",
+  "parent": "8a97fbd356bd7335466fe6b41e0f67a703aa70ee",
+  "observed_failed_run": 52987305588,
+  "observed_job": 164060873382,
+  "failures": 3,
+  "passed": 4238,
+  "skipped": 41,
+  "changes": [
+    "Register Education as class B, Atlas-owned, read-only",
+    "Add explicit Education spine ownership; keep legacy strategy identifiers",
+    "Update generated inventory by exact one-file delta; no new aliased architecture imports",
+    "Add classification regression test"
+  ],
+  "local_registry_assertions": 4,
+  "standing": "remote certification pending",
+  "notes": "Existing inventory file counts for unrelated modules were not regenerated; no claim of repository-wide inventory refresh."
+}

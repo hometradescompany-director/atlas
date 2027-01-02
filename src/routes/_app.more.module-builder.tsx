@@ -30,6 +30,8 @@ const modulesQO = queryOptions({
 });
 
 export const Route = createFileRoute("/_app/more/module-builder")({
+  // Supabase sessions live in browser storage, so authenticated queries must start client-side.
+  ssr: false,
   loader: ({ context }) => context.queryClient.ensureQueryData(modulesQO),
   component: ModuleBuilderPage,
   errorComponent: ({ error }) => (

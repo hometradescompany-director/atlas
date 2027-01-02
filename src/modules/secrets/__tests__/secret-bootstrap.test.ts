@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach, afterEach } from "vitest";
+import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 
 import {
@@ -151,6 +151,27 @@ describe("resolver policy", () => {
 });
 
 describe("posture and bootstrap expose no values", () => {
+  it("reports a missing MCP public origin as required configuration", async () => {
+    vi.stubEnv("VITE_MCP_PUBLIC_ORIGIN", "");
+    try {
+      expect(descriptor("VITE_MCP_PUBLIC_ORIGIN")).toMatchObject({
+        class: "public_config",
+        required: true,
+        configOnly: true,
+        rotatable: false,
+        consumers: ["src/lib/mcp/index.ts"],
+      });
+      const posture = await secretPosture();
+      expect(
+        posture.entries.find((entry) => entry.descriptorId === "VITE_MCP_PUBLIC_ORIGIN"),
+      ).toMatchObject({ state: "external_required", required: true, present: false });
+      const result = await bootstrapMissingSecrets({ dryRun: true });
+      expect(result.externalRequired).toContain("VITE_MCP_PUBLIC_ORIGIN");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("posture entries carry fingerprints only", async () => {
     const posture = await secretPosture();
     const text = JSON.stringify(posture);
@@ -178,6 +199,12 @@ describe("posture and bootstrap expose no values", () => {
       if (isDerivable(d)) expect(d.class).toBe("derived_internal");
       if (d.rotatable) expect(d.class).toBe("derived_internal");
     }
+    expect(descriptor("ATLAS_GITHUB_WATCH_SCHEDULER_SECRET")?.consumers).toEqual([
+      "src/routes/api/public/v1/github-watch-run.ts",
+    ]);
+    expect(descriptor("CRON_SECRET")?.consumers).not.toContain(
+      "src/routes/api/public/v1/github-watch-run.ts",
+    );
   });
 });
 

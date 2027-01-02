@@ -3,7 +3,7 @@
 // These tests assert real browser input behaviour (held drags, pointer
 // interruption, wheel zoom, keyboard activation) against the camera state the
 // map actually persists, not against the parallax layer or any derived label.
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./harness";
 import { signInAs, gotoSettled } from "./fixtures/auth";
 
 const CAMERA_KEY = "atlas.spatial-camera.v1";
@@ -22,6 +22,13 @@ async function camera(page: Page): Promise<Camera> {
     const c = raw ? JSON.parse(raw) : {};
     return { zoom: c.zoom ?? 1, x: c.x ?? 0, y: c.y ?? 0, selectedId: c.selectedId ?? null };
   }, CAMERA_KEY);
+}
+
+async function renderedCamera(page: Page) {
+  const raw = await page.getByTestId("atlas-camera").getAttribute("data-camera");
+  if (!raw) throw new Error("atlas camera exposed no rendered geometry");
+  const [x, y, zoom] = raw.split("|").map(Number);
+  return { x, y, zoom };
 }
 
 async function openMap(page: Page) {
@@ -107,14 +114,18 @@ test.describe("Atlas Home spatial map", () => {
         },
         true,
       );
-    });
+    }, undefined);
     await openMap(page);
     const c = await stageCentre(page);
     const before = await camera(page);
 
     // Genuine browser-originated touch input via CDP — not a synthetic
     // dispatchEvent. touchCancel makes Chromium emit a real pointercancel.
-    const cdp = await page.context().newCDPSession(page);
+    const cdp = await page.protocol();
+    await cdp.send("Emulation.setTouchEmulationEnabled", {
+      enabled: true,
+      maxTouchPoints: 1,
+    });
     const point = (x: number, y: number) => [{ x, y, id: 1, radiusX: 4, radiusY: 4, force: 1 }];
 
     await cdp.send("Input.dispatchTouchEvent", {
@@ -125,14 +136,13 @@ test.describe("Atlas Home spatial map", () => {
       type: "touchMove",
       touchPoints: point(c.x + 70, c.y + 50),
     });
-    const during = await camera(page);
-    expect(during.x).not.toBe(before.x);
+    await expect.poll(async () => (await camera(page)).x).not.toBe(before.x);
 
     await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __cancels: number }).__cancels))
+      .toBeGreaterThan(0);
     const cancelled = await camera(page);
-    expect(
-      await page.evaluate(() => (window as unknown as { __cancels: number }).__cancels),
-    ).toBeGreaterThan(0);
 
     // Motion after the cancel must not pan: the drag is over. A fresh touch
     // sequence that only moves proves the old drag state was released, because
@@ -155,14 +165,13 @@ test.describe("Atlas Home spatial map", () => {
     await page.mouse.move(c.x, c.y);
 
     await page.mouse.wheel(0, -300);
-    const zoomedIn = await camera(page);
-    expect(zoomedIn.zoom).toBeGreaterThan(1);
+    await expect.poll(async () => (await camera(page)).zoom).toBeGreaterThan(1);
 
     for (let i = 0; i < 14; i += 1) await page.mouse.wheel(0, -600);
-    expect((await camera(page)).zoom).toBeCloseTo(5, 5);
+    await expect.poll(async () => (await camera(page)).zoom).toBeCloseTo(5, 5);
 
     for (let i = 0; i < 30; i += 1) await page.mouse.wheel(0, 600);
-    expect((await camera(page)).zoom).toBeCloseTo(0.5, 5);
+    await expect.poll(async () => (await camera(page)).zoom).toBeCloseTo(0.5, 5);
   });
 
   test("zoom buttons change zoom symmetrically and reset restores default", async ({ page }) => {
@@ -309,6 +318,8 @@ test.describe("Atlas Home spatial map", () => {
     await page.mouse.down();
     await page.mouse.move(c.x + 90, c.y + 60, { steps: 6 });
     await page.mouse.up();
+    const rendered = await renderedCamera(page);
+    await expect.poll(() => camera(page)).toMatchObject(rendered);
     const panned = await camera(page);
 
     const id = (await page.locator("[data-atlas-body]").first().getAttribute("data-atlas-body"))!;

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { signOut, isErrorSurface } from "./fixtures/auth";
 
 // The public front door must stand on its own: readable, indexable and
@@ -11,7 +11,7 @@ test.describe("public entry", () => {
   test("renders the Atlas hero without a session and stays on /", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      /navigable collection of maps/i,
+      /continuity infrastructure for the web/i,
     );
     await page.waitForTimeout(1200); // any auth-driven redirect would fire by now
     expect(new URL(page.url()).pathname).toBe("/");
@@ -31,10 +31,15 @@ test.describe("public entry", () => {
     await expect(page.locator("h1")).toHaveCount(1);
   });
 
-  test("describes the three lenses", async ({ page }) => {
+  test("describes the continuity capabilities", async ({ page }) => {
     await page.goto("/");
-    for (const lens of ["Map", "Hub", "Companions"]) {
-      await expect(page.getByRole("heading", { level: 2, name: lens })).toBeVisible();
+    for (const capability of [
+      "Continuity",
+      "Federation",
+      "Governance",
+      "Provenance & evidence",
+    ]) {
+      await expect(page.getByRole("heading", { level: 3, name: capability })).toBeVisible();
     }
   });
 
@@ -45,9 +50,21 @@ test.describe("public entry", () => {
     await expect(page.getByLabel(/email/i).first()).toBeVisible();
   });
 
-  test("the projection tree is explorable without an account", async ({ page }) => {
+  test("the architecture call to action reaches the architecture section", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: /explore the projection tree/i }).click();
+    await page.getByRole("link", { name: /view architecture/i }).click();
+    await expect(page).toHaveURL(/\/#architecture$/);
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: /a host for boundaries, not a container for every truth/i,
+      }),
+    ).toBeVisible();
+  });
+
+  test("the signed-out Atlas gate links to the public projection tree", async ({ page }) => {
+    await page.goto("/atlas");
+    await page.getByRole("link", { name: /explore the tree lens/i }).click();
     await expect(page).toHaveURL(/\/explore\/tree/);
     expect(await isErrorSurface(page)).toBe(false);
   });

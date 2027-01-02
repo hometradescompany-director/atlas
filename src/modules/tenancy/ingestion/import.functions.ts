@@ -9,12 +9,15 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { FixturePayload } from "./contract";
+import { validateFixtureRecords, type FixturePayload } from "./contract";
 
 function validatePayload(d: { payload: FixturePayload }) {
   if (!d?.payload || typeof d.payload !== "object") throw new Error("payload is required");
   if (d.payload.synthetic !== true) throw new Error("refused: payload is not marked synthetic");
   if (!Array.isArray(d.payload.records)) throw new Error("payload.records must be an array");
+  if (validateFixtureRecords(d.payload.records)) {
+    throw new Error("refused: fixture records exceed the per-table import allowlist");
+  }
   return d;
 }
 

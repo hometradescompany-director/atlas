@@ -26,7 +26,8 @@ Mr Permissions is the single authority for access control in HTC Hub.
    append to `permission_checks`. Every decision emits a Steward event
    (`permission.checked`, `permission.denied`, `approval.requested`,
    `approval.approved`, `approval.rejected`, `role.assigned`, …).
-7. **Owner override.** `owner` is always allowed and never needs approval.
+7. **Owner override.** `owner` is always allowed for ordinary permission checks, but an owner who created a specific approval request may not decide that request.
+8. **Approval decisions are independent and single-use.** Re-resolve owner/admin standing at decision time, require a different requester and approver, and update only a pending request.
 
 ## Files
 

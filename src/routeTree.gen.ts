@@ -89,6 +89,7 @@ import { Route as AppMoreTemplateLibraryRouteImport } from './routes/_app.more.t
 import { Route as AppMoreTemplatesRouteImport } from './routes/_app.more.templates'
 import { Route as AppMoreVendorsRouteImport } from './routes/_app.more.vendors'
 import { Route as AppMoreWitnessRouteImport } from './routes/_app.more.witness'
+import { Route as AppMoreWorldClockRouteImport } from './routes/_app.more.world-clock'
 import { Route as AppQuotesIndexRouteImport } from './routes/_app.quotes.index'
 import { Route as AppQuotesIdRouteImport } from './routes/_app.quotes.$id'
 import { Route as AppQuotesNewRouteImport } from './routes/_app.quotes.new'
@@ -124,6 +125,7 @@ import { Route as AppMoreSoftwareConstraintsRouteImport } from './routes/_app.mo
 import { Route as AppMoreSoftwareContradictionsRouteImport } from './routes/_app.more.software.contradictions'
 import { Route as AppMoreSoftwareCoreRouteImport } from './routes/_app.more.software.core'
 import { Route as AppMoreSoftwareDecisionsRouteImport } from './routes/_app.more.software.decisions'
+import { Route as AppMoreSoftwareDeliveryRouteImport } from './routes/_app.more.software.delivery'
 import { Route as AppMoreSoftwareDependenciesRouteImport } from './routes/_app.more.software.dependencies'
 import { Route as AppMoreSoftwareDeploymentsRouteImport } from './routes/_app.more.software.deployments'
 import { Route as AppMoreSoftwareDocProvenanceRouteImport } from './routes/_app.more.software.doc-provenance'
@@ -138,6 +140,7 @@ import { Route as AppMoreSoftwareObservationsRouteImport } from './routes/_app.m
 import { Route as AppMoreSoftwareProductsRouteImport } from './routes/_app.more.software.products'
 import { Route as AppMoreSoftwareProvenanceRouteImport } from './routes/_app.more.software.provenance'
 import { Route as AppMoreSoftwareQuestionsRouteImport } from './routes/_app.more.software.questions'
+import { Route as AppMoreSoftwareReceiptsRouteImport } from './routes/_app.more.software.receipts'
 import { Route as AppMoreSoftwareRepositoriesRouteImport } from './routes/_app.more.software.repositories'
 import { Route as ApiPublicHooksChatgptProvenanceRouteImport } from './routes/api/public/hooks/chatgpt-provenance'
 import { Route as ApiPublicHooksGithubMirrorRouteImport } from './routes/api/public/hooks/github-mirror'
@@ -579,6 +582,11 @@ const AppMoreWitnessRoute = AppMoreWitnessRouteImport.update({
   path: '/more/witness',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMoreWorldClockRoute = AppMoreWorldClockRouteImport.update({
+  id: '/more/world-clock',
+  path: '/more/world-clock',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppQuotesIndexRoute = AppQuotesIndexRouteImport.update({
   id: '/quotes/',
   path: '/quotes/',
@@ -764,6 +772,11 @@ const AppMoreSoftwareDecisionsRoute =
     path: '/decisions',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const AppMoreSoftwareDeliveryRoute = AppMoreSoftwareDeliveryRouteImport.update({
+  id: '/delivery',
+  path: '/delivery',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
 const AppMoreSoftwareDependenciesRoute =
   AppMoreSoftwareDependenciesRouteImport.update({
     id: '/dependencies',
@@ -841,6 +854,11 @@ const AppMoreSoftwareQuestionsRoute =
     path: '/questions',
     getParentRoute: () => AppMoreSoftwareRoute,
   } as any)
+const AppMoreSoftwareReceiptsRoute = AppMoreSoftwareReceiptsRouteImport.update({
+  id: '/receipts',
+  path: '/receipts',
+  getParentRoute: () => AppMoreSoftwareRoute,
+} as any)
 const AppMoreSoftwareRepositoriesRoute =
   AppMoreSoftwareRepositoriesRouteImport.update({
     id: '/repositories',
@@ -1105,6 +1123,7 @@ export interface FileRoutesByFullPath {
   '/more/templates': typeof AppMoreTemplatesRoute
   '/more/vendors': typeof AppMoreVendorsRoute
   '/more/witness': typeof AppMoreWitnessRoute
+  '/more/world-clock': typeof AppMoreWorldClockRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
   '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
@@ -1137,6 +1156,7 @@ export interface FileRoutesByFullPath {
   '/more/software/contradictions': typeof AppMoreSoftwareContradictionsRoute
   '/more/software/core': typeof AppMoreSoftwareCoreRoute
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
+  '/more/software/delivery': typeof AppMoreSoftwareDeliveryRoute
   '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
@@ -1151,6 +1171,7 @@ export interface FileRoutesByFullPath {
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
+  '/more/software/receipts': typeof AppMoreSoftwareReceiptsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
@@ -1266,6 +1287,7 @@ export interface FileRoutesByTo {
   '/more/templates': typeof AppMoreTemplatesRoute
   '/more/vendors': typeof AppMoreVendorsRoute
   '/more/witness': typeof AppMoreWitnessRoute
+  '/more/world-clock': typeof AppMoreWorldClockRoute
   '/quotes/$id': typeof AppQuotesIdRoute
   '/quotes/new': typeof AppQuotesNewRoute
   '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
@@ -1297,6 +1319,7 @@ export interface FileRoutesByTo {
   '/more/software/contradictions': typeof AppMoreSoftwareContradictionsRoute
   '/more/software/core': typeof AppMoreSoftwareCoreRoute
   '/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
+  '/more/software/delivery': typeof AppMoreSoftwareDeliveryRoute
   '/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
@@ -1311,6 +1334,7 @@ export interface FileRoutesByTo {
   '/more/software/products': typeof AppMoreSoftwareProductsRoute
   '/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
+  '/more/software/receipts': typeof AppMoreSoftwareReceiptsRoute
   '/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
@@ -1431,6 +1455,7 @@ export interface FileRoutesById {
   '/_app/more/templates': typeof AppMoreTemplatesRoute
   '/_app/more/vendors': typeof AppMoreVendorsRoute
   '/_app/more/witness': typeof AppMoreWitnessRoute
+  '/_app/more/world-clock': typeof AppMoreWorldClockRoute
   '/_app/quotes/$id': typeof AppQuotesIdRoute
   '/_app/quotes/new': typeof AppQuotesNewRoute
   '/api/public/twilio-sms': typeof ApiPublicTwilioSmsRoute
@@ -1463,6 +1488,7 @@ export interface FileRoutesById {
   '/_app/more/software/contradictions': typeof AppMoreSoftwareContradictionsRoute
   '/_app/more/software/core': typeof AppMoreSoftwareCoreRoute
   '/_app/more/software/decisions': typeof AppMoreSoftwareDecisionsRoute
+  '/_app/more/software/delivery': typeof AppMoreSoftwareDeliveryRoute
   '/_app/more/software/dependencies': typeof AppMoreSoftwareDependenciesRoute
   '/_app/more/software/deployments': typeof AppMoreSoftwareDeploymentsRoute
   '/_app/more/software/doc-provenance': typeof AppMoreSoftwareDocProvenanceRoute
@@ -1477,6 +1503,7 @@ export interface FileRoutesById {
   '/_app/more/software/products': typeof AppMoreSoftwareProductsRoute
   '/_app/more/software/provenance': typeof AppMoreSoftwareProvenanceRoute
   '/_app/more/software/questions': typeof AppMoreSoftwareQuestionsRoute
+  '/_app/more/software/receipts': typeof AppMoreSoftwareReceiptsRoute
   '/_app/more/software/repositories': typeof AppMoreSoftwareRepositoriesRoute
   '/api/public/hooks/chatgpt-provenance': typeof ApiPublicHooksChatgptProvenanceRoute
   '/api/public/hooks/github-mirror': typeof ApiPublicHooksGithubMirrorRoute
@@ -1597,6 +1624,7 @@ export interface FileRouteTypes {
     | '/more/templates'
     | '/more/vendors'
     | '/more/witness'
+    | '/more/world-clock'
     | '/quotes/$id'
     | '/quotes/new'
     | '/api/public/twilio-sms'
@@ -1629,6 +1657,7 @@ export interface FileRouteTypes {
     | '/more/software/contradictions'
     | '/more/software/core'
     | '/more/software/decisions'
+    | '/more/software/delivery'
     | '/more/software/dependencies'
     | '/more/software/deployments'
     | '/more/software/doc-provenance'
@@ -1643,6 +1672,7 @@ export interface FileRouteTypes {
     | '/more/software/products'
     | '/more/software/provenance'
     | '/more/software/questions'
+    | '/more/software/receipts'
     | '/more/software/repositories'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
@@ -1758,6 +1788,7 @@ export interface FileRouteTypes {
     | '/more/templates'
     | '/more/vendors'
     | '/more/witness'
+    | '/more/world-clock'
     | '/quotes/$id'
     | '/quotes/new'
     | '/api/public/twilio-sms'
@@ -1789,6 +1820,7 @@ export interface FileRouteTypes {
     | '/more/software/contradictions'
     | '/more/software/core'
     | '/more/software/decisions'
+    | '/more/software/delivery'
     | '/more/software/dependencies'
     | '/more/software/deployments'
     | '/more/software/doc-provenance'
@@ -1803,6 +1835,7 @@ export interface FileRouteTypes {
     | '/more/software/products'
     | '/more/software/provenance'
     | '/more/software/questions'
+    | '/more/software/receipts'
     | '/more/software/repositories'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
@@ -1922,6 +1955,7 @@ export interface FileRouteTypes {
     | '/_app/more/templates'
     | '/_app/more/vendors'
     | '/_app/more/witness'
+    | '/_app/more/world-clock'
     | '/_app/quotes/$id'
     | '/_app/quotes/new'
     | '/api/public/twilio-sms'
@@ -1954,6 +1988,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/contradictions'
     | '/_app/more/software/core'
     | '/_app/more/software/decisions'
+    | '/_app/more/software/delivery'
     | '/_app/more/software/dependencies'
     | '/_app/more/software/deployments'
     | '/_app/more/software/doc-provenance'
@@ -1968,6 +2003,7 @@ export interface FileRouteTypes {
     | '/_app/more/software/products'
     | '/_app/more/software/provenance'
     | '/_app/more/software/questions'
+    | '/_app/more/software/receipts'
     | '/_app/more/software/repositories'
     | '/api/public/hooks/chatgpt-provenance'
     | '/api/public/hooks/github-mirror'
@@ -2615,6 +2651,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreWitnessRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/more/world-clock': {
+      id: '/_app/more/world-clock'
+      path: '/more/world-clock'
+      fullPath: '/more/world-clock'
+      preLoaderRoute: typeof AppMoreWorldClockRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/quotes/': {
       id: '/_app/quotes/'
       path: '/quotes'
@@ -2860,6 +2903,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMoreSoftwareDecisionsRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
+    '/_app/more/software/delivery': {
+      id: '/_app/more/software/delivery'
+      path: '/delivery'
+      fullPath: '/more/software/delivery'
+      preLoaderRoute: typeof AppMoreSoftwareDeliveryRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
     '/_app/more/software/dependencies': {
       id: '/_app/more/software/dependencies'
       path: '/dependencies'
@@ -2956,6 +3006,13 @@ declare module '@tanstack/react-router' {
       path: '/questions'
       fullPath: '/more/software/questions'
       preLoaderRoute: typeof AppMoreSoftwareQuestionsRouteImport
+      parentRoute: typeof AppMoreSoftwareRoute
+    }
+    '/_app/more/software/receipts': {
+      id: '/_app/more/software/receipts'
+      path: '/receipts'
+      fullPath: '/more/software/receipts'
+      preLoaderRoute: typeof AppMoreSoftwareReceiptsRouteImport
       parentRoute: typeof AppMoreSoftwareRoute
     }
     '/_app/more/software/repositories': {
@@ -3246,6 +3303,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareContradictionsRoute: typeof AppMoreSoftwareContradictionsRoute
   AppMoreSoftwareCoreRoute: typeof AppMoreSoftwareCoreRoute
   AppMoreSoftwareDecisionsRoute: typeof AppMoreSoftwareDecisionsRoute
+  AppMoreSoftwareDeliveryRoute: typeof AppMoreSoftwareDeliveryRoute
   AppMoreSoftwareDependenciesRoute: typeof AppMoreSoftwareDependenciesRoute
   AppMoreSoftwareDeploymentsRoute: typeof AppMoreSoftwareDeploymentsRoute
   AppMoreSoftwareDocProvenanceRoute: typeof AppMoreSoftwareDocProvenanceRoute
@@ -3260,6 +3318,7 @@ interface AppMoreSoftwareRouteChildren {
   AppMoreSoftwareProductsRoute: typeof AppMoreSoftwareProductsRoute
   AppMoreSoftwareProvenanceRoute: typeof AppMoreSoftwareProvenanceRoute
   AppMoreSoftwareQuestionsRoute: typeof AppMoreSoftwareQuestionsRoute
+  AppMoreSoftwareReceiptsRoute: typeof AppMoreSoftwareReceiptsRoute
   AppMoreSoftwareRepositoriesRoute: typeof AppMoreSoftwareRepositoriesRoute
   AppMoreSoftwareIndexRoute: typeof AppMoreSoftwareIndexRoute
   AppMoreSoftwareEntryEntryIdRoute: typeof AppMoreSoftwareEntryEntryIdRoute
@@ -3274,6 +3333,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareContradictionsRoute: AppMoreSoftwareContradictionsRoute,
   AppMoreSoftwareCoreRoute: AppMoreSoftwareCoreRoute,
   AppMoreSoftwareDecisionsRoute: AppMoreSoftwareDecisionsRoute,
+  AppMoreSoftwareDeliveryRoute: AppMoreSoftwareDeliveryRoute,
   AppMoreSoftwareDependenciesRoute: AppMoreSoftwareDependenciesRoute,
   AppMoreSoftwareDeploymentsRoute: AppMoreSoftwareDeploymentsRoute,
   AppMoreSoftwareDocProvenanceRoute: AppMoreSoftwareDocProvenanceRoute,
@@ -3288,6 +3348,7 @@ const AppMoreSoftwareRouteChildren: AppMoreSoftwareRouteChildren = {
   AppMoreSoftwareProductsRoute: AppMoreSoftwareProductsRoute,
   AppMoreSoftwareProvenanceRoute: AppMoreSoftwareProvenanceRoute,
   AppMoreSoftwareQuestionsRoute: AppMoreSoftwareQuestionsRoute,
+  AppMoreSoftwareReceiptsRoute: AppMoreSoftwareReceiptsRoute,
   AppMoreSoftwareRepositoriesRoute: AppMoreSoftwareRepositoriesRoute,
   AppMoreSoftwareIndexRoute: AppMoreSoftwareIndexRoute,
   AppMoreSoftwareEntryEntryIdRoute: AppMoreSoftwareEntryEntryIdRoute,
@@ -3354,6 +3415,7 @@ interface AppRouteChildren {
   AppMoreTemplatesRoute: typeof AppMoreTemplatesRoute
   AppMoreVendorsRoute: typeof AppMoreVendorsRoute
   AppMoreWitnessRoute: typeof AppMoreWitnessRoute
+  AppMoreWorldClockRoute: typeof AppMoreWorldClockRoute
   AppQuotesIdRoute: typeof AppQuotesIdRoute
   AppQuotesNewRoute: typeof AppQuotesNewRoute
   AppCustomersIndexRoute: typeof AppCustomersIndexRoute
@@ -3434,6 +3496,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoreTemplatesRoute: AppMoreTemplatesRoute,
   AppMoreVendorsRoute: AppMoreVendorsRoute,
   AppMoreWitnessRoute: AppMoreWitnessRoute,
+  AppMoreWorldClockRoute: AppMoreWorldClockRoute,
   AppQuotesIdRoute: AppQuotesIdRoute,
   AppQuotesNewRoute: AppQuotesNewRoute,
   AppCustomersIndexRoute: AppCustomersIndexRoute,

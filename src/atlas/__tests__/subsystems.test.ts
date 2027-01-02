@@ -24,11 +24,27 @@ describe("A/B/C/D/E subsystem classification", () => {
     expect(unclassifiedModules(moduleDirs)).toEqual([]);
   });
 
+  it("classifies Education as an Atlas-owned portable read-only contract", () => {
+    expect(subsystemAt("src/modules/education")).toMatchObject({
+      klass: "B",
+      truthOwner: "atlas",
+      interfaceMode: "read_only",
+    });
+  });
+
   it("uses only the five approved classes and no silent default", () => {
     for (const s of SUBSYSTEMS) {
       expect(CLASS_ORDER).toContain(s.klass);
       expect(s.rationale.length).toBeGreaterThan(20);
     }
+  });
+
+  it("keeps the experimental triadic registry incubating and internal-only", () => {
+    expect(subsystemAt("src/modules/triadic-registry")).toMatchObject({
+      klass: "D",
+      truthOwner: "atlas",
+      interfaceMode: "internal_only",
+    });
   });
 
   it("declares no duplicate paths", () => {

@@ -5,8 +5,22 @@
 // delivery returns the first landing rather than duplicating the spine.
 import { createFileRoute } from "@tanstack/react-router";
 import { EventContractError, eventDedupKey, parseEventIngest } from "@/modules/gateway/lib/event-ingest";
+import { FORGE_EVENT_CLIENT_SLUG, FORGE_EVENT_NAME, isIdenticalForgeReplay } from "@/modules/gateway/lib/forge-event";
 import { GatewayRefusal, clampLimit, readJson, serveGateway } from "@/modules/gateway/lib/pipeline.server";
 
+function duplicateReceipt(event: ReturnType<typeof parseEventIngest>, existing: Record<string, unknown> & { id: string }) {
+  if (event.name === FORGE_EVENT_NAME && !isIdenticalForgeReplay(existing, event)) {
+    throw new GatewayRefusal({ reason: "Forge event identity already records different evidence", stage: "input" }, 409);
+  }
+  return {
+    contract: event.contract,
+    event_id: event.event_id,
+    atlas_event_id: existing.id,
+    accepted: false,
+    duplicate: true,
+    note: "Already ingested. Replays are idempotent on the consumer event id.",
+  };
+}
 
 export const Route = createFileRoute("/api/public/v1/events")({
   server: {
@@ -50,8 +64,11 @@ export const Route = createFileRoute("/api/public/v1/events")({
           },
           async (ctx) => {
             const event = parsed!;
+            if (event.name === FORGE_EVENT_NAME && ctx.client.slug !== FORGE_EVENT_CLIENT_SLUG) {
+              throw new GatewayRefusal({ reason: "Forge media events require the world-weaver gateway client", stage: "client" }, 403);
+            }
             const dedupKey = eventDedupKey(ctx.client.slug, event.event_id);
-            const select = "id,name,occurred_at,created_at";
+            const select = "id,name,occurred_at,created_at,payload";
 
             const existing = await (ctx.admin as any)
               .from("system_events")
@@ -60,14 +77,7 @@ export const Route = createFileRoute("/api/public/v1/events")({
               .maybeSingle();
             if (existing.error) throw new Error(existing.error.message);
             if (existing.data) {
-              return {
-                contract: event.contract,
-                event_id: event.event_id,
-                atlas_event_id: existing.data.id,
-                accepted: false,
-                duplicate: true,
-                note: "Already ingested. Replays are idempotent on the consumer event id.",
-              };
+              return duplicateReceipt(event, existing.data);
             }
 
             const inserted = await (ctx.admin as any)
@@ -99,14 +109,7 @@ export const Route = createFileRoute("/api/public/v1/events")({
                 .eq("dedup_key", dedupKey)
                 .maybeSingle();
               if (raced.data) {
-                return {
-                  contract: event.contract,
-                  event_id: event.event_id,
-                  atlas_event_id: raced.data.id,
-                  accepted: false,
-                  duplicate: true,
-                  note: "Already ingested. Replays are idempotent on the consumer event id.",
-                };
+                return duplicateReceipt(event, raced.data);
               }
               throw new Error(inserted.error.message);
             }
@@ -125,4 +128,5 @@ export const Route = createFileRoute("/api/public/v1/events")({
     },
   },
 });
+
 

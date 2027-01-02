@@ -136,6 +136,8 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
     rationale: "Default-deny admission rule for the workspace contract." },
 
   // ---------------- B · shared portable contract ----------------
+  { path: "src/modules/education", name: "Education curriculum / Second World mappings", klass: "B", truthOwner: "atlas", interfaceMode: "read_only",
+    rationale: "Atlas owns versioned learning mappings; guest simulations consume pinned copies without gaining authority or asserting scientific equivalence." },
   { path: "src/contracts", name: "Contract root", klass: "B", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Root of every versioned Atlas-governed contract; consumable elsewhere, canonically governed here." },
   { path: "src/contracts/atlas-host-contract.v1.ts", name: "AtlasHostContract/v1", klass: "B", truthOwner: "atlas", interfaceMode: "read_only",
@@ -183,10 +185,30 @@ export const SUBSYSTEMS: readonly Subsystem[] = [
   { path: "src/cropzero", name: "CropZero SDK", klass: "C", product: "cropzero", truthOwner: "product", interfaceMode: "read_only", rationale: "Bounded media SDK. Release lifecycle undeclared; not extracted in this pass." },
 
   // ---------------- D · incubation seed ----------------
+  {
+    path: "src/modules/alice-solitaire",
+    name: "Alice Solitaire chamber kernel",
+    klass: "D",
+    truthOwner: "atlas",
+    interfaceMode: "internal_only",
+    rationale:
+      "Deterministic experiment with local Witness receipts; no public route, model execution or automatic runtime activation.",
+  },
+  {
+    path: "src/modules/triadic-registry",
+    name: "Experimental triadic lineage registry",
+    klass: "D",
+    truthOwner: "atlas",
+    interfaceMode: "internal_only",
+    rationale:
+      "Pure lineage candidate experiment with explicit opt-in event history. No public surface, governing authority or automatic runtime activation.",
+  },
   { path: "src/modules/holonarchy/seeds", name: "Deferred-seed register", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Diamond runtime expansion, Threshold Guardian, Ethical Review Panel, Traffic live control, AR HUD." },
   { path: "src/modules/companions", name: "Companions", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
     rationale: "Reconciled into Holons; retained as a maturing surface, not a second truth." },
+  { path: "src/modules/guardian-transition", name: "Guardian transition contract (G-ST-001)", klass: "D", truthOwner: "atlas", interfaceMode: "read_only",
+    rationale: "Pure adjudication contract for identity/domain transition proposals. No storage, no promotion, no authority; Elysium stays a proposed domain." },
   { path: "src/modules/ip-archive", name: "IP archive", klass: "D", truthOwner: "atlas", interfaceMode: "read_only", rationale: "Preserved material awaiting a governing contract." },
 
   // ---------------- E · historical / superseded ----------------

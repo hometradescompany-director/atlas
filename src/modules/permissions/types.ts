@@ -39,6 +39,8 @@ export interface ApprovalRequestRow {
   id: string;
   requested_by: string;
   approver_id: string | null;
+  /** Owning business (MIG-0087). NULL only on legacy rows, which cannot be decided. */
+  organisation_id: string | null;
   permission_key: string;
   entity_type: string | null;
   entity_id: string | null;

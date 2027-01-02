@@ -1,3 +1,15 @@
+export function getErrorMessage(error: unknown): string {
+  try {
+    if (error instanceof Error) {
+      const message = error.message;
+      if (typeof message === "string" && message.length > 0) return message;
+    }
+  } catch {
+    // A hostile getter or proxy must not make the error fallback fail again.
+  }
+  return "Something went wrong. Please try again.";
+}
+
 export function renderErrorPage(): string {
   return `<!doctype html>
 <html lang="en">

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas Education</title><link rel="stylesheet" href="./hermes.css"></head>
+<body><main>
+<header><a href="/atlas">← Atlas</a><a href="./hermes.html">Hermes · cloud learning</a></header>
+<h1>Education</h1>
+<p>Explore a principle through philosophy, science, Atlas and Second World. Predict, observe, revise.</p>
+<section aria-label="Learning trials">
+<label for="lesson">Choose a practice</label>
+<select id="lesson"></select>
+<h2 id="lore"></h2><p id="mapping"></p><p id="question"></p>
+<form id="trial"><label id="control-label" for="control"></label><input id="control" type="number" step="1" required>
+<label for="prediction">Your prediction</label><input id="prediction" type="number" step="any" required>
+<button type="submit">Run experiment</button></form>
+<p id="result" role="status" aria-live="polite"></p><p id="boundary"></p>
+<p><a id="philosophy-source" rel="noreferrer">Philosophical ancestry</a> · <a id="science-source" rel="noreferrer">Scientific context</a></p>
+<p>Experiments run locally and do not change a world, account, or wisdom score. Record experiments in the Second World CLI with <code>learn</code>.</p>
+</section>
+</main><script type="module" src="./practice.mjs"></script></body></html>

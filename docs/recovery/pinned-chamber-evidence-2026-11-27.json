@@ -1,0 +1,91 @@
+{
+  "schema": "atlas-lineage-evidence/v1",
+  "observedDate": "2026-11-27",
+  "refs": {
+    "atlas": "a50e5918a2591eb4837b69f5ad629561d0a01e95",
+    "hero": "a86bbff595d2062479e8779f81442713e7dc44a2",
+    "lovable": "a86bbff595d2062479e8779f81442713e7dc44a2"
+  },
+  "sources": {
+    "atlas": "hometradescompany-director/atlas",
+    "hero": "hometradescompany-director/onsite-hero-app",
+    "lovableProject": "d387b620-9214-499c-9e87-1890a12131ad"
+  },
+  "method": "Pinned GitHub blob IDs; null means 404 at path. Lovable source matched Hero sampled files after optional final newline normalization. Not runtime verification.",
+  "paths": [
+    {
+      "path": "src/components/atlas-public/AtlasChamberFallback.tsx",
+      "atlas": null,
+      "hero": "ceee8fbda06051c0f2fc98acac702781f9b780e3"
+    },
+    {
+      "path": "src/components/atlas-public/AtlasChamberScene.tsx",
+      "atlas": null,
+      "hero": "96b822cb1353d10737b31781f26ddcd17771b910"
+    },
+    {
+      "path": "src/components/atlas-public/AtlasPublicHero.tsx",
+      "atlas": null,
+      "hero": "e86d888c13871f8d227faf25e54ddff017dfb848"
+    },
+    {
+      "path": "src/components/atlas-public/atlas-public.css",
+      "atlas": null,
+      "hero": "9da1a00455dd46fb0ca44ccf45fb059cc11b01fa"
+    },
+    {
+      "path": "src/components/atlas-public/model.ts",
+      "atlas": null,
+      "hero": "9e175bcaf5b03ae63610e6ab82210cee22021a1c"
+    },
+    {
+      "path": "src/routes/index.tsx",
+      "atlas": "4b2ff1715300fd9dea37924d5cbd30e079fb1ca7",
+      "hero": "da773774a390079514bba87220949e9863edaa58"
+    },
+    {
+      "path": "package.json",
+      "atlas": "1dcbabb81592b5067b071ee1160ff3795332f29d",
+      "hero": "0ca2baa8debb7101c5f8dd430481c1f81fce073f"
+    },
+    {
+      "path": "src/index.ts",
+      "atlas": "800a80b7d0de196e98cec388c786dcaeabc9998b",
+      "hero": "403cdf63c68962a41291739476c59d600dadd814"
+    },
+    {
+      "path": "src/components/atlas/AtlasShell.tsx",
+      "atlas": "ec1b27c2b98084d28a6c899dfd7314579861292e",
+      "hero": "ec1b27c2b98084d28a6c899dfd7314579861292e"
+    },
+    {
+      "path": "src/components/atlas/home/AtlasSpatialStage.tsx",
+      "atlas": "dfd6efb1e6f72dcd7230cc8a6300b282c967b728",
+      "hero": "dfd6efb1e6f72dcd7230cc8a6300b282c967b728"
+    },
+    {
+      "path": "drizzle.config.ts",
+      "atlas": null,
+      "hero": "466668f366d59b51c678238a2fd148b2659558fa"
+    }
+  ],
+  "capabilities": [
+    {
+      "name": "Public Atlas Chamber",
+      "status": "source-wired-runtime-unverified",
+      "sourceOwner": "Hero/Lovable",
+      "evidence": "Five public-chamber files missing at inspected Atlas paths; Hero index route imports AtlasPublicHero; Hero package has Three.js dependencies absent from original Atlas.",
+      "integrationDecision": "Do not copy before dependency, route and authentication review."
+    },
+    {
+      "name": "Drizzle configuration",
+      "status": "path-divergence-only",
+      "integrationDecision": "Do not apply migrations."
+    }
+  ],
+  "verification": {
+    "script": "scripts/recovery/verify-lineage.mjs",
+    "realRepoExecution": "not run",
+    "runtime": "not tested"
+  }
+}

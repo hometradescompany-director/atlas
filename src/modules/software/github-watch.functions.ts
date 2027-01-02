@@ -1,7 +1,29 @@
 // Thin server-function wrappers for the scheduled GitHub re-observation.
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 import { clampInterval } from "./github-watch";
+
+async function requireWatchAdmin(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+): Promise<void> {
+  const { data: isAdmin, error: adminError } = await supabase.rpc("has_role", {
+    _user_id: userId,
+    _role: "admin",
+  });
+  if (adminError) throw adminError;
+  if (isAdmin === true) return;
+  const { data: isOwner, error: ownerError } = await supabase.rpc("has_role", {
+    _user_id: userId,
+    _role: "owner",
+  });
+  if (ownerError) throw ownerError;
+  if (isOwner !== true) {
+    throw new Error("Forbidden — GitHub Watch administration requires admin or owner");
+  }
+}
 
 export interface WatchAlertView {
   id: string;
@@ -46,7 +68,8 @@ function focusOf(input: unknown): string {
 export const getGithubWatchState = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ({ focusAccount: focusOf(input) }))
-  .handler(async ({ data }): Promise<WatchStateView> => {
+  .handler(async ({ data, context }): Promise<WatchStateView> => {
+    await requireWatchAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: schedule } = await supabaseAdmin
       .from("github_watch_schedules")
@@ -127,6 +150,7 @@ export const saveGithubWatch = createServerFn({ method: "POST" })
     intervalMinutes: clampInterval(input?.intervalMinutes),
   }))
   .handler(async ({ data, context }) => {
+    await requireWatchAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("github_watch_schedules").upsert(
       {
@@ -144,7 +168,8 @@ export const saveGithubWatch = createServerFn({ method: "POST" })
 export const runGithubWatchNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ({ focusAccount: focusOf(input) }))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await requireWatchAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { runWatchForSchedule } = await import("./github-watch.server");
     const { data: schedule } = await supabaseAdmin
@@ -171,25 +196,26 @@ export const acknowledgeGithubWatchAlerts = createServerFn({ method: "POST" })
       : [],
   }))
   .handler(async ({ data, context }) => {
+    await requireWatchAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: schedule } = await supabaseAdmin
+      .from("github_watch_schedules")
+      .select("id")
+      .eq("focus_account", data.focusAccount)
+      .maybeSingle();
+    if (!schedule) return { acknowledged: 0 };
+
     let query = supabaseAdmin
       .from("github_watch_alerts")
       .update({
         acknowledged_at: new Date().toISOString(),
         acknowledged_by: (context as { userId?: string }).userId ?? null,
       })
-      .is("acknowledged_at", null);
+      .is("acknowledged_at", null)
+      .eq("schedule_id", schedule.id);
 
     if (data.alertIds.length > 0) {
       query = query.in("id", data.alertIds);
-    } else {
-      const { data: schedule } = await supabaseAdmin
-        .from("github_watch_schedules")
-        .select("id")
-        .eq("focus_account", data.focusAccount)
-        .maybeSingle();
-      if (!schedule) return { acknowledged: 0 };
-      query = query.eq("schedule_id", schedule.id);
     }
 
     const { data: rows, error } = await query.select("id");

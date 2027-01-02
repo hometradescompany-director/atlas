@@ -184,6 +184,16 @@ This amendment converges the open No-King-State / transition-value lineage with
 the broader human-agency and transitionability work without creating a new
 primitive.
 
+Founder clarification (2026-12-06, Jarrod Robert Trevanion Cobb):
+
+> **Any and every state contains multiple phases, and thus no permanent king.**
+
+No Permanent King is the clarified wording of the No-King-State principle.
+Bounded, revocable stewardship remains possible; phase transitions do not confer
+permanent sovereignty or bypass existing authority, exit, or safety gates.
+The historical name remains traceable. This clarification does not promote C14
+or authorize runtime changes.
+
 A persistent state, role, residence, provider relationship or bounded system
 should make four things legible when they materially apply:
 

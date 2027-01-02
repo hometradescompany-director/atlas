@@ -56,7 +56,9 @@ export function canAct(stage: HolonStage): boolean {
  * Publication status says nothing about authority. This exists so no caller
  * can quietly infer agency from an `active` register row.
  */
-export function stageFromPublicationStatus(_status: "active" | "dormant" | "held"): never | HolonStage {
+export function stageFromPublicationStatus(
+  _status: "active" | "dormant" | "held",
+): never | HolonStage {
   // Deliberately constant: authority is never inferred from visibility.
   return "template";
 }
@@ -85,6 +87,25 @@ export const HOLON_UNIVERSAL_PROHIBITIONS = [
   "act without an explicit, expiring, reversible authority envelope",
 ] as const;
 
+function nonBlank(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isFutureInstant(value: string): boolean {
+  // Require an explicit zone so the host's local time cannot extend a delegation.
+  if (
+    !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(
+      value,
+    )
+  ) {
+    return false;
+  }
+  // Date.parse normalizes impossible dates such as February 30.
+  const date = value.slice(0, 10);
+  return Date.parse(value) > Date.now() && new Date(date).toISOString().startsWith(date);
+}
+
+/** Missing includes unusable fields. Validation alone never authorizes a request. */
 export function validateAuthorityEnvelope(
   envelope: Partial<AuthorityEnvelope> | null | undefined,
 ): { valid: boolean; missing: string[] } {
@@ -97,8 +118,16 @@ export function validateAuthorityEnvelope(
     "humanEscalation",
   ];
   const missing = required.filter((k) => {
-    const v = envelope?.[k];
-    return Array.isArray(v) ? v.length === 0 : !v;
+    if (!envelope || !Object.hasOwn(envelope, k)) return true;
+    const value = envelope[k];
+    if (k === "scope") {
+      if (!Array.isArray(value) || value.length === 0) return true;
+      for (const key of value) {
+        if (!nonBlank(key)) return true;
+      }
+      return false;
+    }
+    return !nonBlank(value) || (k === "expiresAt" && !isFutureInstant(value));
   });
   return { valid: missing.length === 0, missing };
 }

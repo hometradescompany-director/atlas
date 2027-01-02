@@ -1,39 +1,38 @@
 # Atlas OpenAI Plugin
 
-Atlas is packaged here as an OpenAI plugin composed of two existing capabilities rather than a new parallel system:
+Atlas is packaged as an OpenAI plugin composed from two existing capabilities rather than a parallel system:
 
-1. **Atlas Continuity skill** — the bundled workflow and decision layer for continuity, provenance, corrections, typed absence, authority boundaries, and the System Architect gate.
-2. **Atlas MCP server** — the existing signed-in operational tool surface already implemented by this repository at `/mcp`.
+1. **Atlas Continuity skill** — continuity, provenance, corrections, typed absence, authority boundaries and the System Architect gate.
+2. **Atlas MCP server** — the existing signed-in operational tool surface deployed at `https://endless-technologies.tech/mcp`.
 
 ## Architecture boundary
 
-This plugin owns OpenAI packaging and distribution only.
+This package owns OpenAI plugin metadata and connection declarations only. Atlas registries, business records, event history, authentication and MCP tool implementations remain owned by the Atlas runtime.
 
-It does not own Atlas registries, customer/job/business records, event history, authentication, or MCP tool implementations. Those remain owned by the existing Atlas runtime. The plugin references those capabilities instead of copying them.
+The portable Agent Plugins 1.0 manifest is `plugin.json`. Portable clients discover the production streamable-HTTP connection through `mcp.json`. Older compatible clients use `.codex-plugin/plugin.json` and `.mcp.json`.
 
-- **Owns:** OpenAI plugin metadata and bundled skill instructions.
-- **Knows:** the Atlas Continuity skill contract and the existing Atlas MCP contract.
-- **Emits:** no new Atlas domain event family.
-- **Relationships:** plugin → continuity skill; plugin → registered Atlas MCP connection.
+No tool implementation, credential or authority is duplicated in this package. The MCP server remains OAuth-protected and applies its own signed-in-user authorization.
 
 ## Current package state
 
-The skill is bundled under `skills/atlas-continuity/` and the required plugin manifest is at `.codex-plugin/plugin.json`.
+Version 0.2.0 directly declares the verified production endpoint:
 
-The repository already implements an MCP endpoint at `/mcp` with OAuth discovery and signed-in-user authorization. The intended production connection is the deployed Atlas host plus `/mcp`. The production URL must be verified after deployment before it is registered with OpenAI.
+```text
+https://endless-technologies.tech/mcp
+```
 
-`.app.json` is intentionally absent for now. OpenAI assigns a technical connection identifier after a live MCP endpoint is registered in ChatGPT developer mode. That identifier begins with `plugin_asdk_app...`. Once issued, add `.app.json` with the real identifier and add `"apps": "./.app.json"` to `.codex-plugin/plugin.json`.
+The production endpoint is reachable and refuses anonymous requests. Its deployed manifest declares OAuth and 29 Atlas tools. Host installation and OAuth completion remain host/account events; this repository declaration does not manufacture a signed-in session.
 
-No fake connection ID should be committed.
+The historical `plugin_asdk_app...` wrapper path is no longer required for the canonical portable package. A separately managed App binding may still be retained by a host, but it must not replace or contradict the direct production MCP declaration.
 
-## MLT note
+## Verification boundary
 
-A bounded continuity search found no adequate governing artifact defining an Atlas component named `MLT`. That is a retrieval result, not evidence that the term never existed.
+A complete host verification checks:
 
-The live repository already has MCP in the transport/integration role required by this plugin. No separate MLT transport has therefore been created. If a distinct historical MLT definition is later recovered, relate it to this architecture explicitly rather than silently rewriting the lineage.
+- the installed package resolves `mcp.json`;
+- OAuth discovery and sign-in complete;
+- the 29 tools are discovered;
+- representative reads, authorized writes and refusals behave correctly;
+- continuity recovery preserves provenance and authority boundaries.
 
-## Next boundary
-
-See `OPENAI-REGISTRATION.md`. The next external state transition is:
-
-`deploy MCP → verify endpoint → register connection → receive plugin_asdk_app ID → wire .app.json → test → publish`
+Repository configuration proves the intended connection. Runtime tool discovery and signed-in behavior must still be observed in each target host.

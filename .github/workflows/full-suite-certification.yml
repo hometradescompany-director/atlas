@@ -19,8 +19,11 @@ jobs:
     name: Full Vitest suite and production build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+      VITE_MCP_PUBLIC_ORIGIN: https://atlas.invalid
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest

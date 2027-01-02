@@ -27,7 +27,7 @@ function csvCell(value: unknown): string {
 }
 
 export function auditToCsv(entries: readonly AuditEntry[]): string {
-  const rows = [COLUMNS.join(",")];
+  const rows: string[] = [COLUMNS.join(",")];
   for (const e of entries) {
     rows.push(COLUMNS.map((c) => csvCell((e as unknown as Record<string, unknown>)[c])).join(","));
   }

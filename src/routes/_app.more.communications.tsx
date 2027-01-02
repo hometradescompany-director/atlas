@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
+import { CommercialConnections } from "@/modules/communications/components/CommercialConnections";
 import { importCommunications } from "@/modules/communications/lib/import.functions";
 import { listCommunications } from "@/modules/communications/lib/list.functions";
 import { createServerFn } from "@tanstack/react-start";
@@ -68,6 +69,7 @@ function CommsIntakePage() {
     <div>
       <PageHeader title="Communication Intake" subtitle="SMS history · live Twilio · timeline" back="/more" />
       <div className="px-4 pt-4 space-y-4">
+        <CommercialConnections />
         <div className="surface rounded-2xl p-4 border border-border shadow-card space-y-3">
           <div className="text-sm font-semibold flex items-center gap-2">
             <Upload className="size-4" /> Import SMS history

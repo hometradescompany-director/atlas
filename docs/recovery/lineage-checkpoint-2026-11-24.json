@@ -1,0 +1,85 @@
+{
+  "schema": "atlas-lineage-path-comparison/v1",
+  "observed_date": "2026-11-24",
+  "status": "partial_evidence",
+  "sources": {
+    "atlas": {
+      "repository": "hometradescompany-director/atlas",
+      "ref": "main",
+      "commit": "328d59e3679739f5c86fd10b4a6efff5d36fe0e2",
+      "tree": "2f68e872aec94f5056892276e8670341701ab5cb",
+      "tracked_path_count": 1712,
+      "path_blob_manifest_sha256": "b51d78694ef8c5b2649ed17a7a79f23c2dcba7b0839986c3884e073bc5149d23",
+      "path_blob_manifest_serialization": "SHA-256 of UTF-8 bytes of the sorted lines '<mode> <type> <blob>\\t<path>\\n'.",
+      "package_json_blob": "1dcbabb81592b5067b071ee1160ff3795332f29d"
+    },
+    "lovable": {
+      "project_id": "d387b620-9214-499c-9e87-1890a12131ad",
+      "observed_head": "7657d064898ba6a32a7fa999918a22061f1a1d4d",
+      "inventory_commit": null,
+      "listed_path_count": 1766,
+      "content_hashes": null,
+      "inventory_artifact": "docs/recovery/lovable-atlas-path-inventory-2026-11-24.md",
+      "limitation": "The path-only inventory was not pinned to the observed HEAD."
+    },
+    "hero": {
+      "repository": "hometradescompany-director/onsite-hero-app",
+      "ref": "main",
+      "commit": null,
+      "tree": null,
+      "path_count": null,
+      "limitation": "GitHub API returned 404 in this session; identity, existence, and current contents are not inferred."
+    }
+  },
+  "path_comparison": {
+    "method": "Compare exact path strings from the Lovable inventory with paths in the pinned Atlas Git tree.",
+    "path_names_only": true,
+    "same_path_names": 1673,
+    "lovable_inventory_only": 93,
+    "atlas_main_only": 39,
+    "lovable_inventory_overlap_percent": 94.73,
+    "content_equivalence": "not_assessed",
+    "renames_or_equivalent_paths": "not_assessed",
+    "code_docs_scaffolds_classification": "not_assessed",
+    "runtime_or_test_proof": "not_assessed"
+  },
+  "atlas_metadata_pagination": {
+    "branches": {
+      "records_returned": 244,
+      "nonempty_pages": 3,
+      "page_size": 100,
+      "next_page_empty": true
+    },
+    "pull_requests": {
+      "records_returned": 226,
+      "nonempty_pages": 3,
+      "page_size": 100,
+      "next_page_empty": true
+    },
+    "branch_and_pull_request_counts_are_separate": true,
+    "full_page_records_archived_in_this_checkpoint": false,
+    "capability_and_ancestry_audit": "pending"
+  },
+  "reported_manifest_evidence": {
+    "source": "Issue description supplied for this task; not independently rechecked at pinned source refs.",
+    "lovable_manifest_matches_hero_manifest": true,
+    "atlas_manifest_differs": true,
+    "hero_manifest_mentions": [
+      "Three.js",
+      "React Three Fiber",
+      "Drizzle",
+      "PostgreSQL",
+      "Puppeteer",
+      "CropZero scripts"
+    ],
+    "integration_decision": "Preserve all source manifests; defer dependency or script changes until refs and contents are independently pinned and reviewed."
+  },
+  "sync_canaries": {
+    "lovable_to_github": "not_run",
+    "github_to_lovable": "not_run"
+  },
+  "production_delivery_issue": {
+    "reference": "hometradescompany-director/atlas#254",
+    "changed": false
+  }
+}

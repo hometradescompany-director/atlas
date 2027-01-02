@@ -1,0 +1,65 @@
+{
+  "schema": "atlas-migration-inventory/v1",
+  "generated_from": {
+    "branch": "federation/approval-business-scope",
+    "corpus": "supabase/migrations/*.sql",
+    "migration_count": 1,
+    "generated_at": "2026-12-25T12:00:00Z",
+    "continuation_of": "mem/migrations/inventory-continuation-2026-12-22-approval-decisions.json"
+  },
+  "interpretation": {
+    "rule": "Observed SQL and blob identity are factual. Purpose statements in this continuation describe directly observable migration effects only; no doctrine causality is inferred.",
+    "open_debt": "No new causal provenance claim is made by this continuation."
+  },
+  "entries": [
+    {
+      "id": "MIG-0087",
+      "path": "supabase/migrations/20261225120000_approval_business_scope.sql",
+      "git_blob_sha": "4710af84f84e129e03b3b39b693b9204b7de6001",
+      "timestamp": "2026-12-25T12:00:00Z",
+      "purpose": "scope approval requests to an explicit owning organisation: requests are filed only into the requester's active organisation by a member whose role holds the permission, decisions require owner/admin membership in that organisation as the active context or an explicit unexpired, unrevoked delegation, and legacy rows without an organisation cannot be decided",
+      "objects": {
+        "create_tables": [
+          "approval_delegations"
+        ],
+        "alter_tables": [
+          "approval_requests"
+        ],
+        "drop_tables": [],
+        "functions": [
+          "is_org_approver",
+          "can_decide_approval_in",
+          "can_request_approval_in",
+          "guard_approval_request_org",
+          "grant_approval_delegation",
+          "revoke_approval_delegation"
+        ],
+        "policies": [
+          "approvals visible requester or business approver",
+          "approvals insert pending in active business",
+          "approvals decide pending independent business approver",
+          "delegations visible to business approvers and delegate"
+        ],
+        "triggers": [
+          "guard_approval_request_org"
+        ],
+        "types": [],
+        "indexes": [
+          "approval_requests_org_status_idx",
+          "approval_delegations_one_live"
+        ]
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Decision source: repository owner direction, 2026-12-25, quoted in the stacked PR description: scope approvals to the owning business using the existing relationship and role-scope architecture; explicit business identity; owner/admin within authorised scope; explicit active context; office/estimator may initiate; cross-business only by explicit delegation; legacy rows fail closed.",
+        "Observed migration SQL: supabase/migrations/20261225120000_approval_business_scope.sql, Git blob 4710af84f84e129e03b3b39b693b9204b7de6001. Stacked on MIG-0086 (blob 92a15aee707585d3a94ff6d37e0dea54de52ae09), which is unchanged.",
+        "Local evidence only: 87 migrations replayed onto a Supabase-shaped PostgreSQL 18 database with stub auth/storage; pgTAP approval_requests_rls 12/12 and approval_business_scope 47/47; approval-concurrency.py 600/600 rounds with exactly one winner; delegation-concurrency.py 450/450 rounds (concurrent revoke, renew-after-expiry and grant) with exactly one transition and one audit event. No hosted Supabase or production application is attested."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    }
+  ]
+}

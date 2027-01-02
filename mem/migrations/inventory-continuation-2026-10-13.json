@@ -1,0 +1,47 @@
+{
+  "schema": "atlas-migration-inventory/v1",
+  "generated_from": {
+    "branch": "copilot/hardening-round-1",
+    "corpus": "supabase/migrations/*.sql",
+    "migration_count": 1,
+    "generated_at": "2026-10-13T06:12:00Z",
+    "continuation_of": "mem/migrations/inventory-continuation-2026-10-12.json"
+  },
+  "interpretation": {
+    "rule": "Observed SQL and blob identity are factual. SHA-256 is a content digest, not a signature or authority claim.",
+    "open_debt": "No causal provenance claim is made by this continuation."
+  },
+  "entries": [
+    {
+      "id": "MIG-0083",
+      "path": "supabase/migrations/20261013061200_triadic_registry_root_guard.sql",
+      "git_blob_sha": "3ed916837327931b16f2a2eba205444ac1024812",
+      "content_sha256": "2ff7bcf8e869b837f45c4d6ae4ae34eb43f12c3c9af4a5430b682c83f7d77f03",
+      "timestamp": "2026-10-13T06:12:00Z",
+      "purpose": "reject synthetic-root children outside its three canonical branches in both allocation and history replay",
+      "objects": {
+        "create_tables": [],
+        "alter_tables": [],
+        "drop_tables": [],
+        "functions": [
+          "triadic_registry_history",
+          "triadic_registry_write"
+        ],
+        "policies": [],
+        "triggers": [],
+        "types": [],
+        "indexes": []
+      },
+      "doctrine_refs": [],
+      "record_refs": [],
+      "contradiction_refs": [],
+      "evidence_standing": "confirmed",
+      "evidence": [
+        "Observed SQL: supabase/migrations/20261013061200_triadic_registry_root_guard.sql",
+        "Git blob SHA-1 is the Git object identity; content SHA-256 is a digest only."
+      ],
+      "absence_kind": "none",
+      "open_debt": false
+    }
+  ]
+}

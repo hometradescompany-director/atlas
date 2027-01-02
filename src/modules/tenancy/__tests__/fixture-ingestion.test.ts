@@ -7,6 +7,8 @@ import {
   TARGET_TABLE,
   UNSUPPORTED_REASON,
   EVIDENCE_BYTES_ABSENCE,
+  IMPORT_COLUMN_ALLOWLIST,
+  validateFixtureRecords,
   type FixturePayload,
   type FixtureRecord,
 } from "../ingestion/contract";
@@ -18,11 +20,24 @@ function recordsFor(fixtureId: string): FixtureRecord[] {
   const out: FixtureRecord[] = [];
   const push = (type: FixtureRecord["type"], n: number, tag: string) => {
     for (let i = 0; i < n; i++) {
+      const payload: Record<string, unknown> = {
+        customer: { name: `${tag} ${i}` },
+        lead: { title: `${tag} ${i}` },
+        job: { title: `${tag} ${i}` },
+        quote: { number: `${tag}-${i}`, title: `${tag} ${i}`, subtotal: 0, tax: 0, total: 0 },
+        invoice: { number: `${tag}-${i}`, subtotal: 0, tax: 0, total: 0 },
+        payment: { amount: 0 },
+        message: { channel: "sms", direction: "inbound", dedup_hash: `${tag}-${i}` },
+        photo_evidence: { entity_kind: "job", category: "photo", file_url: "synthetic://photo" },
+        time_entry: {},
+        property: { address_line1: `${i} Synthetic St` },
+        customer_property: {},
+      }[type];
       out.push({
         type,
         source_id: `${m.source_id_prefix}${tag}-${String(i).padStart(4, "0")}`,
         occurred_at: "2026-06-01T00:00:00+10:00",
-        payload: { name: `${tag} ${i}` },
+        payload,
       });
     }
   };
@@ -112,6 +127,37 @@ describe("fixture ingestion contract", () => {
     expect(plan.absences.some((a) => a.reason === UNSUPPORTED_REASON.time_entry)).toBe(true);
   });
 
+  it("uses explicit columns per target table and refuses authority fields", () => {
+    expect(IMPORT_COLUMN_ALLOWLIST.customer).not.toContain("public_token");
+    expect(IMPORT_COLUMN_ALLOWLIST.job).not.toContain("assigned_to");
+    const p = payloadFor("TBP-90D-2026-05-01");
+    p.records[0]!.payload["public_token"] = "caller-controlled";
+    expect(validateFixtureRecords(p.records)).toMatch(/not allowlisted/);
+
+    expect(
+      validateFixtureRecords([
+        {
+          type: "job",
+          source_id: "job-1",
+          payload: { title: "Synthetic job", assigned_to: "unmapped-user-id" },
+        },
+      ]),
+    ).toMatch(/payload column is not allowlisted/);
+  });
+
+  it("refuses unknown record types and relationship columns", () => {
+    const unknownType = { type: "users", source_id: "bad", payload: {} };
+    expect(validateFixtureRecords([unknownType])).toMatch(/record type is not allowlisted/);
+
+    const invalidRelationship = {
+      type: "job",
+      source_id: "job-1",
+      relationships: { owner_user_id: "source-user" },
+      payload: { title: "Synthetic job" },
+    };
+    expect(validateFixtureRecords([invalidRelationship])).toMatch(/relationship is not allowlisted/);
+  });
+
   it("records evidence without bytes as a typed absence rather than a fake upload", () => {
     const plan = planFixtureImport(payloadFor("TBP-90D-2026-05-01"), []);
     expect(plan.absences.some((a) => a.reason === EVIDENCE_BYTES_ABSENCE)).toBe(true);
@@ -169,6 +215,16 @@ describe("fixture import executor", () => {
     const res = await importFixture(client, p, { authorised: true });
     expect(res.ok).toBe(false);
     expect(res.refused).toMatch(/synthetic/);
+  });
+
+  it("refuses disallowed table fields before touching any operational table", async () => {
+    const { client, inserts } = fakeClient();
+    const p = payloadFor("TBP-90D-2026-05-01");
+    p.records[0]!.payload["public_token"] = "caller-controlled";
+    const result = await importFixture(client, p, { authorised: true });
+    expect(result.ok).toBe(false);
+    expect(result.refused).toMatch(/per-table import allowlist/);
+    expect(inserts).toEqual([]);
   });
 
   it("refuses a manifest mismatch before touching any operational table", async () => {

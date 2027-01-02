@@ -1,0 +1,63 @@
+name: Federated control evidence
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: control-evidence-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate-and-validate:
+    name: Generate and validate Atlas control evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Generate repository-local evidence
+        env:
+          CONTROL_EVIDENCE_COMMIT: ${{ github.sha }}
+          GITHUB_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+        run: bun run control-evidence:generate
+      - name: Validate canonical evidence
+        run: bun run control-evidence:validate
+      - name: Summarise bounded evidence counts
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const p = "test-results/control-evidence/atlas-control-evidence.json";
+            const m = JSON.parse(fs.readFileSync(p, "utf8"));
+            const reasons = Object.entries(m.gaps.reduce((a, g) => ((a[g.reason] = (a[g.reason] || 0) + 1), a), {})).sort();
+            const lines = [
+              "## Atlas control evidence",
+              "",
+              `- Schema: \`${m.schema}\``,
+              `- Controls: ${m.controls.length}`,
+              `- Configured workflows: ${m.workflows.length}`,
+              `- Evidence records: ${m.evidence.length}`,
+              `- Typed gaps: ${m.gaps.length}`,
+              ...reasons.map(([reason, count]) => `  - ${reason}: ${count}`),
+              "- Certification claimed: false",
+              "",
+            ];
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n"));
+          '
+      - name: Upload validated manifest
+        uses: actions/upload-artifact@v7
+        with:
+          name: atlas-control-evidence-${{ github.run_id }}
+          path: test-results/control-evidence/atlas-control-evidence.json
+          if-no-files-found: error
+          retention-days: 90

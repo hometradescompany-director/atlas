@@ -1,78 +1,33 @@
-# Atlas OpenAI Registration Handoff
+# Atlas OpenAI Connection Verification
 
-This file records the external registration seam that cannot be completed from repository code alone.
+Atlas plugin version 0.2.0 declares the production MCP server directly through the portable package:
 
-## 1. Deploy and verify Atlas MCP
+- plugin manifest: `plugins/atlas/plugin.json`
+- MCP declaration: `plugins/atlas/mcp.json`
+- production endpoint: `https://endless-technologies.tech/mcp`
+- legacy compatibility: `plugins/atlas/.codex-plugin/plugin.json` and `plugins/atlas/.mcp.json`
 
-Publish the current Atlas/Lovable build to its production host.
+## Established state
 
-Verify the public HTTPS MCP endpoint at the deployed host with the `/mcp` path. Do not infer success from DNS or a deployment button alone. Confirm that the endpoint initializes, tool discovery works, and authentication discovery resolves correctly.
+- The production Atlas host is reachable over HTTPS.
+- Anonymous `/mcp` access is refused.
+- The deployed MCP manifest declares OAuth, SDK 3.7.1 and 29 Atlas tools.
+- The plugin package reuses the existing server; it creates no parallel authority or tool implementation.
+- The old mandatory `plugin_asdk_app...` registration sequence is superseded by the direct portable `mcp.json` declaration.
 
-Recommended direct check:
+## Host verification
 
-```bash
-npx @modelcontextprotocol/inspector@latest
-```
+After installing or refreshing the plugin in ChatGPT or Codex:
 
-Exercise representative read, write, empty-result, missing-identifier, invalid-input, and unauthorized cases.
+1. Confirm the host loads Atlas plugin version 0.2.0.
+2. Complete the existing Atlas OAuth flow.
+3. Confirm discovery returns the Atlas tool set.
+4. Exercise a representative read.
+5. Exercise an authorized write with the normal confirmation boundary.
+6. Verify anonymous, invalid-input and unauthorized requests are refused.
+7. Verify continuity recovery does not invent missing history.
+8. Verify architecture requests prefer the existing Atlas system over duplication.
 
-## 2. Register the MCP connection in ChatGPT
+## Standing
 
-In ChatGPT:
-
-1. Open **Settings**.
-2. Open **Security and login**.
-3. Enable **Developer mode**.
-4. Open **ChatGPT Plugins**.
-5. Select the plus button.
-6. Create a connection using the verified public MCP URL, including `/mcp`.
-7. Review the tools and metadata ChatGPT discovers.
-
-## 3. Capture the OpenAI technical connection ID
-
-After ChatGPT creates the MCP connection, copy the technical identifier from the browser URL. It begins with:
-
-```text
-plugin_asdk_app...
-```
-
-Do not substitute the user-facing connection name or invent an identifier.
-
-## 4. Wire the registered connection into this plugin
-
-Create `plugins/atlas/.app.json` using the exact registered connection mapping required by OpenAI for the issued identifier.
-
-Then add this field to `plugins/atlas/.codex-plugin/plugin.json`:
-
-```json
-"apps": "./.app.json"
-```
-
-Review both files together and confirm the mapping points to the intended Atlas MCP connection.
-
-## 5. Test the complete installed plugin
-
-Test at least:
-
-- direct requests that should select a known Atlas tool;
-- indirect requests expressing the same intent;
-- follow-ups that reuse identifiers returned earlier;
-- write actions that must preserve authorization/confirmation boundaries;
-- unsupported requests that should not call a tool;
-- continuity recovery where the bundled skill should recover context without inventing missing history;
-- architecture requests where the System Architect gate should prefer reuse over duplication.
-
-Preserve the evaluation prompts, outputs, failures, tool selections, and correction events so versions can be compared.
-
-## 6. Publish boundary
-
-Only call the plugin MCP-backed when all of the following are established:
-
-- production endpoint is reachable over HTTPS;
-- MCP initialization and tool discovery succeed;
-- authentication discovery succeeds;
-- the real `plugin_asdk_app...` identifier is wired into `.app.json`;
-- plugin installation succeeds;
-- representative read/write/refusal tests have been exercised.
-
-Until then the plugin package is a valid skill-bearing scaffold with an unwired registered-MCP relationship.
+Repository connection state is complete. Runtime authentication and tool mounting remain per-host observations and must be witnessed after a host loads this release. A retrieval or mounting failure must be recorded as a typed absence; it must not silently downgrade the package back to skills-only.

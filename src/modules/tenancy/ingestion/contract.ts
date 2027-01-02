@@ -57,6 +57,87 @@ export const TARGET_TABLE: Record<FixtureRecordType, string | null> = {
   time_entry: null,
 };
 
+/** Payload columns that a synthetic fixture may write for each record type. */
+export const IMPORT_COLUMN_ALLOWLIST: Record<FixtureRecordType, readonly string[]> = {
+  customer: ["name", "email", "phone", "address", "notes"],
+  property: [
+    "address_line1", "address_line2", "suburb", "state", "postcode", "country",
+    "latitude", "longitude", "property_type", "construction_year", "storeys",
+    "roof_type", "wall_type", "ownership_status", "notes",
+  ],
+  customer_property: ["role", "is_primary", "valid_from", "valid_to", "notes"],
+  lead: ["title", "category", "source", "notes", "value_estimate", "stage"],
+  quote: [
+    "number", "title", "category", "status", "subtotal", "tax", "total", "gst_rate",
+    "deposit_pct", "deposit_amount", "conditions", "warranty", "whats_included", "valid_until",
+  ],
+  job: [
+    "title", "description", "address", "category", "status", "portal_stage",
+    "scheduled_at", "completed_at",
+  ],
+  invoice: [
+    "number", "status", "subtotal", "tax", "total", "deposit_amount",
+    "balance_due", "due_date", "paid_at", "deposit_paid_at",
+  ],
+  payment: ["amount", "method", "note", "paid_at", "is_deposit", "reference"],
+  message: [
+    "channel", "direction", "body", "contact_handle", "external_id",
+    "source", "occurred_at", "attachments", "dedup_hash",
+  ],
+  photo_evidence: ["entity_kind", "category", "file_name", "file_type", "file_url", "caption"],
+  time_entry: [],
+};
+
+/** Relationship columns resolved from fixture source IDs, never payload IDs. */
+export const IMPORT_RELATIONSHIP_ALLOWLIST: Record<FixtureRecordType, readonly string[]> = {
+  customer: [],
+  property: [],
+  customer_property: ["customer_id", "property_id"],
+  lead: ["customer_id", "property_id"],
+  quote: ["customer_id", "property_id"],
+  job: ["customer_id", "property_id", "quote_id"],
+  invoice: ["customer_id", "property_id", "quote_id"],
+  payment: ["invoice_id"],
+  message: ["customer_id", "property_id", "job_id"],
+  photo_evidence: ["entity_id"],
+  time_entry: [],
+};
+
+export function isFixtureRecordType(type: unknown): type is FixtureRecordType {
+  return typeof type === "string" && Object.hasOwn(TARGET_TABLE, type);
+}
+
+export function validateFixtureRecord(record: unknown): string | null {
+  if (!record || typeof record !== "object" || Array.isArray(record)) {
+    return "record must be an object";
+  }
+  const candidate = record as Partial<FixtureRecord>;
+  if (!isFixtureRecordType(candidate.type)) return "record type is not allowlisted";
+  if (!candidate.payload || typeof candidate.payload !== "object" || Array.isArray(candidate.payload)) {
+    return "record payload must be an object";
+  }
+  const allowedColumns = new Set(IMPORT_COLUMN_ALLOWLIST[candidate.type]);
+  const disallowedColumn = Object.keys(candidate.payload).find((key) => !allowedColumns.has(key));
+  if (disallowedColumn) return `payload column is not allowlisted for ${candidate.type}`;
+  const allowedRelationships = new Set(IMPORT_RELATIONSHIP_ALLOWLIST[candidate.type]);
+  const relationships = candidate.relationships ?? {};
+  if (!relationships || typeof relationships !== "object" || Array.isArray(relationships)) {
+    return "record relationships must be an object";
+  }
+  const disallowedRelationship = Object.keys(relationships).find((key) => !allowedRelationships.has(key));
+  if (disallowedRelationship) return `relationship is not allowlisted for ${candidate.type}`;
+  return null;
+}
+
+export function validateFixtureRecords(records: unknown): string | null {
+  if (!Array.isArray(records)) return "records must be an array";
+  for (const [index, record] of records.entries()) {
+    const invalid = validateFixtureRecord(record);
+    if (invalid) return `record ${index}: ${invalid}`;
+  }
+  return null;
+}
+
 export const UNSUPPORTED_REASON: Partial<Record<FixtureRecordType, string>> = {
   time_entry:
     "unsupported-in-current-schema: no per-job time-entry ledger exists; labour_tasks is a task-definition catalogue, not time worked.",
@@ -113,7 +194,7 @@ function stableStringify(value: unknown): string {
 }
 
 export function manifestCountsOf(payload: FixturePayload): FixtureCounts {
-  const n = (t: FixtureRecordType) => payload.records.filter((r) => r.type === t).length;
+  const n = (t: FixtureRecordType) => payload.records.filter((r) => r?.type === t).length;
   return {
     customers: n("customer"), leads: n("lead"), jobs: n("job"), quotes: n("quote"),
     invoices: n("invoice"), payments: n("payment"), photo_evidence: n("photo_evidence"),
@@ -124,7 +205,11 @@ export function manifestCountsOf(payload: FixturePayload): FixtureCounts {
 export interface ManifestValidation {
   ok: boolean;
   manifest?: FixtureManifest;
-  mismatches: { field: keyof FixtureCounts | "fixture_id" | "source_seed" | "period"; expected: unknown; actual: unknown }[];
+  mismatches: {
+    field: keyof FixtureCounts | "fixture_id" | "source_seed" | "period" | "records";
+    expected: unknown;
+    actual: unknown;
+  }[];
 }
 
 export function validateAgainstManifest(payload: FixturePayload): ManifestValidation {
@@ -133,6 +218,10 @@ export function validateAgainstManifest(payload: FixturePayload): ManifestValida
     return { ok: false, mismatches: [{ field: "fixture_id", expected: "a registered manifest", actual: payload.fixture_id }] };
   }
   const mismatches: ManifestValidation["mismatches"] = [];
+  const recordValidation = validateFixtureRecords(payload.records);
+  if (recordValidation) {
+    mismatches.push({ field: "records", expected: "allowlisted record types and fields", actual: recordValidation });
+  }
   if (payload.source_seed !== manifest.source_seed) {
     mismatches.push({ field: "source_seed", expected: manifest.source_seed, actual: payload.source_seed });
   }
@@ -163,6 +252,19 @@ export function planFixtureImport(payload: FixturePayload, existing: ExistingLed
   const absences: FixturePlan["absences"] = [];
 
   const operations = payload.records.map<PlannedOperation>((record) => {
+    if (!isFixtureRecordType(record?.type)) {
+      counts.unsupported++;
+      return {
+        source_id: typeof record?.source_id === "string" ? record.source_id : "",
+        type: "time_entry",
+        target_table: null,
+        checksum: checksumOf(record),
+        occurred_at: null,
+        relationships: {},
+        outcome: "unsupported",
+        reason: "unsupported-record-type: fixture record type is not allowlisted.",
+      };
+    }
     const target = TARGET_TABLE[record.type];
     const checksum = checksumOf({ p: record.payload, r: record.relationships ?? {}, o: record.occurred_at ?? null });
     const base = {

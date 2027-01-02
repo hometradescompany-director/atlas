@@ -1,6 +1,21 @@
 // Mr Permissions — public surface.
 export * from "./types";
 export {
+  evaluateApprovalDecision,
+  evaluatePermissionExecution,
+  APPROVAL_CONTROL_PLANE_INVARIANTS,
+} from "./lib/approval-boundary";
+export type {
+  ApprovalDecisionStatus,
+  ApprovalStanding,
+  ApprovalBoundaryRefusalCode,
+  ApprovalBoundaryRefusal,
+  ApprovalBoundaryDecision,
+  PermissionExecutionBlockCode,
+  PermissionExecutionStanding,
+  PermissionExecutionDecision,
+} from "./lib/approval-boundary";
+export {
   can, requirePermission, explainPermissionDecision,
   requestApproval, approveRequest, rejectRequest,
   listPermissions, listRolePermissions, listPermissionsForActor,

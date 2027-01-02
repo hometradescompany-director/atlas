@@ -71,9 +71,13 @@ describe("HomeFlow canonical evidence projection", () => {
     expect(p.boundary.crossesBoundary.join(" ")).toMatch(/pseudonymous/i);
   });
 
-  it("claims no mutation, sync or resolution", () => {
-    expect(p.noClaims.join(" ")).toMatch(/no repository was created/i);
-    expect(p.noClaims.join(" ")).toMatch(/does not resolve/i);
+  it("claims no mutation, deployment, sync, gateway activation or authority", () => {
+    expect(p.noClaims).toContain("No repository was created, cloned, mirrored, mutated or synced.");
+    expect(p.noClaims).toContain("No deployment was published or created.");
+    expect(p.noClaims).toContain(
+      "Repository identity and default branch are observed. Deployment, synchronization and gateway activation require separate evidence.",
+    );
+    expect(p.noClaims).toContain("Connector-visible admin permission is not an exercise of authority.");
   });
 });
 

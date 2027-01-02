@@ -7,6 +7,7 @@
  * when the consumer already keeps a stable one — it is recorded, never
  * required, and never used for ordering by Atlas.
  */
+import { FORGE_EVENT_NAME, validateForgeEventEnvelope } from "./forge-event";
 
 export const EVENT_INGEST_CONTRACT = "atlas-event/v1" as const;
 export type EventIngestContract = typeof EVENT_INGEST_CONTRACT;
@@ -88,7 +89,7 @@ export function parseEventIngest(body: unknown): EventIngestRequest {
   }
   if (!(SUPPORTED_EVENT_CONTRACTS as readonly string[]).includes(contract)) {
     throw new EventContractError(
-      `Unsupported contract "${contract}". This Atlas serves: ${SUPPORTED_EVENT_CONTRACTS.join(", ")}`,
+      `Unsupported contract. This Atlas serves: ${SUPPORTED_EVENT_CONTRACTS.join(", ")}`,
       409,
       "contract",
     );
@@ -163,6 +164,13 @@ export function parseEventIngest(body: unknown): EventIngestRequest {
     sourceSequence = n;
   }
 
+  if (name === FORGE_EVENT_NAME) {
+    const violations = validateForgeEventEnvelope(raw, occurredAt);
+    if (violations.length) {
+      throw new EventContractError(`Invalid Forge media event: ${violations.join("; ")}`, 422, "payload", true);
+    }
+  }
+
   return {
     contract: EVENT_INGEST_CONTRACT,
     event_id: eventId,
@@ -179,3 +187,4 @@ export function parseEventIngest(body: unknown): EventIngestRequest {
 export function eventDedupKey(clientSlug: string, eventId: string): string {
   return `gateway.event:${clientSlug}:${eventId.toLowerCase()}`;
 }
+
