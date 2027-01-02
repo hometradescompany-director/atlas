@@ -20,7 +20,11 @@ test("compresses and deduplicates repeated chunks with exact restoration", async
   assert.deepEqual(await restoreArchive(result.manifest, result.manifestDigest, read), bytes);
   const receipt = await observeArchiveRestore(result.manifest, result.manifestDigest, read);
   assert.equal(receipt.state, "restorable");
-  if (receipt.state === "restorable") assert.ok(receipt.payloadBytesSaved > 0);
+  if (receipt.state === "restorable") {
+    assert.ok(receipt.payloadBytesSaved > 0);
+    assert.equal(receipt.incubation.allowed, true);
+    assert.equal(receipt.discovery.allowed, true);
+  }
   assert.equal(receipt.deletionAuthorized, false);
   assert.equal(receipt.witnessPersistence, "not_confirmed");
 });
@@ -66,4 +70,14 @@ test("empty artifact round-trips without inventing payloads", async () => {
     await restoreArchive(result.manifest, result.manifestDigest, async () => undefined),
     new Uint8Array(),
   );
+});
+
+test("a payload reader cannot change the already pinned manifest during restore", async () => {
+  const original = new Uint8Array(100).fill(42);
+  const result = await pack(original);
+  const read = async (digest: string) => {
+    result.manifest.sourceDigest = "0".repeat(64);
+    return result.payloads.get(digest);
+  };
+  assert.deepEqual(await restoreArchive(result.manifest, result.manifestDigest, read), original);
 });
