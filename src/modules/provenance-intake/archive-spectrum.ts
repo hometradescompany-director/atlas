@@ -2,6 +2,7 @@
 // Owns packing and restore; does not own source custody, keys, retention or Witness persistence.
 // RFC 8493: payload fixity; PREMIS: preserve event/agent/object provenance.
 import { digestBytes, digestStructure, isDigest } from "../../witness/protocol/hash";
+import { evaluateProposedWork, INCUBATION_STATE, type IncubationState } from "../incubation";
 
 const CHUNK_BYTES = 64 * 1024;
 const MAX_BYTES = 64 * 1024 * 1024;
@@ -119,6 +120,8 @@ export async function restoreArchive(
   expectedManifestDigest: string,
   readPayload: (digest: string) => Promise<Uint8Array | undefined>,
 ): Promise<Uint8Array> {
+  // Copy before awaiting an external reader; the pinned manifest cannot drift mid-restore.
+  manifest = structuredClone(manifest);
   if (
     manifest.kind !== "AtlasArchiveSpectrum/v1" ||
     !isDigest(expectedManifestDigest) ||
@@ -151,7 +154,8 @@ export async function restoreArchive(
     const value = await readPayload(chunk.storedDigest);
     if (!value || value.length !== chunk.storedSize) throw new Error("missing archive payload");
     const stored = new Uint8Array(value);
-    if ((await digestBytes(stored)) !== chunk.storedDigest) throw new Error("payload fixity failed");
+    if ((await digestBytes(stored)) !== chunk.storedDigest)
+      throw new Error("payload fixity failed");
     const raw = chunk.encoding === "gzip" ? await transform(stored, "decompress", size) : stored;
     if (raw.length !== size || (await digestBytes(raw)) !== chunk.digest) {
       throw new Error("restored chunk fixity failed");
@@ -168,7 +172,9 @@ export async function observeArchiveRestore(
   manifest: ArchiveManifest,
   expectedManifestDigest: string,
   readPayload: (digest: string) => Promise<Uint8Array | undefined>,
+  incubationState: IncubationState = INCUBATION_STATE,
 ) {
+  manifest = structuredClone(manifest);
   const base = {
     kind: "AtlasArchiveRestoreObservation/v1" as const,
     sourceRef: manifest.sourceRef,
@@ -184,6 +190,8 @@ export async function observeArchiveRestore(
     return {
       ...base,
       state: "restorable" as const,
+      incubation: evaluateProposedWork({ kind: "observe" }, incubationState),
+      discovery: evaluateProposedWork({ kind: "discover_invariant" }, incubationState),
       restoredBytes: bytes.length,
       storedPayloadBytes,
       // Payload savings exclude manifest, storage overhead, replication and encryption.
@@ -194,6 +202,7 @@ export async function observeArchiveRestore(
     return {
       ...base,
       state: "restore_failed" as const,
+      incubation: evaluateProposedWork({ kind: "challenge" }, incubationState),
       deletionAuthorized: false as const,
     };
   }
